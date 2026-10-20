@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "chunks": [
     {
       "id": "090e382d",
@@ -24,6 +24,14 @@
       "sessions": 0,
       "memories": 1,
       "prompts": 0
+    },
+    {
+      "id": "7d97f1b3",
+      "created_by": "pablo",
+      "created_at": "2026-10-20T16:14:24.915199613Z",
+      "sessions": 206,
+      "memories": 135,
+      "prompts": 320
     }
   ]
 }
