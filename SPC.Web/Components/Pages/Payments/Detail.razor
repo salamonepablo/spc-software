@@ -137,6 +137,9 @@
         [SupplyParameterFromQuery(Name = "branchId")]
         public int? BranchId { get; set; }
 
+        [SupplyParameterFromQuery(Name = "returnUrl")]
+        public string? ReturnUrl { get; set; }
+
     private PaymentDetailDto? payment;
     private string receiptPresentation = "Official";
     private bool loading = true;
@@ -213,6 +216,14 @@
 
         private void GoBack()
     {
-        Navigation.NavigateTo("/current-account");
+        Navigation.NavigateTo(GetReturnPath(ReturnUrl));
     }
+
+    private static string GetReturnPath(string? returnPath) =>
+        !string.IsNullOrWhiteSpace(returnPath) &&
+        Uri.IsWellFormedUriString(returnPath, UriKind.Relative) &&
+        returnPath.StartsWith("/payments", StringComparison.OrdinalIgnoreCase) &&
+        !returnPath.StartsWith("//", StringComparison.Ordinal)
+            ? returnPath
+            : "/payments";
 }

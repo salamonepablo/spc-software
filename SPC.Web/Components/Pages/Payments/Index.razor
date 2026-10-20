@@ -1,0 +1,148 @@
+@page "/payments"
+@page "/pagos"
+@using SPC.Web.Services
+@using SPC.Web.Services.Models
+@inject IApiService Api
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Pagos</PageTitle>
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Pagos registrados</h3>
+        <a class="btn btn-primary" href="/payments/new">Nuevo pago</a>
+    </div>
+    <div class="card mb-3"><div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-2"><label class="form-label">Desde</label><InputDate class="form-control" @bind-Value="dateFrom" @bind-Value:after="FilterChanged" /></div>
+            <div class="col-md-2"><label class="form-label">Hasta</label><InputDate class="form-control" @bind-Value="dateTo" @bind-Value:after="FilterChanged" /></div>
+            <div class="col-md-2"><label class="form-label">Estado</label><select class="form-select" @bind="status" @bind:after="FilterChanged"><option value="All">Todos</option><option value="Active">Vigentes</option><option value="Voided">Anulados</option></select></div>
+            <div class="col-md-2"><label class="form-label">Cliente</label><select class="form-select" @bind="customerId" @bind:after="FilterChanged"><option value="">Todos</option>@foreach (var customer in customers) { <option value="@customer.Id">@customer.CompanyName</option> }</select></div>
+            <div class="col-md-2"><label class="form-label">Sucursal</label><select class="form-select" @bind="branchId" @bind:after="FilterChanged"><option value="">Todas</option>@foreach (var branch in branches) { <option value="@branch.Id">@branch.Name</option> }</select></div>
+            <div class="col-md-2"><label class="form-label">Línea</label><select class="form-select" @bind="appliesTo" @bind:after="FilterChanged"><option value="">Todas</option><option value="Billing">L1 / Billing</option><option value="Budget">L2 / Budget</option></select></div>
+            <div class="col-md-2"><label class="form-label">N.º de recibo</label><InputNumber class="form-control" @bind-Value="paymentNumber" @bind-Value:after="FilterChanged" /></div>
+        </div>
+        <div class="mt-3 d-flex gap-2"><button class="btn btn-primary" @onclick="SearchAsync">Buscar</button><button class="btn btn-outline-secondary" @onclick="ClearAsync">Limpiar</button></div>
+    </div></div>
+    @if (!string.IsNullOrWhiteSpace(catalogError))
+    {
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+            <span>@catalogError</span>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="RetryCatalogsAsync">Reintentar</button>
+        </div>
+    }
+    @if (loading) { <LoadingSpinner Message="Cargando pagos..." /> }
+    else if (!string.IsNullOrWhiteSpace(error))
+    {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center">
+            <span>@error</span>
+            <button class="btn btn-sm btn-outline-danger" @onclick="RetrySearchAsync">Reintentar</button>
+        </div>
+    }
+    else if (result?.Items.Count == 0) { <div class="alert alert-info">No se encontraron pagos.</div> }
+    else if (result is not null)
+    {
+        <div class="table-responsive"><table class="table table-striped">
+            <thead><tr><th>Fecha</th><th>Recibo</th><th>Sucursal</th><th>Cliente</th><th>Línea</th><th>Estado</th><th class="text-end">Total</th><th></th></tr></thead>
+            <tbody>@foreach (var payment in result.Items)
+            {
+                <tr><td>@payment.PaymentDate.ToString("dd/MM/yyyy")</td><td>@payment.PaymentNumber</td><td>@payment.BranchName</td><td>@payment.CustomerName</td><td>@(payment.AppliesTo == "Billing" ? "L1 / Billing" : "L2 / Budget")</td><td>@(payment.IsVoided ? "Anulado" : "Vigente")</td><td class="text-end">@payment.TotalAmount.ToString("C2")</td><td><a href="@DetailUrl(payment)">Ver / imprimir</a></td></tr>
+            }</tbody>
+        </table></div>
+        <div class="d-flex justify-content-between align-items-center"><span>@result.TotalCount pagos</span><div class="btn-group"><button class="btn btn-outline-secondary" disabled="@(currentPage <= 1)" @onclick="PreviousAsync">Anterior</button><span class="btn btn-light">Página @currentPage</span><button class="btn btn-outline-secondary" disabled="@(currentPage * result.PageSize >= result.TotalCount)" @onclick="NextAsync">Siguiente</button></div></div>
+    }
+</div>
+
+@code {
+    private DateTime? dateFrom;
+    private DateTime? dateTo;
+    private string status = "All";
+    private string appliesTo = "";
+    private int? customerId;
+    private int? branchId;
+    private long? paymentNumber;
+    private int currentPage = 1;
+    private bool loading;
+    private string? error;
+    private string? catalogError;
+    private PaymentSearchResultDto? result;
+    private string appliedSearchReturnPath = "/payments";
+    private List<CustomerDto> customers = new();
+    private List<SucursalDto> branches = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCatalogsAsync();
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        if (query.TryGetValue("dateFrom", out var from) && DateTime.TryParse(from, out var parsedFrom)) dateFrom = parsedFrom;
+        if (query.TryGetValue("dateTo", out var to) && DateTime.TryParse(to, out var parsedTo)) dateTo = parsedTo;
+        if (query.TryGetValue("status", out var state)) status = state.ToString();
+        if (query.TryGetValue("appliesTo", out var line)) appliesTo = line.ToString();
+        if (query.TryGetValue("customerId", out var customer) && int.TryParse(customer, out var customerValue)) customerId = customerValue;
+        if (query.TryGetValue("branchId", out var branch) && int.TryParse(branch, out var branchValue)) branchId = branchValue;
+        if (query.TryGetValue("paymentNumber", out var number) && long.TryParse(number, out var paymentValue)) paymentNumber = paymentValue;
+        if (query.TryGetValue("page", out var pageValue) && int.TryParse(pageValue, out var pageNumber) && pageNumber > 0) currentPage = pageNumber;
+        await LoadAsync();
+        UpdateUrl();
+    }
+
+    private async Task LoadCatalogsAsync()
+    {
+        catalogError = null;
+        try
+        {
+            customers = await Api.GetAllCustomersAsync();
+            branches = await Api.GetBranchesAsync();
+            if (customers.Count == 0 || branches.Count == 0)
+                catalogError = "No se pudieron cargar uno o más catálogos. Reintentá para actualizar los selectores.";
+        }
+        catch
+        {
+            catalogError = "No se pudieron cargar los catálogos. Reintentá para actualizar los selectores.";
+        }
+    }
+
+    private async Task RetryCatalogsAsync() => await LoadCatalogsAsync();
+
+    private void FilterChanged() => currentPage = 1;
+    private async Task SearchAsync() { currentPage = 1; await LoadAsync(); UpdateUrl(); }
+    private async Task RetrySearchAsync() { await LoadAsync(); UpdateUrl(); }
+    private async Task ClearAsync() { dateFrom = null; dateTo = null; status = "All"; appliesTo = ""; customerId = null; branchId = null; paymentNumber = null; currentPage = 1; await LoadAsync(); UpdateUrl(); }
+    private async Task PreviousAsync() { if (currentPage > 1) { currentPage--; await LoadAsync(); UpdateUrl(); } }
+    private async Task NextAsync() { if (result is not null && currentPage * result.PageSize < result.TotalCount) { currentPage++; await LoadAsync(); UpdateUrl(); } }
+    private async Task LoadAsync()
+    {
+        loading = true; error = null;
+        try
+        {
+            var request = new PaymentSearchDto { DateFrom = dateFrom, DateTo = dateTo, Status = status, AppliesTo = string.IsNullOrEmpty(appliesTo) ? null : appliesTo, CustomerId = customerId, BranchId = branchId, PaymentNumber = paymentNumber, Page = currentPage, PageSize = 25 };
+            result = await Api.SearchPaymentsAsync(request);
+            if (result is null) error = "No se pudieron cargar los pagos.";
+            else
+            {
+                dateFrom = result.DateFrom; dateTo = result.DateTo;
+                appliedSearchReturnPath = $"/payments?dateFrom={result.DateFrom:yyyy-MM-dd}&dateTo={result.DateTo:yyyy-MM-dd}&status={Uri.EscapeDataString(request.Status)}&appliesTo={Uri.EscapeDataString(request.AppliesTo ?? "")}&customerId={request.CustomerId}&branchId={request.BranchId}&paymentNumber={request.PaymentNumber}&page={result.Page}";
+            }
+        }
+        catch { error = "No se pudieron cargar los pagos."; }
+        finally { loading = false; }
+    }
+    private void UpdateUrl()
+    {
+        var target = $"/payments?dateFrom={dateFrom:yyyy-MM-dd}&dateTo={dateTo:yyyy-MM-dd}&status={Uri.EscapeDataString(status)}&appliesTo={Uri.EscapeDataString(appliesTo)}&customerId={customerId}&branchId={branchId}&paymentNumber={paymentNumber}&page={currentPage}";
+        if (string.Equals(Navigation.ToAbsoluteUri(target).AbsoluteUri, Navigation.ToAbsoluteUri(Navigation.Uri).AbsoluteUri, StringComparison.Ordinal))
+            return;
+        Navigation.NavigateTo(target, replace: true);
+    }
+    private string DetailUrl(PaymentSearchItemDto payment) => BuildDetailUrl(Navigation.ToAbsoluteUri(appliedSearchReturnPath).AbsoluteUri, payment);
+
+    private static string BuildDetailUrl(string currentUri, PaymentSearchItemDto payment)
+    {
+        var relativeUri = new Uri(currentUri, UriKind.Absolute);
+        var returnPath = relativeUri.AbsolutePath + relativeUri.Query;
+        if (!returnPath.StartsWith("/payments", StringComparison.OrdinalIgnoreCase))
+            returnPath = "/payments";
+        return $"/payments/{payment.PaymentNumber}?branchId={payment.BranchId}&customerId={payment.CustomerId}&returnUrl={Uri.EscapeDataString(returnPath)}";
+    }
+}

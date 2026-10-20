@@ -858,6 +858,29 @@ public class ApiService : IApiService
         }
     }
 
+    public async Task<PaymentSearchResultDto?> SearchPaymentsAsync(PaymentSearchDto request)
+    {
+        try
+        {
+            var parameters = new List<string>();
+            if (request.DateFrom.HasValue) parameters.Add($"dateFrom={Uri.EscapeDataString(request.DateFrom.Value.ToString("yyyy-MM-dd"))}");
+            if (request.DateTo.HasValue) parameters.Add($"dateTo={Uri.EscapeDataString(request.DateTo.Value.ToString("yyyy-MM-dd"))}");
+            parameters.Add($"status={Uri.EscapeDataString(request.Status)}");
+            if (request.CustomerId.HasValue) parameters.Add($"customerId={request.CustomerId}");
+            if (request.BranchId.HasValue) parameters.Add($"branchId={request.BranchId}");
+            if (!string.IsNullOrWhiteSpace(request.AppliesTo)) parameters.Add($"appliesTo={Uri.EscapeDataString(request.AppliesTo)}");
+            if (request.PaymentNumber.HasValue) parameters.Add($"paymentNumber={request.PaymentNumber}");
+            parameters.Add($"page={request.Page}");
+            parameters.Add($"pageSize={request.PageSize}");
+            return await _http.GetFromJsonAsync<PaymentSearchResultDto>($"/api/payments/search?{string.Join("&", parameters)}");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error searching payments");
+            return null;
+        }
+    }
+
     public async Task<PaymentDetailDto?> GetPaymentByNumberAsync(long paymentNumber, int? customerId = null, int? branchId = null)
     {
         try

@@ -44,6 +44,12 @@ public static class PaymentsEndpoints
         if (includeMetadata)
             create.WithName("CreatePayment").WithDescription("Creates an idempotent customer payment");
 
+        group.MapGet("/search", async ([AsParameters] PaymentSearchRequest request, IPaymentQueryService queryService) =>
+        {
+            try { return Results.Ok(await queryService.SearchAsync(request)); }
+            catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+        });
+
         var detail = group.MapGet("/{paymentNumber:long}", async (
             long paymentNumber,
             int? customerId,

@@ -92,6 +92,7 @@ public interface IApiService
         int? line = null);
 
     // Payments
+    Task<PaymentSearchResultDto?> SearchPaymentsAsync(PaymentSearchDto request);
     Task<PaymentDetailDto?> GetPaymentByNumberAsync(long paymentNumber, int? customerId = null, int? branchId = null);
         Task<PaymentDetailDto?> CreatePaymentAsync(CreatePaymentDto payment, string idempotencyKey);
         Task<PaymentDetailDto?> VoidPaymentAsync(int paymentId, string? reason);

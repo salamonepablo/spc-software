@@ -24,6 +24,74 @@ public class PaymentsEndpointsTests : IClassFixture<SPCWebApplicationFactory>
     }
 
     [Fact]
+    public async Task SearchPayments_AppliesFiltersAndIncludesFinalDayTimestamps_WithStablePaging()
+    {
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8001, PaymentDate = new DateTime(2026, 4, 2, 23, 59, 0), CustomerId = 3, TotalAmount = 25m, AppliesTo = AccountLineType.Billing });
+        await SeedPaymentAsync(new Payment { BranchId = 2, PaymentNumber = 8002, PaymentDate = new DateTime(2026, 4, 2, 23, 59, 0), CustomerId = 1, TotalAmount = 50m, AppliesTo = AccountLineType.Budget, IsVoided = true });
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8003, PaymentDate = new DateTime(2026, 4, 3), CustomerId = 3, TotalAmount = 75m, AppliesTo = AccountLineType.Billing });
+
+        var result = await _client.GetFromJsonAsync<PaymentSearchResponse>("/api/payments/search?dateFrom=2026-04-02&dateTo=2026-04-02&status=Active&customerId=3&branchId=1&appliesTo=Billing&page=1&pageSize=25");
+
+        result.Should().NotBeNull();
+        result!.TotalCount.Should().Be(1);
+        result.Items.Should().ContainSingle(item => item.PaymentNumber == 8001 && item.BranchId == 1 && item.CustomerName != "");
+    }
+
+    [Fact]
+    public async Task SearchPayments_AppliesEachIndividualFilterAndStatusChoice()
+    {
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8401, PaymentDate = new DateTime(2020, 1, 10), CustomerId = 3, TotalAmount = 10m, AppliesTo = AccountLineType.Billing });
+        await SeedPaymentAsync(new Payment { BranchId = 2, PaymentNumber = 8402, PaymentDate = new DateTime(2020, 1, 11), CustomerId = 1, TotalAmount = 20m, AppliesTo = AccountLineType.Budget, IsVoided = true });
+
+        async Task<long[]> Numbers(string filters)
+        {
+            var response = await _client.GetFromJsonAsync<PaymentSearchResponse>($"/api/payments/search?dateFrom=2020-01-01&dateTo=2020-01-31&{filters}");
+            return response!.Items.Select(item => item.PaymentNumber).ToArray();
+        }
+
+        (await Numbers("customerId=3")).Should().Contain(8401).And.NotContain(8402);
+        (await Numbers("branchId=2")).Should().Contain(8402).And.NotContain(8401);
+        (await Numbers("paymentNumber=8402")).Should().ContainSingle().Which.Should().Be(8402);
+        (await _client.GetFromJsonAsync<PaymentSearchResponse>("/api/payments/search?dateFrom=2020-01-11&status=All"))!.Items.Select(item => item.PaymentNumber).Should().Contain(8402).And.NotContain(8401);
+        (await _client.GetFromJsonAsync<PaymentSearchResponse>("/api/payments/search?dateTo=2020-01-10&status=All"))!.Items.Select(item => item.PaymentNumber).Should().Contain(8401).And.NotContain(8402);
+        (await Numbers("status=All")).Should().Contain(new[] { 8401L, 8402L });
+        (await Numbers("status=Active")).Should().Contain(8401).And.NotContain(8402);
+        (await Numbers("status=Voided")).Should().Contain(8402).And.NotContain(8401);
+        (await Numbers("appliesTo=Billing")).Should().Contain(8401).And.NotContain(8402);
+        (await Numbers("appliesTo=Budget")).Should().Contain(8402).And.NotContain(8401);
+    }
+
+    [Fact]
+    public async Task SearchPayments_ReturnsApiOwnedDefaultDatesWhenDateFiltersAreAbsent()
+    {
+        var response = await _client.GetFromJsonAsync<PaymentSearchResponse>("/api/payments/search");
+        response!.DateFrom.Should().Be(DateTime.Today.AddDays(-29));
+        response.DateTo.Should().Be(DateTime.Today);
+    }
+
+    [Fact]
+    public async Task SearchPayments_CapsPageSizeAndOrdersEqualDatesByDescendingId()
+    {
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8101, PaymentDate = new DateTime(2026, 5, 1), CustomerId = 3, TotalAmount = 10m, AppliesTo = AccountLineType.Billing });
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8102, PaymentDate = new DateTime(2026, 5, 1), CustomerId = 3, TotalAmount = 20m, AppliesTo = AccountLineType.Billing });
+        var response = await _client.GetAsync("/api/payments/search?dateFrom=2026-05-01&dateTo=2026-05-01&pageSize=500");
+        var responseBody = await response.Content.ReadAsStringAsync();
+        response.StatusCode.Should().Be(HttpStatusCode.OK, responseBody);
+        var result = System.Text.Json.JsonSerializer.Deserialize<PaymentSearchResponse>(responseBody, new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        result.Should().NotBeNull();
+        result!.PageSize.Should().Be(100);
+        result.Items.Select(item => item.PaymentNumber).Should().ContainInOrder(8102, 8101);
+    }
+
+    [Fact]
+    public async Task SearchPayments_RejectsInvalidRangeStatusAndPage()
+    {
+        (await _client.GetAsync("/api/payments/search?dateFrom=2026-04-03&dateTo=2026-04-02")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await _client.GetAsync("/api/payments/search?status=Unknown")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await _client.GetAsync("/api/payments/search?page=0")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task GetPaymentByNumber_ReturnsOk_WhenPaymentExists()
     {
         await SeedPaymentAsync(new Payment
@@ -55,6 +123,34 @@ public class PaymentsEndpointsTests : IClassFixture<SPCWebApplicationFactory>
         payment.CustomerId.Should().Be(3);
         payment.Details.Should().ContainSingle();
         payment.Details[0].PaymentMethodCode.Should().Be("EF");
+    }
+
+    [Fact]
+    public async Task GetPaymentByNumber_UsesBranchContextForDuplicateReceiptNumbers()
+    {
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8200, PaymentDate = DateTime.Today, CustomerId = 1, TotalAmount = 10m, AppliesTo = AccountLineType.Billing });
+        await SeedPaymentAsync(new Payment { BranchId = 2, PaymentNumber = 8200, PaymentDate = DateTime.Today, CustomerId = 2, TotalAmount = 20m, AppliesTo = AccountLineType.Billing });
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SPCDbContext>();
+        var expectedId = await db.Payments.Where(payment => payment.BranchId == 2 && payment.PaymentNumber == 8200).Select(payment => payment.Id).SingleAsync();
+
+        var payment = await _client.GetFromJsonAsync<PaymentDetailResponse>("/api/payments/8200?branchId=2");
+        payment!.Id.Should().Be(expectedId);
+        payment.BranchId.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task VoidPayment_UsesIdWhenReceiptNumberIsDuplicatedAcrossBranches()
+    {
+        await SeedPaymentAsync(new Payment { BranchId = 1, PaymentNumber = 8300, PaymentDate = DateTime.Today, CustomerId = 1, TotalAmount = 10m, AppliesTo = AccountLineType.Billing });
+        await SeedPaymentAsync(new Payment { BranchId = 2, PaymentNumber = 8300, PaymentDate = DateTime.Today, CustomerId = 2, TotalAmount = 20m, AppliesTo = AccountLineType.Billing });
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SPCDbContext>();
+        var selectedId = await db.Payments.Where(payment => payment.BranchId == 2 && payment.PaymentNumber == 8300).Select(payment => payment.Id).SingleAsync();
+
+        (await _client.PostAsJsonAsync($"/api/payments/{selectedId}/anular", new VoidPaymentRequest())).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await db.Payments.AsNoTracking().SingleAsync(payment => payment.BranchId == 2 && payment.PaymentNumber == 8300)).IsVoided.Should().BeTrue();
+        (await db.Payments.AsNoTracking().SingleAsync(payment => payment.BranchId == 1 && payment.PaymentNumber == 8300)).IsVoided.Should().BeFalse();
     }
 
     [Fact]
