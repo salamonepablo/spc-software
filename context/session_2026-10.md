@@ -1,5 +1,15 @@
 # October 2026 — SPC 2.0
 
+## Sidebar Menu Tree — 2026-10-20
+
+- **Scope:** Sales section of the sidebar became collapsible branches (Clientes, Productos, Facturas, Remitos, Presupuestos, Pagos) each with its "Nuevo…" child; Cuenta Corriente stays a plain link. Also fixed the unstyled UI after the WSL→Windows move (stale `obj/*/scopedcss` scope ids) and removed the stray `SPC.API/bin\Debug/` artifact.
+- **Files:** `SPC.Web/Navigation/SidebarMenu.cs` (new), `SPC.Web/Components/Layout/NavMenu.razor`, `NavMenu.razor.css`, `SPC.Tests/Unit/SidebarMenuTests.cs` (new).
+- **Architecture:** Presentation only. Menu definition and route-expansion rule extracted from the view (SRP) into a pure model; layout stays static SSR using native `<details>`, open state from `NavigationManager` per navigation.
+- **TDD:** RED on missing `SidebarMenu` type; GREEN 20/20. Full suite with `--artifacts-path`: 371 passed/5 skipped/1 path-only failure (`DeliveryNoteCreateRetryTests` reads source relative to output dir).
+- **Validation:** Web build 0 errors; ego-browser checks on a 5099 preview: per-route expansion (`/invoices/new`, `/pagos`, `/clientes/nuevo`, `/quotes`), active links, chevron toggle, parent navigation.
+- **Delivery:** Payments search accepted by the user and committed as `6c88720`; sidebar committed after it; both pushed to `origin/main`.
+- **Follow-ups:** Optional child-only highlight; physical receipt printing for payments remains manual.
+
 ## Registered Payments Search — 2026-10-08 (initial checkpoint; superseded by closure below)
 
 - **Scope:** Implemented paginated search for existing payments in SPC 2.0 on `main`; no invoice allocations, due dates, or dashboard. Existing create/detail/receipt/void circuits and routes are retained. No commit/push pending user's visual review.

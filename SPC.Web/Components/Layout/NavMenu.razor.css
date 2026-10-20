@@ -139,6 +139,50 @@
     color: #1565c0;
 }
 
+.nav-branch-summary {
+    display: flex;
+    align-items: center;
+    list-style: none;
+}
+
+    .nav-branch-summary::-webkit-details-marker {
+        display: none;
+    }
+
+.nav-branch-chevron {
+    flex: 0 0 2rem;
+    height: 3rem;
+    cursor: pointer;
+    border-radius: 4px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708'/%3E%3C/svg%3E") center / 0.75rem no-repeat;
+    transition: transform 0.15s ease;
+}
+
+    .nav-branch-chevron:hover {
+        background-color: #f5f5f5;
+    }
+
+.nav-branch[open] .nav-branch-chevron {
+    transform: rotate(90deg);
+}
+
+.nav-child {
+    padding-left: 1.75rem;
+}
+
+    .nav-child ::deep .nav-link {
+        height: 2.25rem;
+        line-height: 2.25rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+        .nav-child ::deep .nav-link .bi {
+            width: 1rem;
+            height: 1rem;
+            margin-right: 0.5rem;
+        }
+
 .nav-scrollable {
     display: none;
     background-color: #f0f7ff;

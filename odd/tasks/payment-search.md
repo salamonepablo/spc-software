@@ -58,3 +58,6 @@ Add a paginated, SQL-filtered search/listing for existing payments in SPC 2.0, p
 - Search receipt 6985 over `1980-01-01..2026-10-08`; use branch filters to verify different customers, then open and print each manually. Native print-dialog/physical-printer confirmation remains pending.
 - Search new voided TEST number 199025199030; retain it. Do not void historical payments.
 - No commit/push authorized; wait for user visual acceptance. This closure update is documentation-only and does not rerun app tests/builds, DB/browser/process checks.
+
+## Acceptance — 2026-10-20
+- User accepted the feature and authorized commit and push. Committed as `6c88720` (`feat(payments): add paginated search for registered payments`) and published to `origin/main`. Native print-dialog/physical-printer confirmation remains a manual follow-up.

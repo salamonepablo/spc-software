@@ -1,9 +1,16 @@
 # Current Session Context
 
-**Last Updated:** 2026-10-08
+**Last Updated:** 2026-10-20
 **Branch:** main
 **Version:** 1.0.0
-**Latest feature:** Registered Payments search P1–P5 completed with TEST runtime/visual evidence; user visual acceptance and manual physical printing remain pending. Final independent focused tests 29/29; API/Web Release builds and tracked/new-file whitespace checks passed. No staged changes, commits, or push; `main` and `origin/main` remain at `14f482cfc4d767ca66e83c29df912832eb5e1c24`. Native ASSESS failed on a protected logical path; no native-review approval is claimed.
+**Latest feature:** Collapsible sidebar tree with "Nuevo…" children per sales branch (2026-10-20). Registered Payments search accepted by the user and committed as `6c88720`; manual physical printing remains a follow-up. Both published to `origin/main` on 2026-10-20.
+
+## Current Feature — Sidebar Menu Tree (2026-10-20)
+
+- Sales section of `NavMenu` now renders from `SPC.Web/Navigation/SidebarMenu.cs`: Clientes, Productos, Facturas, Remitos, Presupuestos and Pagos are collapsible `<details>` branches with a "Nuevo…" child (existing create routes); Cuenta Corriente stays a plain link. Branches auto-expand server-side when the current route matches their prefixes, including Spanish compatibility routes. Layout remains static SSR; no JS added.
+- Fixed unstyled UI after the WSL→Windows move: stale `obj/*/scopedcss/*.rz.scp.css` carried old CSS scope ids; deleting `obj/.../scopedcss` and rebuilding resolved it. Removed stray untracked `SPC.API/bin\Debug/` WSL artifact.
+- TDD: `SPC.Tests/Unit/SidebarMenuTests.cs` (20 cases) RED on missing type, GREEN after implementation. Full suite via `--artifacts-path` (running Web locks `bin/`): 371 passed, 5 SQL-skipped, 1 failure in `DeliveryNoteCreateRetryTests` caused only by the alternate output path. Browser-verified on a 5099 preview with ego-browser: expansion per route, active links, chevron toggle, parent navigation.
+- Follow-ups: optionally highlight only the child link on child pages; restart Web 5065 to load the new menu.
 
 ## Current Feature — Registered Payments Search (2026-10-08)
 
@@ -20,8 +27,6 @@
 - Tracker: `odd/tasks/payment-search.md`, P4/P5 now done. Four protected paths `.playwright-cli/`, `SPC.API/bin\\Debug/`, `context/SPC_SCOPE_AND_CONTINUITY.md`, `odd/tasks/payment-circuit-local-commit.md` remain byte-identical to `/home/pablo/spc-backups/payment-search-20261008T094948Z`. Runtime-fix backups: `/home/pablo/spc-backups/payment-search-20261008T130422Z` (redirect), `/home/pablo/spc-backups/payment-search-20261008T131314Z` (return).
 - Global Codex startup/profile was configured separately; the SPC payment-search feature changes no model settings. This supersedes the initial model-control limitation statement.
 - User follow-up: open 5065 `/payments` via Pagos (nine default rows), broaden to `2020-01-01..2026-10-08`, page 2/detail/Volver. Search 6985 from `1980-01-01..2026-10-08` (ID 5967 predates 2020), filter branches/different customers, and manually print. Search voided TEST number 199025199030. User visual acceptance/native physical printing remain pending; never void historical records or commit/push before acceptance. This update changes documentation only; no app tests/builds, DB/browser/process actions.
-
-## Latest closure — Remitos R5 (2026-10-02)
 
 ## Latest closure — Remitos R5 (2026-10-02)
 
