@@ -54,10 +54,17 @@ public static class QuotesEndpoints
         // POST /api/quotes/{id}/anular - Void a quote
         builder = group.MapPost("/{id:int}/anular", async (int id, AnularQuoteRequest request, IQuoteCommandService commandService) =>
         {
-            var result = await commandService.VoidAsync(id, request.Reason);
-            return result
-                ? Results.Ok(new { message = "Quote voided successfully" })
-                : Results.NotFound(new { error = "Quote not found or already voided" });
+            try
+            {
+                var result = await commandService.VoidAsync(id, request.Reason);
+                return result
+                    ? Results.Ok(new { message = "Quote voided successfully" })
+                    : Results.NotFound(new { error = "Quote not found or already voided" });
+            }
+            catch (DocumentHasActiveAllocationsException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
         });
 
         if (includeMetadata)

@@ -37,10 +37,17 @@ public static class DebitNotesEndpoints
         // POST /api/notas-debito/{id}/anular - Void a debit note
         group.MapPost("/{id:int}/anular", async (int id, AnularDebitNoteRequest request, IDebitNoteCommandService commandService) =>
         {
-            var result = await commandService.VoidAsync(id, request.Reason);
-            return result
-                ? Results.Ok(new { message = "Nota de debito IsVoided correctamente" })
-                : Results.NotFound(new { error = "Nota de debito no encontrada o ya IsVoided" });
+            try
+            {
+                var result = await commandService.VoidAsync(id, request.Reason);
+                return result
+                    ? Results.Ok(new { message = "Nota de debito IsVoided correctamente" })
+                    : Results.NotFound(new { error = "Nota de debito no encontrada o ya IsVoided" });
+            }
+            catch (DocumentHasActiveAllocationsException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
         })
         .WithName("AnularDebitNote")
         .WithDescription("Voids a debit note (soft delete)");

@@ -169,6 +169,8 @@ public class DebitNoteCommandService : IDebitNoteCommandService
         if (note == null || note.IsVoided)
             return false;
 
+        await AllocatedDocumentGuard.EnsureNoActiveAllocationsAsync(_db, AllocatableDocumentKind.DebitNote, note.Id);
+
         note.IsVoided = true;
         note.Notes = string.IsNullOrEmpty(note.Notes)
             ? $"IsVoided: {reason}"

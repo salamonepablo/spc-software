@@ -219,6 +219,8 @@ public class InvoiceCommandService : IInvoiceCommandService
         if (invoice.IsVoided)
             return false;
 
+        await AllocatedDocumentGuard.EnsureNoActiveAllocationsAsync(_db, AllocatableDocumentKind.Invoice, invoice.Id);
+
         invoice.IsVoided = true;
         invoice.Notes = string.IsNullOrEmpty(invoice.Notes)
             ? $"IsVoided: {reason}"

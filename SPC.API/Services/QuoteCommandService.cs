@@ -146,6 +146,8 @@ public class QuoteCommandService : IQuoteCommandService
         if (quote == null || quote.IsVoided)
             return false;
 
+        await AllocatedDocumentGuard.EnsureNoActiveAllocationsAsync(_db, AllocatableDocumentKind.Quote, quote.Id);
+
         quote.IsVoided = true;
         quote.Notes = string.IsNullOrEmpty(quote.Notes)
             ? $"IsVoided: {reason}"

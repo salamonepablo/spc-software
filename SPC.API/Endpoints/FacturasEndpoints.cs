@@ -54,10 +54,17 @@ public static class InvoicesEndpoints
         // POST /api/invoices/{id}/anular - Void an invoice
         builder = group.MapPost("/{id:int}/anular", async (int id, AnularInvoiceRequest request, IInvoiceCommandService commandService) =>
         {
-            var result = await commandService.VoidAsync(id, request.Motivo);
-            return result
-                ? Results.Ok(new { message = "Invoice voided successfully" })
-                : Results.NotFound(new { error = "Invoice not found or already voided" });
+            try
+            {
+                var result = await commandService.VoidAsync(id, request.Motivo);
+                return result
+                    ? Results.Ok(new { message = "Invoice voided successfully" })
+                    : Results.NotFound(new { error = "Invoice not found or already voided" });
+            }
+            catch (DocumentHasActiveAllocationsException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
         });
 
         if (includeMetadata)
