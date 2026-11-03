@@ -51,6 +51,8 @@ builder.Services.AddScoped<ICurrentAccountService, CurrentAccountService>();
 builder.Services.AddScoped<IDocumentTypeResolver, DocumentTypeResolver>();
 builder.Services.AddScoped<IDocumentTypeCatalogVerifier, DocumentTypeCatalogVerifier>();
 builder.Services.AddScoped<IPaymentQueryService, PaymentQueryService>();
+builder.Services.AddScoped<IReceivableDocumentQueryService, ReceivableDocumentQueryService>();
+builder.Services.AddScoped<IPaymentAllocationService, PaymentAllocationService>();
 builder.Services.AddScoped<IDeliveryNoteCommandService, DeliveryNoteCommandService>();
 builder.Services.AddScoped<IDeliveryNoteQueryService, DeliveryNoteQueryService>();
 builder.Services.AddSingleton<IDeliveryNotePdfService, DeliveryNotePdfService>();
@@ -161,6 +163,7 @@ app.MapCreditNotesEndpoints();
 app.MapDebitNotesEndpoints();
 app.MapCurrentAccountEndpoints();
 app.MapPaymentsEndpoints();
+app.MapReceivablesEndpoints();
 app.MapDeliveryNotesEndpoints();
 app.MapAuxiliaryTablesEndpoints();
 

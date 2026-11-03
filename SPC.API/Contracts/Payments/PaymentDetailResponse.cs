@@ -18,6 +18,22 @@ public class PaymentDetailResponse
     public bool IsVoided { get; set; }
     public string? AppliesToDescription { get; set; }
     public List<PaymentMethodLineResponse> Details { get; set; } = new();
+    public List<PaymentAllocationResponse> Allocations { get; set; } = new();
+    public decimal AllocatedAmount { get; set; }
+    public decimal UnallocatedAmount { get; set; }
+}
+
+public class PaymentAllocationResponse
+{
+    public int Id { get; set; }
+    public string DocumentKind { get; set; } = "";
+    public int DocumentId { get; set; }
+    public string DocumentDescription { get; set; } = "";
+    public decimal Amount { get; set; }
+    public DateTime AllocatedAt { get; set; }
+    public bool IsReversed { get; set; }
+    public DateTime? ReversedAt { get; set; }
+    public string? ReversalReason { get; set; }
 }
 
 public class PaymentMethodLineResponse

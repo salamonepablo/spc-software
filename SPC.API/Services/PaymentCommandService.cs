@@ -15,15 +15,18 @@ public class PaymentCommandService : IPaymentCommandService
     private readonly SPCDbContext _db;
     private readonly IPaymentQueryService _queryService;
     private readonly ICurrentAccountService _currentAccountService;
+    private readonly IPaymentAllocationService _allocationService;
 
     public PaymentCommandService(
         SPCDbContext db,
         IPaymentQueryService queryService,
-        ICurrentAccountService currentAccountService)
+        ICurrentAccountService currentAccountService,
+        IPaymentAllocationService allocationService)
     {
         _db = db;
         _queryService = queryService;
         _currentAccountService = currentAccountService;
+        _allocationService = allocationService;
     }
 
     public async Task<PaymentCreationResult> CreateAsync(CreatePaymentRequest request, string idempotencyKey)
@@ -67,6 +70,10 @@ public class PaymentCommandService : IPaymentCommandService
             throw new InvalidOperationException("Una o más formas de pago no son válidas o están inactivas");
 
         var total = request.Details.Sum(detail => detail.Amount);
+        var allocations = await _allocationService.PrepareAsync(
+            new PaymentAllocationContext(request.CustomerId, appliesTo, total, 0m, request.PaymentDate.Date),
+            request.Allocations ?? new List<CreatePaymentAllocationRequest>());
+
         var payment = new Payment
         {
             BranchId = request.BranchId,
@@ -84,7 +91,8 @@ public class PaymentCommandService : IPaymentCommandService
                 PaymentMethodId = detail.PaymentMethodId,
                 Amount = detail.Amount,
                 Notes = NormalizeOptional(detail.Notes)
-            }).ToList()
+            }).ToList(),
+            Allocations = allocations.ToList()
         };
 
         _db.Payments.Add(payment);
@@ -219,6 +227,16 @@ public class PaymentCommandService : IPaymentCommandService
             NormalizeOptional(request.Notes) ?? "",
             string.Join("\n", details)
         });
+
+        // Allocation section is appended only when present so fingerprints of payments without allocations stay unchanged.
+        if (request.Allocations is { Count: > 0 })
+        {
+            var allocations = request.Allocations
+                .Select(allocation => $"{allocation.DocumentKind.Trim().ToUpperInvariant()}|{allocation.DocumentId.ToString(CultureInfo.InvariantCulture)}|{allocation.Amount.ToString("0.00########", CultureInfo.InvariantCulture)}")
+                .OrderBy(allocation => allocation, StringComparer.Ordinal);
+            canonical += "\nallocations\n" + string.Join("\n", allocations);
+        }
+
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
     }
 

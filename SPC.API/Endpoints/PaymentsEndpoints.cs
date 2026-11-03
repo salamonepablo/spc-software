@@ -1,5 +1,6 @@
 using SPC.API.Contracts.Payments;
 using SPC.API.Services;
+using SPC.Shared.Models;
 
 namespace SPC.API.Endpoints;
 
@@ -35,6 +36,10 @@ public static class PaymentsEndpoints
             {
                 return Results.Conflict(new { error = ex.Message });
             }
+            catch (PaymentAllocationValidationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message, errors = ex.Errors });
+            }
             catch (InvalidOperationException ex)
             {
                 return Results.BadRequest(new { error = ex.Message });
@@ -43,6 +48,23 @@ public static class PaymentsEndpoints
 
         if (includeMetadata)
             create.WithName("CreatePayment").WithDescription("Creates an idempotent customer payment");
+
+        var allocatable = group.MapGet("/allocatable-documents", async (
+            int? customerId,
+            string? appliesTo,
+            bool? includeHistorical,
+            IReceivableDocumentQueryService documentQueryService) =>
+        {
+            if (!customerId.HasValue)
+                return Results.BadRequest(new { error = "customerId es requerido" });
+            if (!TryParseLine(appliesTo, out var line))
+                return Results.BadRequest(new { error = "AppliesTo debe ser Billing o Budget" });
+
+            return Results.Ok(await documentQueryService.GetAllocatableDocumentsAsync(customerId.Value, line, includeHistorical ?? false));
+        });
+
+        if (includeMetadata)
+            allocatable.WithName("GetAllocatablePaymentDocuments").WithDescription("Returns open receivable documents of a customer for a payment line");
 
         group.MapGet("/search", async ([AsParameters] PaymentSearchRequest request, IPaymentQueryService queryService) =>
         {
@@ -85,5 +107,17 @@ public static class PaymentsEndpoints
                     return Results.BadRequest(new { error = ex.Message });
                 }
             });
+    }
+
+    private static bool TryParseLine(string? value, out AccountLineType line)
+    {
+        line = default;
+        if (string.Equals(value?.Trim(), "Billing", StringComparison.OrdinalIgnoreCase))
+            line = AccountLineType.Billing;
+        else if (string.Equals(value?.Trim(), "Budget", StringComparison.OrdinalIgnoreCase))
+            line = AccountLineType.Budget;
+        else
+            return false;
+        return true;
     }
 }

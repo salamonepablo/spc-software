@@ -105,9 +105,35 @@ public class PaymentQueryService : IPaymentQueryService
         .Include(payment => payment.Customer)
         .Include(payment => payment.Branch)
         .Include(payment => payment.Details)
-            .ThenInclude(detail => detail.PaymentMethod);
+            .ThenInclude(detail => detail.PaymentMethod)
+        .Include(payment => payment.Allocations).ThenInclude(allocation => allocation.Invoice)
+        .Include(payment => payment.Allocations).ThenInclude(allocation => allocation.DebitNote)
+        .Include(payment => payment.Allocations).ThenInclude(allocation => allocation.Quote)
+        .Include(payment => payment.Allocations).ThenInclude(allocation => allocation.InternalDebitNote)
+        .AsSplitQuery();
 
-    private static PaymentDetailResponse MapToDetail(Payment payment) => new()
+    private static PaymentDetailResponse MapToDetail(Payment payment)
+    {
+        var allocatedAmount = payment.Allocations.Where(allocation => !allocation.IsReversed).Sum(allocation => allocation.Amount);
+        var response = MapHeaderAndDetails(payment);
+        response.Allocations = payment.Allocations.OrderBy(allocation => allocation.Id).Select(allocation => new PaymentAllocationResponse
+        {
+            Id = allocation.Id,
+            DocumentKind = allocation.DocumentKind.ToString(),
+            DocumentId = allocation.DocumentId,
+            DocumentDescription = ReceivableDocumentFormat.For(allocation),
+            Amount = allocation.Amount,
+            AllocatedAt = allocation.AllocatedAt,
+            IsReversed = allocation.IsReversed,
+            ReversedAt = allocation.ReversedAt,
+            ReversalReason = allocation.ReversalReason
+        }).ToList();
+        response.AllocatedAmount = allocatedAmount;
+        response.UnallocatedAmount = payment.IsVoided ? 0m : payment.TotalAmount - allocatedAmount;
+        return response;
+    }
+
+    private static PaymentDetailResponse MapHeaderAndDetails(Payment payment) => new()
     {
         Id = payment.Id,
         BranchId = payment.BranchId,
