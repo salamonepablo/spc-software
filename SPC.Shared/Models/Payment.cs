@@ -45,6 +45,7 @@ public class Payment
     
     // Navegacion
     public List<PaymentDetail> Details { get; set; } = new();
+    public List<PaymentAllocation> Allocations { get; set; } = new();
 }
 
 /// <summary>

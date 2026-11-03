@@ -47,6 +47,9 @@ public class Quote
     
     /// <summary>Esta anulado?</summary>
     public bool IsVoided { get; set; } = false;
+
+    /// <summary>Created before payment allocations existed: settlement is unknown until manually allocated.</summary>
+    public bool IsHistoricalSettlement { get; set; } = false;
     
     [StringLength(500)]
     public string? Notes { get; set; }

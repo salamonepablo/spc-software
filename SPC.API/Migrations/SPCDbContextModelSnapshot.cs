@@ -72,6 +72,19 @@ namespace SPC.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SPC.Shared.Models.BranchDeliveryNoteSequence", b =>
+                {
+                    b.Property<int>("BranchId")
+                        .HasColumnType("int");
+
+                    b.Property<long>("NextDeliveryNoteNumber")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("BranchId");
+
+                    b.ToTable("BranchDeliveryNoteSequences");
+                });
+
             modelBuilder.Entity("SPC.Shared.Models.BranchPaymentSequence", b =>
                 {
                     b.Property<int>("BranchId")
@@ -83,14 +96,6 @@ namespace SPC.API.Migrations
                     b.HasKey("BranchId");
 
                     b.ToTable("BranchPaymentSequences");
-                });
-
-            modelBuilder.Entity("SPC.Shared.Models.BranchDeliveryNoteSequence", b =>
-                {
-                    b.Property<int>("BranchId").HasColumnType("int");
-                    b.Property<long>("NextDeliveryNoteNumber").HasColumnType("bigint");
-                    b.HasKey("BranchId");
-                    b.ToTable("BranchDeliveryNoteSequences");
                 });
 
             modelBuilder.Entity("SPC.Shared.Models.CasualDeliveryNote", b =>
@@ -776,6 +781,9 @@ namespace SPC.API.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
+                    b.Property<bool>("IsHistoricalSettlement")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsVoided")
                         .HasColumnType("bit");
 
@@ -909,11 +917,12 @@ namespace SPC.API.Migrations
                     b.Property<DateTime>("DeliveryNoteDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("IdempotencyKey").HasMaxLength(128).HasColumnType("nvarchar(128)");
-                    b.Property<string>("RequestFingerprint").HasMaxLength(64).HasColumnType("nvarchar(64)");
-
                     b.Property<long>("DeliveryNoteNumber")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
 
                     b.Property<int?>("InvoiceId")
                         .HasColumnType("int");
@@ -935,6 +944,10 @@ namespace SPC.API.Migrations
                     b.Property<int>("PointOfSale")
                         .HasColumnType("int");
 
+                    b.Property<string>("RequestFingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<int?>("SalesRepId")
                         .HasColumnType("int");
 
@@ -948,7 +961,10 @@ namespace SPC.API.Migrations
 
                     b.HasIndex("BranchId", "DeliveryNoteNumber")
                         .IsUnique();
-                    b.HasIndex("BranchId", "IdempotencyKey").IsUnique().HasFilter("[IdempotencyKey] IS NOT NULL");
+
+                    b.HasIndex("BranchId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasFilter("[IdempotencyKey] IS NOT NULL");
 
                     b.ToTable("DeliveryNotes");
                 });
@@ -1193,6 +1209,9 @@ namespace SPC.API.Migrations
                     b.Property<long>("InternalDebitNumber")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsHistoricalSettlement")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsVoided")
                         .HasColumnType("bit");
 
@@ -1343,6 +1362,9 @@ namespace SPC.API.Migrations
                         .HasMaxLength(1)
                         .HasColumnType("nvarchar(1)");
 
+                    b.Property<bool>("IsHistoricalSettlement")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsVoided")
                         .HasColumnType("bit");
 
@@ -1485,6 +1507,69 @@ namespace SPC.API.Migrations
                         .IsUnique();
 
                     b.ToTable("Payments");
+                });
+
+            modelBuilder.Entity("SPC.Shared.Models.PaymentAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AllocatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("DebitNoteId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DocumentKind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InternalDebitNoteId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InvoiceId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsReversed")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("QuoteId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("ReversedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DebitNoteId");
+
+                    b.HasIndex("InternalDebitNoteId");
+
+                    b.HasIndex("InvoiceId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("QuoteId");
+
+                    b.ToTable("PaymentAllocations", t =>
+                        {
+                            t.HasCheckConstraint("CK_PaymentAllocations_Amount_Positive", "[Amount] > 0");
+
+                            t.HasCheckConstraint("CK_PaymentAllocations_SingleDocument", "([DocumentKind] = 1 AND [InvoiceId] IS NOT NULL AND [DebitNoteId] IS NULL AND [QuoteId] IS NULL AND [InternalDebitNoteId] IS NULL) OR ([DocumentKind] = 2 AND [DebitNoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [QuoteId] IS NULL AND [InternalDebitNoteId] IS NULL) OR ([DocumentKind] = 3 AND [QuoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [DebitNoteId] IS NULL AND [InternalDebitNoteId] IS NULL) OR ([DocumentKind] = 4 AND [InternalDebitNoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [DebitNoteId] IS NULL AND [QuoteId] IS NULL)");
+                        });
                 });
 
             modelBuilder.Entity("SPC.Shared.Models.PaymentDetail", b =>
@@ -1708,6 +1793,9 @@ namespace SPC.API.Migrations
                     b.Property<decimal>("DiscountPercent")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("IsHistoricalSettlement")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsVoided")
                         .HasColumnType("bit");
@@ -2220,6 +2308,17 @@ namespace SPC.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SPC.Shared.Models.BranchDeliveryNoteSequence", b =>
+                {
+                    b.HasOne("SPC.Shared.Models.Branch", "Branch")
+                        .WithOne()
+                        .HasForeignKey("SPC.Shared.Models.BranchDeliveryNoteSequence", "BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+                });
+
             modelBuilder.Entity("SPC.Shared.Models.BranchPaymentSequence", b =>
                 {
                     b.HasOne("SPC.Shared.Models.Branch", "Branch")
@@ -2228,14 +2327,6 @@ namespace SPC.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Branch");
-                });
-
-            modelBuilder.Entity("SPC.Shared.Models.BranchDeliveryNoteSequence", b =>
-                {
-                    b.HasOne("SPC.Shared.Models.Branch", "Branch").WithOne()
-                        .HasForeignKey("SPC.Shared.Models.BranchDeliveryNoteSequence", "BranchId")
-                        .OnDelete(DeleteBehavior.Cascade).IsRequired();
                     b.Navigation("Branch");
                 });
 
@@ -2625,6 +2716,45 @@ namespace SPC.API.Migrations
                     b.Navigation("Customer");
                 });
 
+            modelBuilder.Entity("SPC.Shared.Models.PaymentAllocation", b =>
+                {
+                    b.HasOne("SPC.Shared.Models.DebitNote", "DebitNote")
+                        .WithMany()
+                        .HasForeignKey("DebitNoteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SPC.Shared.Models.InternalDebitNote", "InternalDebitNote")
+                        .WithMany()
+                        .HasForeignKey("InternalDebitNoteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SPC.Shared.Models.Invoice", "Invoice")
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SPC.Shared.Models.Payment", "Payment")
+                        .WithMany("Allocations")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SPC.Shared.Models.Quote", "Quote")
+                        .WithMany()
+                        .HasForeignKey("QuoteId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("DebitNote");
+
+                    b.Navigation("InternalDebitNote");
+
+                    b.Navigation("Invoice");
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("Quote");
+                });
+
             modelBuilder.Entity("SPC.Shared.Models.PaymentDetail", b =>
                 {
                     b.HasOne("SPC.Shared.Models.Payment", "Payment")
@@ -2832,6 +2962,8 @@ namespace SPC.API.Migrations
 
             modelBuilder.Entity("SPC.Shared.Models.Payment", b =>
                 {
+                    b.Navigation("Allocations");
+
                     b.Navigation("Details");
                 });
 

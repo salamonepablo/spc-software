@@ -46,6 +46,7 @@ public class SPCDbContext : DbContext
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<PaymentDetail> PaymentDetails => Set<PaymentDetail>();
         public DbSet<BranchPaymentSequence> BranchPaymentSequences => Set<BranchPaymentSequence>();
+    public DbSet<PaymentAllocation> PaymentAllocations => Set<PaymentAllocation>();
     
     // Cuenta Corriente
     public DbSet<CurrentAccount> CurrentAccounts => Set<CurrentAccount>();
@@ -221,6 +222,32 @@ public class SPCDbContext : DbContext
             modelBuilder.Entity<PaymentDetail>(entity =>
         {
             entity.Property(d => d.Amount).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<PaymentAllocation>(entity =>
+        {
+            entity.Property(a => a.Amount).HasPrecision(18, 2);
+            entity.Property(a => a.ReversalReason).HasMaxLength(200);
+            entity.Ignore(a => a.DocumentId);
+            entity.HasOne(a => a.Payment).WithMany(p => p.Allocations)
+                .HasForeignKey(a => a.PaymentId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.Invoice).WithMany()
+                .HasForeignKey(a => a.InvoiceId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.DebitNote).WithMany()
+                .HasForeignKey(a => a.DebitNoteId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.Quote).WithMany()
+                .HasForeignKey(a => a.QuoteId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.InternalDebitNote).WithMany()
+                .HasForeignKey(a => a.InternalDebitNoteId).OnDelete(DeleteBehavior.Restrict);
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint("CK_PaymentAllocations_Amount_Positive", "[Amount] > 0");
+                table.HasCheckConstraint("CK_PaymentAllocations_SingleDocument",
+                    "([DocumentKind] = 1 AND [InvoiceId] IS NOT NULL AND [DebitNoteId] IS NULL AND [QuoteId] IS NULL AND [InternalDebitNoteId] IS NULL)"
+                    + " OR ([DocumentKind] = 2 AND [DebitNoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [QuoteId] IS NULL AND [InternalDebitNoteId] IS NULL)"
+                    + " OR ([DocumentKind] = 3 AND [QuoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [DebitNoteId] IS NULL AND [InternalDebitNoteId] IS NULL)"
+                    + " OR ([DocumentKind] = 4 AND [InternalDebitNoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [DebitNoteId] IS NULL AND [QuoteId] IS NULL)");
+            });
         });
 
         // Current Account
