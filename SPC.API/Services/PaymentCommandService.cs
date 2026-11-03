@@ -17,6 +17,9 @@ public class PaymentCommandService : IPaymentCommandService
     private readonly ICurrentAccountService _currentAccountService;
     private readonly IPaymentAllocationService _allocationService;
 
+    private const string PaymentVoidReversalReason = "Anulación del pago";
+    private const int MaxReversalReasonLength = 200;
+
     public PaymentCommandService(
         SPCDbContext db,
         IPaymentQueryService queryService,
@@ -120,6 +123,7 @@ public class PaymentCommandService : IPaymentCommandService
 
             var payment = await _db.Payments
                 .Include(item => item.Details)
+                .Include(item => item.Allocations)
                 .SingleOrDefaultAsync(item => item.Id == paymentId)
                 ?? throw new KeyNotFoundException("Pago no encontrado");
 
@@ -128,6 +132,10 @@ public class PaymentCommandService : IPaymentCommandService
 
             payment.IsVoided = true;
             payment.AppliesToDescription = AppendVoidReason(payment.AppliesToDescription, reason);
+
+            var reversedAt = DateTime.Now;
+            foreach (var allocation in payment.Allocations.Where(allocation => !allocation.IsReversed))
+                Reverse(allocation, PaymentVoidReversalReason, reversedAt);
 
             await _currentAccountService.RecordMovementAsync(
                 payment.CustomerId,
@@ -144,6 +152,65 @@ public class PaymentCommandService : IPaymentCommandService
 
             return await GetCreatedPaymentAsync(payment.Id);
         }
+
+    public async Task<PaymentDetailResponse> AllocateAsync(int paymentId, AllocatePaymentRequest request)
+    {
+        if (request.Allocations is not { Count: > 0 })
+            throw new PaymentAllocationValidationException("Debe indicar al menos una imputación");
+
+        await using var transaction = _db.Database.IsRelational()
+            ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable)
+            : null;
+
+        var payment = await _db.Payments
+            .Include(item => item.Allocations)
+            .SingleOrDefaultAsync(item => item.Id == paymentId)
+            ?? throw new KeyNotFoundException("Pago no encontrado");
+
+        if (payment.IsVoided)
+            throw new PaymentAllocationValidationException("El pago está anulado");
+
+        var alreadyAllocated = payment.Allocations.Where(allocation => !allocation.IsReversed).Sum(allocation => allocation.Amount);
+        var allocations = await _allocationService.PrepareAsync(
+            new PaymentAllocationContext(payment.CustomerId, payment.AppliesTo, payment.TotalAmount, alreadyAllocated, DateTime.Today),
+            request.Allocations);
+
+        foreach (var allocation in allocations)
+            payment.Allocations.Add(allocation);
+
+        await _db.SaveChangesAsync();
+        if (transaction != null)
+            await transaction.CommitAsync();
+
+        return await GetCreatedPaymentAsync(payment.Id);
+    }
+
+    public async Task<PaymentDetailResponse> ReverseAllocationAsync(int paymentId, int allocationId, string? reason)
+    {
+        var normalizedReason = NormalizeOptional(reason)
+            ?? throw new PaymentAllocationValidationException("El motivo es requerido");
+        if (normalizedReason.Length > MaxReversalReasonLength)
+            throw new PaymentAllocationValidationException($"El motivo no puede superar {MaxReversalReasonLength} caracteres");
+
+        var allocation = await _db.PaymentAllocations
+            .SingleOrDefaultAsync(item => item.Id == allocationId && item.PaymentId == paymentId)
+            ?? throw new KeyNotFoundException("Imputación no encontrada");
+
+        if (allocation.IsReversed)
+            throw new PaymentAllocationValidationException("La imputación ya está revertida");
+
+        Reverse(allocation, normalizedReason, DateTime.Now);
+        await _db.SaveChangesAsync();
+
+        return await GetCreatedPaymentAsync(paymentId);
+    }
+
+    private static void Reverse(PaymentAllocation allocation, string reason, DateTime reversedAt)
+    {
+        allocation.IsReversed = true;
+        allocation.ReversedAt = reversedAt;
+        allocation.ReversalReason = reason;
+    }
 
         private async Task<long> AllocatePaymentNumberAsync(int branchId)
     {

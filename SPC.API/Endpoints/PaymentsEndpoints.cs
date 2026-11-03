@@ -107,6 +107,45 @@ public static class PaymentsEndpoints
                     return Results.BadRequest(new { error = ex.Message });
                 }
             });
+
+        var allocate = group.MapPost("/{id:int}/allocations", (
+            int id,
+            AllocatePaymentRequest request,
+            IPaymentCommandService commandService) =>
+            ExecuteAllocationCommandAsync(() => commandService.AllocateAsync(id, request)));
+
+        if (includeMetadata)
+            allocate.WithName("AllocatePayment").WithDescription("Allocates the unallocated remainder of a payment to receivable documents");
+
+        var reverse = group.MapPost("/{id:int}/allocations/{allocationId:int}/reverse", (
+            int id,
+            int allocationId,
+            ReversePaymentAllocationRequest request,
+            IPaymentCommandService commandService) =>
+            ExecuteAllocationCommandAsync(() => commandService.ReverseAllocationAsync(id, allocationId, request.Reason)));
+
+        if (includeMetadata)
+            reverse.WithName("ReversePaymentAllocation").WithDescription("Reverses one payment allocation with a reason, keeping it for traceability");
+    }
+
+    private static async Task<IResult> ExecuteAllocationCommandAsync(Func<Task<PaymentDetailResponse>> command)
+    {
+        try
+        {
+            return Results.Ok(await command());
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return Results.NotFound(new { error = ex.Message });
+        }
+        catch (PaymentAllocationValidationException ex)
+        {
+            return Results.BadRequest(new { error = ex.Message, errors = ex.Errors });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Results.BadRequest(new { error = ex.Message });
+        }
     }
 
     private static bool TryParseLine(string? value, out AccountLineType line)
