@@ -904,21 +904,110 @@ public class ApiService : IApiService
         }
     }
 
-    public async Task<PaymentDetailDto?> CreatePaymentAsync(CreatePaymentDto payment, string idempotencyKey)
+    public async Task<ApiResult<PaymentDetailDto>> CreatePaymentAsync(CreatePaymentDto payment, string idempotencyKey)
+    {
+        try
         {
-            try
-            {
-                using var request = new HttpRequestMessage(HttpMethod.Post, "/api/payments") { Content = JsonContent.Create(payment) };
-                request.Headers.Add("Idempotency-Key", idempotencyKey);
-                var response = await _http.SendAsync(request);
-                return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<PaymentDetailDto>() : null;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating payment");
-                return null;
-            }
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/payments") { Content = JsonContent.Create(payment) };
+            request.Headers.Add("Idempotency-Key", idempotencyKey);
+            return await ReadResultAsync<PaymentDetailDto>(await _http.SendAsync(request));
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating payment");
+            return ApiResult<PaymentDetailDto>.Failure(null);
+        }
+    }
+
+    public async Task<ApiResult<List<ReceivableDocumentDto>>> GetAllocatableDocumentsAsync(int customerId, string appliesTo, bool includeHistorical)
+    {
+        try
+        {
+            var route = $"/api/payments/allocatable-documents?customerId={customerId}&appliesTo={Uri.EscapeDataString(appliesTo)}&includeHistorical={(includeHistorical ? "true" : "false")}";
+            return await ReadResultAsync<List<ReceivableDocumentDto>>(await _http.GetAsync(route));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching allocatable documents for customer {CustomerId}", customerId);
+            return ApiResult<List<ReceivableDocumentDto>>.Failure(null);
+        }
+    }
+
+    public async Task<ApiResult<PaymentDetailDto>> AllocatePaymentAsync(int paymentId, List<CreatePaymentAllocationDto> allocations)
+    {
+        try
+        {
+            var response = await _http.PostAsJsonAsync($"/api/payments/{paymentId}/allocations", new { Allocations = allocations });
+            return await ReadResultAsync<PaymentDetailDto>(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error allocating payment {PaymentId}", paymentId);
+            return ApiResult<PaymentDetailDto>.Failure(null);
+        }
+    }
+
+    public async Task<ApiResult<PaymentDetailDto>> ReversePaymentAllocationAsync(int paymentId, int allocationId, string reason)
+    {
+        try
+        {
+            var response = await _http.PostAsJsonAsync($"/api/payments/{paymentId}/allocations/{allocationId}/reverse", new { Reason = reason });
+            return await ReadResultAsync<PaymentDetailDto>(response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error reversing allocation {AllocationId} of payment {PaymentId}", allocationId, paymentId);
+            return ApiResult<PaymentDetailDto>.Failure(null);
+        }
+    }
+
+    public async Task<ReceivableDocumentDto?> GetReceivableDocumentAsync(string documentKind, int documentId)
+    {
+        try
+        {
+            return await _http.GetFromJsonAsync<ReceivableDocumentDto>($"/api/receivables/{Uri.EscapeDataString(documentKind)}/{documentId}");
+        }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error fetching receivable document {DocumentKind} {DocumentId}", documentKind, documentId);
+            return null;
+        }
+    }
+
+    private async Task<ApiResult<T>> ReadResultAsync<T>(HttpResponseMessage response)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            var value = await response.Content.ReadFromJsonAsync<T>();
+            return value != null ? ApiResult<T>.Success(value) : ApiResult<T>.Failure(null);
+        }
+
+        var error = await ReadErrorAsync(response);
+        _logger.LogWarning("API request {Uri} rejected. Status: {Status}. Error: {Error}", response.RequestMessage?.RequestUri, response.StatusCode, error);
+        return ApiResult<T>.Failure(error);
+    }
+
+    private static async Task<string?> ReadErrorAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var body = await response.Content.ReadFromJsonAsync<ApiErrorDto>();
+            return string.IsNullOrWhiteSpace(body?.Error) ? null : body.Error;
+        }
+        catch (Exception ex) when (ex is System.Text.Json.JsonException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    private class ApiErrorDto
+    {
+        public string? Error { get; set; }
+    }
 
         public async Task<PaymentDetailDto?> VoidPaymentAsync(int paymentId, string? reason)
         {

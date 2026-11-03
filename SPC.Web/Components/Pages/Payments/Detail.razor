@@ -2,6 +2,7 @@
 @page "/pagos/{PaymentNumber:long}"
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
+@using SPC.Web.Components.Payments
 @inject IApiService Api
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -101,6 +102,97 @@
                 </div>
             </div>
         </div>
+
+        <div class="card mt-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Imputaciones</strong>
+                @if (CanAllocateRemainder && !showAllocationPicker)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-primary" @onclick="ShowAllocationPicker" disabled="@allocationBusy">Imputar saldo a cuenta</button>
+                }
+            </div>
+            <div class="card-body p-0">
+                @if (payment.Allocations.Count == 0)
+                {
+                    <div class="p-3 text-muted">El pago no tiene imputaciones.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Comprobante</th>
+                                    <th class="text-end">Importe</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var allocation in payment.Allocations)
+                                {
+                                    <tr @key="allocation.Id">
+                                        <td>@allocation.DocumentDescription</td>
+                                        <td class="text-end text-nowrap">@allocation.Amount.ToString("C2")</td>
+                                        <td>@allocation.AllocatedAt.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            @if (allocation.IsReversed)
+                                            {
+                                                <span class="badge bg-secondary">Revertida</span>
+                                                <div class="small text-muted">@allocation.ReversedAt?.ToString("dd/MM/yyyy HH:mm") @allocation.ReversalReason</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success">Activa</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            @if (!allocation.IsReversed && reversingAllocationId != allocation.Id)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => ShowReverse(allocation.Id)" disabled="@allocationBusy">Revertir</button>
+                                            }
+                                        </td>
+                                    </tr>
+                                    @if (reversingAllocationId == allocation.Id)
+                                    {
+                                        <tr>
+                                            <td colspan="5">
+                                                <label class="form-label" for="reverse-reason">Motivo de la reversión</label>
+                                                <input id="reverse-reason" class="form-control" maxlength="200" @bind="reverseReason" disabled="@allocationBusy" />
+                                                <div class="mt-2 d-flex gap-2">
+                                                    <button type="button" class="btn btn-sm btn-danger" @onclick="ReverseAllocationAsync" disabled="@allocationBusy">@(allocationBusy ? "Revirtiendo..." : "Confirmar reversión")</button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CancelReverse" disabled="@allocationBusy">Cancelar</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <strong>Imputado:</strong> <span class="text-nowrap">@payment.AllocatedAmount.ToString("C2")</span> ·
+                <strong>Saldo a cuenta:</strong> <span class="text-nowrap">@payment.UnallocatedAmount.ToString("C2")</span>
+            </div>
+        </div>
+
+        @if (showAllocationPicker)
+        {
+            <AllocationPicker State="allocationPicker" CustomerId="payment.CustomerId" AppliesTo="@payment.AppliesTo" AvailableAmount="payment.UnallocatedAmount"
+                              Disabled="allocationBusy" OnChanged="StateHasChanged" />
+            <div class="mt-2 d-flex gap-2">
+                <button type="button" class="btn btn-primary" @onclick="AllocateRemainderAsync" disabled="@(allocationBusy || !allocationPicker.HasSelection || !allocationPicker.IsValid)">@(allocationBusy ? "Imputando..." : "Confirmar imputación")</button>
+                <button type="button" class="btn btn-outline-secondary" @onclick="HideAllocationPicker" disabled="@allocationBusy">Cancelar</button>
+            </div>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(allocationMessage))
+        {
+            <div class="alert @(allocationError ? "alert-danger" : "alert-success") mt-3">@allocationMessage</div>
+        }
     }
 </div>
 
@@ -148,6 +240,15 @@
         private bool voidError;
         private string? voidReason;
         private string? statusMessage;
+        private AllocationPickerState allocationPicker = new();
+        private bool showAllocationPicker;
+        private bool allocationBusy;
+        private bool allocationError;
+        private string? allocationMessage;
+        private int? reversingAllocationId;
+        private string? reverseReason;
+
+        private bool CanAllocateRemainder => payment is { IsVoided: false, UnallocatedAmount: > 0 };
 
     protected override async Task OnParametersSetAsync()
     {
@@ -191,9 +292,84 @@
             }
 
             payment = result;
+            showAllocationPicker = false;
+            reversingAllocationId = null;
             showVoidConfirmation = false;
             voidError = false;
             statusMessage = "El pago fue anulado correctamente.";
+        }
+
+        private void ShowAllocationPicker()
+        {
+            allocationMessage = null;
+            reversingAllocationId = null;
+            allocationPicker = new AllocationPickerState();
+            showAllocationPicker = true;
+        }
+
+        private void HideAllocationPicker() => showAllocationPicker = false;
+
+        private async Task AllocateRemainderAsync()
+        {
+            if (payment == null || allocationBusy || !allocationPicker.HasSelection || !allocationPicker.IsValid)
+                return;
+
+            allocationBusy = true;
+            allocationMessage = null;
+            var result = await Api.AllocatePaymentAsync(payment.Id, allocationPicker.ToAllocations());
+            allocationBusy = false;
+
+            if (result.Value == null)
+            {
+                allocationError = true;
+                allocationMessage = result.Error ?? "No se pudo imputar el pago.";
+                return;
+            }
+
+            payment = result.Value;
+            showAllocationPicker = false;
+            allocationError = false;
+            allocationMessage = "La imputación se registró correctamente.";
+        }
+
+        private void ShowReverse(int allocationId)
+        {
+            allocationMessage = null;
+            reverseReason = null;
+            showAllocationPicker = false;
+            reversingAllocationId = allocationId;
+        }
+
+        private void CancelReverse() => reversingAllocationId = null;
+
+        private async Task ReverseAllocationAsync()
+        {
+            if (payment == null || allocationBusy || reversingAllocationId is not int allocationId)
+                return;
+
+            if (string.IsNullOrWhiteSpace(reverseReason))
+            {
+                allocationError = true;
+                allocationMessage = "El motivo es requerido";
+                return;
+            }
+
+            allocationBusy = true;
+            allocationMessage = null;
+            var result = await Api.ReversePaymentAllocationAsync(payment.Id, allocationId, reverseReason.Trim());
+            allocationBusy = false;
+
+            if (result.Value == null)
+            {
+                allocationError = true;
+                allocationMessage = result.Error ?? "No se pudo revertir la imputación.";
+                return;
+            }
+
+            payment = result.Value;
+            reversingAllocationId = null;
+            allocationError = false;
+            allocationMessage = "La imputación fue revertida; el importe volvió a saldo a cuenta.";
         }
 
         private static string AmountInWords(decimal amount)

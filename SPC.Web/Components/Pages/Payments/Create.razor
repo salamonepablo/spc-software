@@ -2,6 +2,7 @@
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
+@using SPC.Web.Components.Payments
 @inject IApiService Api
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -35,6 +36,11 @@
             </div>
         }
         <button type="button" class="btn btn-outline-primary" @onclick="AddDetail">Agregar método</button>
+        @if (payment.CustomerId > 0 && !string.IsNullOrWhiteSpace(payment.AppliesTo))
+        {
+            <AllocationPicker State="allocationPicker" CustomerId="payment.CustomerId" AppliesTo="@payment.AppliesTo" AvailableAmount="Total"
+                              PreselectDocumentKind="@PreloadDocumentKind" PreselectDocumentId="PreloadDocumentId" Disabled="saving" OnChanged="StateHasChanged" />
+        }
         <div class="mt-3"><label class="form-label" for="notes">Observaciones</label><InputText id="notes" class="form-control" @bind-Value="payment.Notes" /></div>
         @if (!string.IsNullOrWhiteSpace(error)) { <div class="alert alert-danger mt-3">@error</div> }
         <button class="btn btn-primary mt-3" type="submit" disabled="@saving">Guardar pago</button>
@@ -57,8 +63,15 @@
         [SupplyParameterFromQuery(Name = "notes")]
         public string? PreloadNotes { get; set; }
 
+        [SupplyParameterFromQuery(Name = "documentKind")]
+        public string? PreloadDocumentKind { get; set; }
+
+        [SupplyParameterFromQuery(Name = "documentId")]
+        public int? PreloadDocumentId { get; set; }
+
         private readonly CreatePaymentDto payment = new();
     private readonly List<CreatePaymentDetailDto> details = [new()];
+    private readonly AllocationPickerState allocationPicker = new();
     private List<SucursalDto> branches = new();
     private List<PaymentMethodDto> methods = new();
     private CustomerDto? selectedCustomer;
@@ -125,11 +138,15 @@
         error = null;
         if (payment.CustomerId <= 0 || payment.BranchId <= 0 || details.Any(detail => detail.PaymentMethodId <= 0 || detail.Amount <= 0))
         { error = "Seleccioná cliente, sucursal y métodos activos con importes positivos."; return; }
+        allocationPicker.SetAvailableAmount(Total);
+        if (!allocationPicker.IsValid) { error = string.Join(" ", allocationPicker.Errors); return; }
         saving = true;
         payment.Details = details;
-        var result = await Api.CreatePaymentAsync(payment, idempotencyKey);
+        payment.Allocations = allocationPicker.HasSelection ? allocationPicker.ToAllocations() : null;
+        var response = await Api.CreatePaymentAsync(payment, idempotencyKey);
         saving = false;
-        if (result == null) { error = "No se pudo registrar el pago. Revisá los datos."; return; }
+        var result = response.Value;
+        if (result == null) { error = response.Error ?? "No se pudo registrar el pago. Revisá los datos."; return; }
         idempotencyKey = Guid.NewGuid().ToString("N");
         Navigation.NavigateTo($"/payments/{result.PaymentNumber}?branchId={result.BranchId}&customerId={result.CustomerId}");
     }

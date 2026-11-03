@@ -1,0 +1,184 @@
+@using System.Globalization
+@using SPC.Web.Services
+@using SPC.Web.Services.Models
+@inject IApiService Api
+
+<div class="card mt-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>Imputar a comprobantes</strong>
+        <div class="form-check mb-0">
+            <input id="include-historical" class="form-check-input" type="checkbox" checked="@includeHistorical" disabled="@(Disabled || loading)" @onchange="OnIncludeHistoricalChanged" />
+            <label class="form-check-label" for="include-historical">Incluir comprobantes históricos (sin determinar)</label>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        @if (loading)
+        {
+            <div class="p-3 text-muted">Cargando comprobantes pendientes...</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(loadError))
+        {
+            <div class="alert alert-danger m-3">@loadError</div>
+        }
+        else if (State.Rows.Count == 0)
+        {
+            <div class="p-3 text-muted">El cliente no tiene comprobantes pendientes para esta línea.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th></th>
+                            <th>Comprobante</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Saldo pendiente</th>
+                            <th>Estado</th>
+                            <th class="text-end">Importe a imputar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in State.Rows)
+                        {
+                            var inputId = $"allocation-{row.Document.DocumentKind}-{row.Document.DocumentId}";
+                            <tr @key="inputId">
+                                <td><input class="form-check-input" type="checkbox" aria-label="Seleccionar @row.Document.Description" checked="@row.IsSelected" disabled="@Disabled" @onchange="e => OnSelectedChanged(row, e)" /></td>
+                                <td>@row.Document.Description</td>
+                                <td>@row.Document.Date.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end text-nowrap">@row.Document.Total.ToString("C2")</td>
+                                <td class="text-end text-nowrap">@row.Document.Outstanding.ToString("C2")</td>
+                                <td><span class="badge @SettlementStatusLabel.BadgeClass(row.Document.Status)">@SettlementStatusLabel.For(row.Document.Status)</span></td>
+                                <td class="text-end">
+                                    <label class="visually-hidden" for="@inputId">Importe a imputar</label>
+                                    <input id="@inputId" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" disabled="@(Disabled || !row.IsSelected)"
+                                           value="@row.Amount.ToString(CultureInfo.InvariantCulture)" @onchange="e => OnAmountChanged(row, e)" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(preselectMessage))
+        {
+            <div class="alert alert-warning m-3">@preselectMessage</div>
+        }
+    </div>
+    <div class="card-footer">
+        <strong>Total imputado:</strong> <span class="text-nowrap">@State.TotalAllocated.ToString("C2")</span> ·
+        <strong>Saldo a cuenta:</strong> <span class="text-nowrap">@State.UnallocatedAmount.ToString("C2")</span>
+        @foreach (var validationError in State.Errors)
+        {
+            <div class="text-danger small">@validationError</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public AllocationPickerState State { get; set; } = default!;
+
+    [Parameter]
+    public int CustomerId { get; set; }
+
+    [Parameter]
+    public string AppliesTo { get; set; } = "";
+
+    [Parameter]
+    public decimal AvailableAmount { get; set; }
+
+    [Parameter]
+    public string? PreselectDocumentKind { get; set; }
+
+    [Parameter]
+    public int? PreselectDocumentId { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private bool includeHistorical;
+    private bool loading;
+    private bool preselectPending = true;
+    private string? loadError;
+    private string? preselectMessage;
+    private string? loadedKey;
+    private int loadVersion;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        State.SetAvailableAmount(AvailableAmount);
+        var key = $"{CustomerId}:{AppliesTo}";
+        if (key == loadedKey)
+            return;
+
+        loadedKey = key;
+        State.Clear();
+        await LoadDocumentsAsync();
+    }
+
+    private async Task LoadDocumentsAsync()
+    {
+        var version = ++loadVersion;
+        loadError = null;
+        if (CustomerId <= 0 || string.IsNullOrWhiteSpace(AppliesTo))
+        {
+            State.Clear();
+            await OnChanged.InvokeAsync();
+            return;
+        }
+
+        loading = true;
+        var result = await Api.GetAllocatableDocumentsAsync(CustomerId, AppliesTo, includeHistorical);
+        if (version != loadVersion)
+            return;
+
+        loading = false;
+        if (!result.IsSuccess)
+        {
+            loadError = result.Error ?? "No se pudieron cargar los comprobantes pendientes.";
+            State.Clear();
+        }
+        else
+        {
+            State.SetDocuments(result.Value!);
+            ApplyPreselect();
+        }
+
+        await OnChanged.InvokeAsync();
+    }
+
+    private void ApplyPreselect()
+    {
+        if (!preselectPending || string.IsNullOrWhiteSpace(PreselectDocumentKind) || PreselectDocumentId is not > 0)
+            return;
+
+        preselectPending = false;
+        preselectMessage = State.TryPreselect(PreselectDocumentKind, PreselectDocumentId.Value)
+            ? null
+            : "El comprobante indicado no figura entre los pendientes del cliente para esta línea.";
+    }
+
+    private async Task OnIncludeHistoricalChanged(ChangeEventArgs e)
+    {
+        includeHistorical = e.Value is true;
+        await LoadDocumentsAsync();
+    }
+
+    private Task OnSelectedChanged(AllocationPickerRow row, ChangeEventArgs e)
+    {
+        State.SetSelected(row, e.Value is true);
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task OnAmountChanged(AllocationPickerRow row, ChangeEventArgs e)
+    {
+        var amount = decimal.TryParse(e.Value?.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
+        State.SetAmount(row, amount);
+        return OnChanged.InvokeAsync();
+    }
+}

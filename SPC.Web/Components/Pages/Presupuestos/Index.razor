@@ -4,6 +4,7 @@
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
+@using SPC.Web.Components.Payments
 @inject IApiService Api
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -210,6 +211,8 @@
                             }
                         </div>
                     </div>
+
+                    <DocumentBalanceBlock DocumentKind="Quote" DocumentId="presupuestoSeleccionado.Id" />
                     
                     <table class="table table-sm">
                         <thead class="table-light">

@@ -8,6 +8,7 @@ public class CreatePaymentDto
     public string AppliesTo { get; set; } = "Billing";
     public string? Notes { get; set; }
     public List<CreatePaymentDetailDto> Details { get; set; } = new();
+    public List<CreatePaymentAllocationDto>? Allocations { get; set; }
 }
 
 public class CreatePaymentDetailDto

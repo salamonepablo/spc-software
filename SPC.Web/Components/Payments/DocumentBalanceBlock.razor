@@ -1,0 +1,40 @@
+@using SPC.Web.Services
+@using SPC.Web.Services.Models
+@inject IApiService Api
+
+@* Outstanding balance and settlement status of a receivable document; hidden when it cannot be loaded. *@
+@if (document != null)
+{
+    <div class="alert alert-light d-flex align-items-center gap-2 mb-3">
+        <strong>Saldo pendiente:</strong>
+        <span class="text-nowrap">@document.Outstanding.ToString("C2")</span>
+        <span class="badge @SettlementStatusLabel.BadgeClass(document.Status)">@SettlementStatusLabel.For(document.Status)</span>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string DocumentKind { get; set; } = "";
+
+    [Parameter]
+    public int DocumentId { get; set; }
+
+    private ReceivableDocumentDto? document;
+    private string? loadedKey;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = $"{DocumentKind}:{DocumentId}";
+        if (key == loadedKey)
+            return;
+
+        loadedKey = key;
+        document = null;
+        if (DocumentId <= 0 || string.IsNullOrWhiteSpace(DocumentKind))
+            return;
+
+        var loaded = await Api.GetReceivableDocumentAsync(DocumentKind, DocumentId);
+        if (key == loadedKey)
+            document = loaded;
+    }
+}

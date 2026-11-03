@@ -18,6 +18,9 @@ public class PaymentDetailDto
     public bool IsVoided { get; set; }
     public string? AppliesToDescription { get; set; }
     public List<PaymentMethodLineDto> Details { get; set; } = new();
+    public List<PaymentAllocationDto> Allocations { get; set; } = new();
+    public decimal AllocatedAmount { get; set; }
+    public decimal UnallocatedAmount { get; set; }
 }
 
 public class PaymentMethodLineDto

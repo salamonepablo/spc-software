@@ -4,6 +4,7 @@
 @page "/notas-debito/{DebitNoteNumber:long}"
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
+@using SPC.Web.Components.Payments
 @inject IApiService Api
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -45,6 +46,7 @@
                         }
                     </div>
                 </div>
+                <DocumentBalanceBlock DocumentKind="DebitNote" DocumentId="debitNote.Id" />
             </div>
         </div>
 

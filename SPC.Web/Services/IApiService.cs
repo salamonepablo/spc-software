@@ -94,8 +94,14 @@ public interface IApiService
     // Payments
     Task<PaymentSearchResultDto?> SearchPaymentsAsync(PaymentSearchDto request);
     Task<PaymentDetailDto?> GetPaymentByNumberAsync(long paymentNumber, int? customerId = null, int? branchId = null);
-        Task<PaymentDetailDto?> CreatePaymentAsync(CreatePaymentDto payment, string idempotencyKey);
+        Task<ApiResult<PaymentDetailDto>> CreatePaymentAsync(CreatePaymentDto payment, string idempotencyKey);
         Task<PaymentDetailDto?> VoidPaymentAsync(int paymentId, string? reason);
+    Task<ApiResult<List<ReceivableDocumentDto>>> GetAllocatableDocumentsAsync(int customerId, string appliesTo, bool includeHistorical);
+    Task<ApiResult<PaymentDetailDto>> AllocatePaymentAsync(int paymentId, List<CreatePaymentAllocationDto> allocations);
+    Task<ApiResult<PaymentDetailDto>> ReversePaymentAllocationAsync(int paymentId, int allocationId, string reason);
+
+    // Receivable documents (settlement)
+    Task<ReceivableDocumentDto?> GetReceivableDocumentAsync(string documentKind, int documentId);
 
     // Credit/Debit Notes
     Task<CreditNoteDetailDto?> GetCreditNoteByNumberAsync(long creditNoteNumber, int? customerId = null, string? voucherType = null, int? pointOfSale = null);

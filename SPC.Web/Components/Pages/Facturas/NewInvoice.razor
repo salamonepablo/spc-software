@@ -504,7 +504,7 @@
             
             if (result != null)
                 {
-                    paymentPreloadUrl = $"/payments/new?customerId={result.CustomerId}&branchId={factura.BranchId}&appliesTo=Billing&amount={result.Total}&notes={Uri.EscapeDataString($"Factura {result.InvoiceNumber}")}";
+                    paymentPreloadUrl = $"/payments/new?customerId={result.CustomerId}&branchId={factura.BranchId}&appliesTo=Billing&amount={result.Total}&notes={Uri.EscapeDataString($"Factura {result.InvoiceNumber}")}&documentKind=Invoice&documentId={result.Id}";
                     return;
                 }
 

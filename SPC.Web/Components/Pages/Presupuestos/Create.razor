@@ -456,7 +456,7 @@
             if (result != null)
             {
                 successMessage = $"Presupuesto #{result.QuoteNumber} guardado con exito.";
-                    paymentPreloadUrl = $"/payments/new?customerId={result.CustomerId}&branchId={result.BranchId}&appliesTo=Budget&amount={result.Total}&notes={Uri.EscapeDataString($"Presupuesto {result.QuoteNumber}")}";
+                    paymentPreloadUrl = $"/payments/new?customerId={result.CustomerId}&branchId={result.BranchId}&appliesTo=Budget&amount={result.Total}&notes={Uri.EscapeDataString($"Presupuesto {result.QuoteNumber}")}&documentKind=Quote&documentId={result.Id}";
                 ResetForm();
                 shouldFocusCliente = true;
             }
