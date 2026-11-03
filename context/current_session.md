@@ -1,9 +1,21 @@
 # Current Session Context
 
-**Last Updated:** 2026-10-20
-**Branch:** main
+**Last Updated:** 2026-11-03
+**Branch:** feature/payment-allocations (from main `984a208`, not pushed)
 **Version:** 1.0.0
-**Latest feature:** Collapsible sidebar tree with "Nuevo…" children per sales branch (2026-10-20). Registered Payments search accepted by the user and committed as `6c88720`; manual physical printing remains a follow-up. Both published to `origin/main` on 2026-10-20.
+**Latest feature:** Payment allocations (imputación de pagos a comprobantes), code complete with 445/5/0 tests; runtime verification on `SPC TEST` (T6) pending because Docker Desktop was not running. See `context/session_2026-11.md` and `odd/tasks/payment-allocations.md`.
+
+## Current Feature — Payment Allocations — 2026-11-03 (code complete; runtime pending)
+
+- **Scope:** Allocate customer payments to receivable documents (imputación). L1 payments → Invoices and Debit Notes; L2 → Quotes and Internal Debit Notes; optional, partial, multi-document, remainder stays on account, later allocation, manual reversal with reason (never deleted), payment void reverses allocations, voiding an allocated Invoice/ND/Quote is blocked. Pre-existing documents marked historical ("Sin determinar") until manually allocated. Tracker: `odd/tasks/payment-allocations.md` (S1-S10, user decisions verbatim in Log).
+- **Routing:** ODD large task; T1 inline, T2-T5 delegated to `gentle-ai-worker` (context backstop) by reference to the tracker; parent re-ran builds/suite before each commit.
+- **Files:** `SPC.Shared/Models/PaymentAllocation.cs`, `SPC.Shared/Settlement/DocumentSettlement.cs`, `IsHistoricalSettlement` on Invoice/DebitNote/Quote/InternalDebitNote, `SPCDbContext`, migration `20261103201024_AddPaymentAllocations`; API `ReceivableDocumentQueryService`, `PaymentAllocationService`, `AllocatedDocumentGuard`, `PaymentCommandService`/`PaymentQueryService`, `PaymentsEndpoints`, new `ReceivablesEndpoints`, void endpoints for invoices/debit notes/quotes; Web `Components/Payments/AllocationPicker*`, `DocumentBalanceBlock`, payment create/detail, invoice/quote/debit-note views, `ApiService`.
+- **Architecture:** Settlement rules are pure domain code in `SPC.Shared` (no framework deps); API services orchestrate persistence; allocations never post current-account movements (single aggregate payment movement unchanged). Contract additions only; existing payment fingerprints unchanged when no allocations.
+- **TDD:** RED/GREEN per task (T1 20 unit, T2 16, T3 11, T4 9, T5 17 tests). Full suite 445 passed/5 skipped/0 failed (baseline 372/5/0). Web Release build 0 errors (pre-existing CS8601 only). `dotnet-ef` 10.0.3 installed globally with user approval; no pending model changes.
+- **Commits (branch `feature/payment-allocations`, not pushed):** `27968cb` T1, `0860da3` T2, `da59609` T3, `7896614` T4, `7476f50` T5.
+- **Incident:** a chained `git stash push`/`pop` applied the old PR3 `stash@{0}` partially; verified byte-identical against the stash and reverted; `stash@{0}` intact.
+- **Pending (T6):** Docker Desktop was not running, so the migration was not applied and no runtime/UI check ran against `SPC TEST`. Needs: start Docker, verify `SPC TEST` identity, backup, apply migration, SQL Server translation of settlement queries, worker UI checklist (tracker L12), RDD review for high-risk items (migration marks existing rows; voiding rules), then merge decision.
+- **Follow-ups:** concurrency between document-void guard and allocation (InMemory cannot prove); credit note created after allocation can over-settle an invoice (outstanding clamps at 0); Remitos "Registrar pago" link does not preselect a document; importer does not set `IsHistoricalSettlement` for future imports.
 
 ## Current Feature — Sidebar Menu Tree (2026-10-20)
 
