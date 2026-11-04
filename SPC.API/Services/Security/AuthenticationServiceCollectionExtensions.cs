@@ -44,7 +44,7 @@ public static class AuthenticationServiceCollectionExtensions
                     RoleClaimType = SpcClaimTypes.Role
                 };
             });
-        services.AddAuthorization();
+        services.AddSpcAuthorization();
 
         services.AddRateLimiter(options =>
         {

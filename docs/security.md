@@ -112,7 +112,38 @@ Errors (`{error, errors?}`):
   `Cuenta bloqueada temporalmente. Intente más tarde.`
 - Invalid/expired refresh token: 401. Password policy errors: 400 with Spanish messages in `errors`.
 - While the token carries `must_change_password`, the `/2fa/*` endpoints return 403
-  `Debe cambiar la contraseña antes de continuar.` Business endpoints are not yet restricted (authorization comes next).
+  `Debe cambiar la contraseña antes de continuar.` Business endpoints return 403 (see Authorization).
+
+## Authorization (roles)
+
+Policies (`SPC.Shared/Security/Policies.cs`), registered by `AddSpcAuthorization`:
+
+| Policy | Roles | Used by |
+|--------|-------|---------|
+| `ReadAccess` | Consulta, Ventas, Admin | every business GET; **fallback policy** for any endpoint without metadata |
+| `WriteAccess` | Ventas, Admin | every business POST/PUT/PATCH/DELETE |
+| `AdminOnly` | Admin | user management (T4) |
+
+Every policy also fails while the token carries `must_change_password`, so such a user only reaches `/api/auth/me`,
+`/change-password` and `/logout` (they use the default policy: authenticated user).
+
+All business routes, `/` and `/api/license` are mapped inside one route group in `Program.cs` with
+`RequireBusinessAuthorization()` (`BusinessEndpointAuthorization`): GET/HEAD get `ReadAccess`, any other method
+`WriteAccess`. New endpoint modules mapped on that group inherit the rule; a route can add a stricter policy
+(e.g. `.RequireAuthorization(Policies.AdminOnly)`), which is combined with the group policy.
+
+Anonymous routes: only `/api/auth/login`, `/login/2fa`, `/login/recovery` and `/refresh`.
+Results: no or invalid token → 401; authenticated without the role, or must change the password → 403. The
+request is rejected before the handler runs, so no data changes.
+
+`AuthorizationMatrixTests` enumerates every endpoint from `EndpointDataSource` and fails if an endpoint is
+anonymous outside that list, lacks authorization metadata, or is a non-GET business route without `WriteAccess`.
+
+Tests: `SPCWebApplicationFactory` adds a test-only scheme (never in the app). Requests with a bearer token or to
+`/api/auth/*` use the real JWT scheme; other requests are authenticated from headers: `X-Test-Role` (default
+`Admin`), `X-Test-Anonymous: true` (no identity), `X-Test-MustChangePassword: true`.
+
+Swagger (Development only) declares the `Bearer` scheme: log in, then paste the access token in "Authorize".
 
 ## Login rate limit
 

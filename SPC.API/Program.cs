@@ -87,6 +87,17 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new() { Title = "SPC API", Version = "v1" });
+    c.AddSecurityDefinition("Bearer", new Microsoft.OpenApi.OpenApiSecurityScheme
+    {
+        Type = Microsoft.OpenApi.SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Access token from POST /api/auth/login"
+    });
+    c.AddSecurityRequirement(document => new Microsoft.OpenApi.OpenApiSecurityRequirement
+    {
+        [new Microsoft.OpenApi.OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
 });
 
 var app = builder.Build();
@@ -126,7 +137,11 @@ app.UseAuthorization();
 // =============================================
 // ROOT ENDPOINT
 // =============================================
-app.MapGet("/", (ILicenseService license) => new 
+// Every business route (and / and /api/license) is mapped in this group: GET requires ReadAccess,
+// any other method WriteAccess (S4). Routes outside it fall back to ReadAccess.
+var business = app.MapGroup(string.Empty).RequireBusinessAuthorization();
+
+business.MapGet("/", (ILicenseService license) => new 
 { 
     sistema = "SPC - Sistema de Gestion Comercial",
     version = "1.0",
@@ -152,7 +167,7 @@ app.MapGet("/", (ILicenseService license) => new
 // =============================================
 // LICENSE ENDPOINT
 // =============================================
-app.MapGet("/api/license", (ILicenseService license) =>
+business.MapGet("/api/license", (ILicenseService license) =>
 {
     var info = license.GetLicenseInfo();
     return Results.Ok(new
@@ -172,18 +187,20 @@ app.MapGet("/api/license", (ILicenseService license) =>
 // =============================================
 // BUSINESS ENDPOINTS (modular)
 // =============================================
-app.MapCustomersEndpoints();
-app.MapProductsEndpoints();
-app.MapStockEndpoints();
-app.MapInvoicesEndpoints();
-app.MapQuotesEndpoints();
-app.MapCreditNotesEndpoints();
-app.MapDebitNotesEndpoints();
-app.MapCurrentAccountEndpoints();
-app.MapPaymentsEndpoints();
-app.MapReceivablesEndpoints();
-app.MapDeliveryNotesEndpoints();
-app.MapAuxiliaryTablesEndpoints();
+business.MapCustomersEndpoints();
+business.MapProductsEndpoints();
+business.MapStockEndpoints();
+business.MapInvoicesEndpoints();
+business.MapQuotesEndpoints();
+business.MapCreditNotesEndpoints();
+business.MapDebitNotesEndpoints();
+business.MapCurrentAccountEndpoints();
+business.MapPaymentsEndpoints();
+business.MapReceivablesEndpoints();
+business.MapDeliveryNotesEndpoints();
+business.MapAuxiliaryTablesEndpoints();
+
+// Auth routes declare their own rules (anonymous login/refresh, self-service while must_change_password)
 app.MapAuthEndpoints();
 
 

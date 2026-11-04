@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -64,6 +65,12 @@ public class SPCWebApplicationFactory : WebApplicationFactory<Program>
             {
                 options.UseInMemoryDatabase($"{_databaseName}_Identity");
             });
+
+            // Test-only authentication: Admin by default from headers, real JWT for bearer tokens and /api/auth
+            services.AddAuthentication(options => options.DefaultScheme = TestAuthenticationHandler.SelectorSchemeName)
+                .AddPolicyScheme(TestAuthenticationHandler.SelectorSchemeName, null, options =>
+                    options.ForwardDefaultSelector = TestAuthenticationHandler.SelectScheme)
+                .AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>(TestAuthenticationHandler.SchemeName, null);
         });
 
         builder.UseEnvironment("Testing");
