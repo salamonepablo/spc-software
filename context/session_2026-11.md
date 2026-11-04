@@ -11,3 +11,10 @@
 - **Incident:** a chained `git stash push`/`pop` applied the old PR3 `stash@{0}` partially; verified byte-identical against the stash and reverted; `stash@{0}` intact.
 - **Pending (T6):** Docker Desktop was not running, so the migration was not applied and no runtime/UI check ran against `SPC TEST`. Needs: start Docker, verify `SPC TEST` identity, backup, apply migration, SQL Server translation of settlement queries, worker UI checklist (tracker L12), RDD review for high-risk items (migration marks existing rows; voiding rules), then merge decision.
 - **Follow-ups:** concurrency between document-void guard and allocation (InMemory cannot prove); credit note created after allocation can over-settle an invoice (outstanding clamps at 0); Remitos "Registrar pago" link does not preselect a document; importer does not set `IsHistoricalSettlement` for future imports.
+
+## Payment Allocations — 2026-11-04 (T6 runtime on SPC TEST)
+
+- **Scope:** Applied migration `20261103201024_AddPaymentAllocations` to Docker `SPC TEST` (no backup, per user: no production yet) and verified the API on SQL Server.
+- **Validation:** historical marking on all 4 document tables (10875 / 137 / 32247 / 24 rows); 23/23 HTTP checks for S1-S9 plus void guards on Quote and Debit Note; parallel over-allocation produced exactly one success (serializable transaction holds on SQL Server). Details: tracker L15.
+- **Decisions:** user skips native RDD review; UI checked manually by the user (tracker L16).
+- **Pending:** user's manual UI check, then merge/push decision for `feature/payment-allocations`.

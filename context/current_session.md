@@ -350,3 +350,7 @@ This is the active SPC 2.0 checkout: /home/pablo/Programmes/spc-software, featur
 Engram #323 confirms the last recorded TEST warehouse finding. User-provided Pi handoff reports a later temporary association of warehouse 1 to Gabriel Peralta (salesperson 3) and 50 fictitious units of product code 110. These later values were not measured today; stock adjustment from the UI remains pending. Verify explicit SPC TEST identity and current quantities before resuming R5. Retry/idempotency, concurrency/duplicate and rollback validation remain open. No source/data changes, builds/tests, commit or push in this organization task.
 
 Historical organization checkpoint (2026-10-02, superseded by the R5 closure above): user clarified all new .NET work with Pi must ultimately be on main. At that checkpoint, no branch switch/commit/merge/push had occurred and R5 evidence was still pending. Latest authorized scope now permits Remitos-only explicit-path commit, safe main integration/publication, and safe deletion of merged local branches; parent owns those actions.
+
+## Payment allocations — 2026-11-04
+
+Branch `feature/payment-allocations` (not pushed). Migration applied to `SPC TEST`; API verified on SQL Server (tracker `odd/tasks/payment-allocations.md` L15). Pending: user's manual UI check, then merge/push decision.
