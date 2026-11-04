@@ -122,7 +122,7 @@ Policies (`SPC.Shared/Security/Policies.cs`), registered by `AddSpcAuthorization
 |--------|-------|---------|
 | `ReadAccess` | Consulta, Ventas, Admin | every business GET; **fallback policy** for any endpoint without metadata |
 | `WriteAccess` | Ventas, Admin | every business POST/PUT/PATCH/DELETE |
-| `AdminOnly` | Admin | user management (T4) |
+| `AdminOnly` | Admin | user management (`/api/users/*`, every method) |
 
 Every policy also fails while the token carries `must_change_password`, so such a user only reaches `/api/auth/me`,
 `/change-password` and `/logout` (they use the default policy: authenticated user).
@@ -137,13 +137,55 @@ Results: no or invalid token → 401; authenticated without the role, or must ch
 request is rejected before the handler runs, so no data changes.
 
 `AuthorizationMatrixTests` enumerates every endpoint from `EndpointDataSource` and fails if an endpoint is
-anonymous outside that list, lacks authorization metadata, or is a non-GET business route without `WriteAccess`.
+anonymous outside that list, lacks authorization metadata, is a non-GET business route without `WriteAccess`, or
+is a `/api/users` route without `AdminOnly`.
 
 Tests: `SPCWebApplicationFactory` adds a test-only scheme (never in the app). Requests with a bearer token or to
 `/api/auth/*` use the real JWT scheme; other requests are authenticated from headers: `X-Test-Role` (default
 `Admin`), `X-Test-Anonymous: true` (no identity), `X-Test-MustChangePassword: true`.
 
 Swagger (Development only) declares the `Bearer` scheme: log in, then paste the access token in "Authorize".
+
+## User management
+
+`/api/users` (`UsersEndpoints` → `IUserManagementService`) is mapped outside the business group with
+`RequireAuthorization(Policies.AdminOnly)` on every method, including GET. Ventas/Consulta → 403, anonymous → 401,
+Admin with `must_change_password` → 403. There is no delete: users are disabled so audit columns keep pointing at them.
+
+| Method | Route | Body | Effect |
+|--------|-------|------|--------|
+| GET | `/api/users` | — | list ordered by user name |
+| GET | `/api/users/{id}` | — | one user, 404 if unknown |
+| POST | `/api/users` | `{userName, displayName, role, initialPassword, salesRepId?}` | 201 + `Location`; `mustChangePassword = true` |
+| PUT | `/api/users/{id}` | `{displayName, role, salesRepId?}` | 200; `salesRepId` null clears the link; a role change revokes the user's refresh tokens |
+| POST | `/api/users/{id}/disable` | — | `isActive = false`, revokes refresh tokens and remembered devices |
+| POST | `/api/users/{id}/enable` | — | `isActive = true` (old sessions stay revoked) |
+| POST | `/api/users/{id}/reset-password` | `{newPassword}` | sets the password, `mustChangePassword = true`, clears lockout, revokes refresh tokens |
+| POST | `/api/users/{id}/reset-2fa` | — | `ITwoFactorManagementService.ResetAsync` (2FA off, key discarded, remembered devices revoked) and revokes refresh tokens |
+| POST | `/api/users/{id}/unlock` | — | clears lockout and the failed-attempt counter |
+
+User response: `{id, userName, displayName, roles, isActive, twoFactorEnabled, mustChangePassword,
+lockedOutUntilUtc, salesRepId, createdAtUtc}` (`lockedOutUntilUtc` is null unless the lockout is still running).
+Every action returns the updated user; unknown id → 404 `Usuario no encontrado`.
+
+Validation (400 `{error, errors?}`, nothing is stored):
+
+- Role not exactly one of `Admin`, `Ventas`, `Consulta` (case-sensitive): `Rol inválido`.
+- User name already taken (case-insensitive): `El usuario ya existe`. Blank user name or display name: `El nombre de
+  usuario es obligatorio` / `El nombre para mostrar es obligatorio`.
+- `salesRepId` not an active business `SalesRep`: `Vendedor no encontrado`.
+- Password policy: `La contraseña no cumple la política` with the Spanish rule messages in `errors` (same translation
+  as `/api/auth/change-password`).
+
+Safety rules:
+
+- An Admin cannot disable itself (`No puede desactivar su propio usuario`) or remove its own Admin role
+  (`No puede quitarse el rol de administrador`); renaming itself is allowed.
+- Disabling or demoting the last active Admin → `Debe quedar al menos un administrador activo`. Inactive Admins do
+  not count.
+
+Changes take effect at the next token: refresh tokens are revoked, and an already issued access token stays valid
+until it expires (15 minutes). Login and refresh already reject inactive users (401).
 
 ## Login rate limit
 

@@ -203,6 +203,9 @@ business.MapAuxiliaryTablesEndpoints();
 // Auth routes declare their own rules (anonymous login/refresh, self-service while must_change_password)
 app.MapAuthEndpoints();
 
+// User management: outside the business group, AdminOnly on every method (S4)
+app.MapUsersEndpoints();
+
 
 app.Run();
 

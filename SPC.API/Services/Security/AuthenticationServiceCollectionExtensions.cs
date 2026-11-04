@@ -69,6 +69,8 @@ public static class AuthenticationServiceCollectionExtensions
         services.AddScoped<ITwoFactorChallengeStore, TwoFactorChallengeStore>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ITwoFactorManagementService, TwoFactorManagementService>();
+        services.AddScoped<ISalesRepLookup, SalesRepLookup>();
+        services.AddScoped<IUserManagementService, UserManagementService>();
 
         return services;
     }

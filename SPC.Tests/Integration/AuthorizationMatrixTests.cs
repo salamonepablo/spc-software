@@ -394,6 +394,9 @@ public class AuthorizationMatrixTests : IClassFixture<SPCWebApplicationFactory>
     private static bool IsAuthRoute(RouteEndpoint endpoint) =>
         endpoint.RoutePattern.RawText!.StartsWith("/api/auth", StringComparison.OrdinalIgnoreCase);
 
+    private static bool IsUserManagementRoute(RouteEndpoint endpoint) =>
+        endpoint.RoutePattern.RawText!.StartsWith("/api/users", StringComparison.OrdinalIgnoreCase);
+
     private static bool IsReadOnly(RouteEndpoint endpoint)
     {
         var methods = endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods;
@@ -429,13 +432,35 @@ public class AuthorizationMatrixTests : IClassFixture<SPCWebApplicationFactory>
     [Fact]
     public void Endpoints_EveryBusinessWriteRequiresWriteAccess_AndEveryBusinessReadRequiresReadAccess()
     {
-        var business = AllEndpoints().Where(e => !IsAuthRoute(e)).ToList();
+        var business = AllEndpoints().Where(e => !IsAuthRoute(e) && !IsUserManagementRoute(e)).ToList();
 
         business.Should().Contain(e => !IsReadOnly(e));
         business.Where(e => !IsReadOnly(e) && !PoliciesOf(e).Contains(Policies.WriteAccess)).Select(Describe)
             .Should().BeEmpty("every non-GET business endpoint requires WriteAccess");
         business.Where(e => IsReadOnly(e) && !PoliciesOf(e).Contains(Policies.ReadAccess)).Select(Describe)
             .Should().BeEmpty("every GET business endpoint requires ReadAccess");
+    }
+
+    [Fact]
+    public void Endpoints_EveryUserManagementRouteRequiresAdminOnly_AndNoneDeletes()
+    {
+        var users = AllEndpoints().Where(IsUserManagementRoute).ToList();
+
+        users.Select(Describe).Should().BeEquivalentTo(
+        [
+            "GET /api/users/",
+            "GET /api/users/{id}",
+            "POST /api/users/",
+            "PUT /api/users/{id}",
+            "POST /api/users/{id}/disable",
+            "POST /api/users/{id}/enable",
+            "POST /api/users/{id}/reset-password",
+            "POST /api/users/{id}/reset-2fa",
+            "POST /api/users/{id}/unlock"
+        ]);
+        users.Where(e => !PoliciesOf(e).Contains(Policies.AdminOnly)).Select(Describe)
+            .Should().BeEmpty("user management requires AdminOnly on every method, including GET");
+        users.Where(e => e.Metadata.GetMetadata<IAllowAnonymous>() is not null).Should().BeEmpty();
     }
 
     [Fact]
