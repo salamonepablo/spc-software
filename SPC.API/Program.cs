@@ -56,6 +56,9 @@ builder.Services.AddScoped<IPaymentAllocationService, PaymentAllocationService>(
 builder.Services.AddScoped<IDeliveryNoteCommandService, DeliveryNoteCommandService>();
 builder.Services.AddScoped<IDeliveryNoteQueryService, DeliveryNoteQueryService>();
 builder.Services.AddSingleton<IDeliveryNotePdfService, DeliveryNotePdfService>();
+builder.Services.Configure<CompanyPrintOptions>(builder.Configuration.GetSection(CompanyPrintOptions.SectionName));
+builder.Services.AddScoped<IPaymentReceiptQueryService, PaymentReceiptQueryService>();
+builder.Services.AddSingleton<IPaymentReceiptPdfService, PaymentReceiptPdfService>();
     builder.Services.AddScoped<IPaymentCommandService, PaymentCommandService>();
 builder.Services.AddScoped<IAuxiliaryTablesService, AuxiliaryTablesService>();
 builder.Services.Configure<CurrentAccountGuardrailOptions>(

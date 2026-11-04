@@ -22,6 +22,7 @@
     <EmbeddedResource Include="Assets\Fonts\Carlito-Regular.ttf" LogicalName="SPC.API.Assets.Fonts.Carlito-Regular.ttf" />
     <EmbeddedResource Include="Assets\Fonts\Carlito-Bold.ttf" LogicalName="SPC.API.Assets.Fonts.Carlito-Bold.ttf" />
     <ProjectReference Include="..\SPC.Shared\SPC.Shared.csproj" />
+    <Content Include="Assets\Quilplac.jpg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -3,6 +3,7 @@
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Payments
+@using SPC.Shared.Formatting
 @inject IApiService Api
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -18,7 +19,11 @@
                 <option value="Official">Official</option>
                 <option value="X">X</option>
             </select>
-            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Imprimir recibo</button>
+            @if (payment != null)
+            {
+                <a class="btn btn-outline-primary" target="_blank" href="@Api.GetPaymentReceiptPdfUrl(payment.Id, receiptPresentation)">Imprimir recibo</a>
+                <a class="btn btn-outline-secondary" href="@Api.GetPaymentReceiptPdfUrl(payment.Id, receiptPresentation, true)">Descargar PDF</a>
+            }
             @if (payment is { IsVoided: false })
                 {
                     <button class="btn btn-danger" @onclick="ShowVoidConfirmation">Anular pago</button>
@@ -52,7 +57,7 @@
                         <p class="mb-1"><strong>Linea:</strong> @payment.AppliesTo</p>
                         <p class="mb-1"><strong>Formato del recibo:</strong> @receiptPresentation</p>
                         <p class="mb-1"><strong>Total:</strong> <span class="text-nowrap">@payment.TotalAmount.ToString("C2")</span></p>
-                        <p class="mb-1"><strong>Importe en letras:</strong> @AmountInWords(payment.TotalAmount)</p>
+                        <p class="mb-1"><strong>Importe en letras:</strong> @SpanishAmountInWords.Format(payment.TotalAmount)</p>
                         @if (payment.IsVoided)
                         {
                             <span class="badge bg-danger">IsVoided</span>
@@ -370,24 +375,6 @@
             reversingAllocationId = null;
             allocationError = false;
             allocationMessage = "La imputación fue revertida; el importe volvió a saldo a cuenta.";
-        }
-
-        private static string AmountInWords(decimal amount)
-        {
-            var pesos = (long)Math.Truncate(amount);
-            var centavos = (int)Math.Round((amount - pesos) * 100, MidpointRounding.AwayFromZero);
-            return $"{NumberToWords(pesos)} pesos con {centavos:D2}/100";
-        }
-
-        private static string NumberToWords(long number)
-        {
-            string[] units = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve"];
-            string[] tens = ["", "", "veinte", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
-            if (number < 20) return units[(int)number];
-            if (number < 100) return number == 20 ? "veinte" : tens[(int)(number / 10)] + (number % 10 == 0 ? "" : " y " + units[(int)(number % 10)]);
-            if (number < 1000) return (number / 100 == 1 ? "ciento" : units[(int)(number / 100)] + "cientos") + (number % 100 == 0 ? "" : " " + NumberToWords(number % 100));
-            if (number < 1_000_000) return NumberToWords(number / 1000) + " mil" + (number % 1000 == 0 ? "" : " " + NumberToWords(number % 1000));
-            return number.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-AR"));
         }
 
         private void GoBack()

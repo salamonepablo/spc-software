@@ -99,6 +99,7 @@ public interface IApiService
     Task<ApiResult<List<ReceivableDocumentDto>>> GetAllocatableDocumentsAsync(int customerId, string appliesTo, bool includeHistorical);
     Task<ApiResult<PaymentDetailDto>> AllocatePaymentAsync(int paymentId, List<CreatePaymentAllocationDto> allocations);
     Task<ApiResult<PaymentDetailDto>> ReversePaymentAllocationAsync(int paymentId, int allocationId, string reason);
+    string GetPaymentReceiptPdfUrl(int paymentId, string format, bool download = false);
 
     // Receivable documents (settlement)
     Task<ReceivableDocumentDto?> GetReceivableDocumentAsync(string documentKind, int documentId);

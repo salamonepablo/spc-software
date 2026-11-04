@@ -85,6 +85,30 @@ public static class PaymentsEndpoints
         if (includeMetadata)
             detail.WithName("GetPaymentByNumber").WithDescription("Returns a payment detail using customer or branch context when required");
 
+        var receiptPdf = group.MapGet("/{id:int}/receipt/pdf", (
+            int id,
+            string? format,
+            IPaymentReceiptQueryService query,
+            IPaymentReceiptPdfService pdf,
+            HttpContext context,
+            CancellationToken cancellationToken) =>
+            CreateReceiptPdfAsync(id, format, download: false, query, pdf, context, cancellationToken));
+
+        var receiptDownload = group.MapGet("/{id:int}/receipt/pdf/download", (
+            int id,
+            string? format,
+            IPaymentReceiptQueryService query,
+            IPaymentReceiptPdfService pdf,
+            HttpContext context,
+            CancellationToken cancellationToken) =>
+            CreateReceiptPdfAsync(id, format, download: true, query, pdf, context, cancellationToken));
+
+        if (includeMetadata)
+        {
+            receiptPdf.WithName("ViewPaymentReceiptPdf").WithDescription("Returns the receipt PDF inline; format is Official or X (default by line)");
+            receiptDownload.WithName("DownloadPaymentReceiptPdf").WithDescription("Returns the receipt PDF as an attachment; format is Official or X (default by line)");
+        }
+
             group.MapPost("/{id:int}/anular", async (
                 int id,
                 VoidPaymentRequest request,
@@ -126,6 +150,32 @@ public static class PaymentsEndpoints
 
         if (includeMetadata)
             reverse.WithName("ReversePaymentAllocation").WithDescription("Reverses one payment allocation with a reason, keeping it for traceability");
+    }
+
+    private static async Task<IResult> CreateReceiptPdfAsync(
+        int id,
+        string? format,
+        bool download,
+        IPaymentReceiptQueryService query,
+        IPaymentReceiptPdfService pdf,
+        HttpContext context,
+        CancellationToken cancellationToken)
+    {
+        var requestedFormat = ReceiptFormat.Official;
+        if (format != null && !PaymentReceiptLayout.TryParseFormat(format, out requestedFormat))
+            return Results.BadRequest(new { error = "format debe ser Official o X" });
+
+        var receipt = await query.GetByIdAsync(id, cancellationToken);
+        if (receipt == null)
+            return Results.NotFound(new { error = "Pago no encontrado" });
+
+        var effectiveFormat = format == null ? PaymentReceiptLayout.DefaultFormatFor(receipt.AppliesTo) : requestedFormat;
+        var fileName = $"recibo-{receipt.FormattedNumber}.pdf";
+        var bytes = pdf.Create(receipt, effectiveFormat);
+        if (download)
+            return Results.File(bytes, "application/pdf", fileName);
+        context.Response.Headers.ContentDisposition = $"inline; filename={fileName}";
+        return Results.File(bytes, "application/pdf");
     }
 
     private static async Task<IResult> ExecuteAllocationCommandAsync(Func<Task<PaymentDetailResponse>> command)
