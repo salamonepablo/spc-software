@@ -1,0 +1,75 @@
+@page "/login"
+@* Static SSR on purpose: the cookie can only be issued from an HTTP response. *@
+@using System.ComponentModel.DataAnnotations
+@attribute [AllowAnonymous]
+@layout AuthLayout
+@inject WebLoginService LoginService
+@inject NavigationManager Navigation
+
+<PageTitle>Iniciar sesión - SPC</PageTitle>
+
+<h1 class="h4 mb-3 text-center">Iniciar sesión</h1>
+
+@if (error is not null)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<EditForm Model="Input" FormName="login" OnValidSubmit="SubmitAsync" method="post">
+    <DataAnnotationsValidator />
+    <div class="mb-3">
+        <label for="login-user" class="form-label">Usuario</label>
+        <InputText id="login-user" class="form-control" @bind-Value="Input.UserName" autocomplete="username" autofocus />
+        <ValidationMessage For="() => Input.UserName" />
+    </div>
+    <div class="mb-3">
+        <label for="login-password" class="form-label">Contraseña</label>
+        <InputText id="login-password" type="password" class="form-control" @bind-Value="Input.Password" autocomplete="current-password" />
+        <ValidationMessage For="() => Input.Password" />
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Ingresar</button>
+</EditForm>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "login")]
+    private LoginInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    private string? ReturnUrl { get; set; }
+
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        Input ??= new();
+        if (HttpMethods.IsGet(HttpContext.Request.Method) && HttpContext.User.Identity?.IsAuthenticated == true)
+        {
+            Navigation.NavigateTo(LocalReturnUrl.Sanitize(ReturnUrl));
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        var outcome = await LoginService.PasswordSignInAsync(HttpContext, Input.UserName, Input.Password, ReturnUrl, HttpContext.RequestAborted);
+        if (outcome.Succeeded)
+        {
+            Navigation.NavigateTo(outcome.RedirectUrl!);
+            return;
+        }
+
+        error = outcome.Error;
+        Input.Password = string.Empty;
+    }
+
+    private sealed class LoginInput
+    {
+        [Required(ErrorMessage = "Ingrese el usuario")]
+        public string UserName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Ingrese la contraseña")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

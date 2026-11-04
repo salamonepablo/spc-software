@@ -452,26 +452,6 @@ public class ApiService : IApiService
         catch (Exception ex) { _logger.LogError(ex, "Error creating delivery note"); return null; }
     }
 
-    public string GetDeliveryNotePdfUrl(int id, bool download = false)
-    {
-        var baseAddress = _http.BaseAddress
-            ?? throw new InvalidOperationException("Cannot build a delivery note PDF URL because HttpClient.BaseAddress is not configured.");
-        var path = download
-            ? $"/api/delivery-notes/{id}/pdf/download"
-            : $"/api/delivery-notes/{id}/pdf";
-        return new Uri(baseAddress, path).AbsoluteUri;
-    }
-
-    public string GetPaymentReceiptPdfUrl(int paymentId, string format, bool download = false)
-    {
-        var baseAddress = _http.BaseAddress
-            ?? throw new InvalidOperationException("Cannot build a payment receipt PDF URL because HttpClient.BaseAddress is not configured.");
-        var path = download
-            ? $"/api/payments/{paymentId}/receipt/pdf/download"
-            : $"/api/payments/{paymentId}/receipt/pdf";
-        return new Uri(baseAddress, $"{path}?format={Uri.EscapeDataString(format)}").AbsoluteUri;
-    }
-
     #endregion
 
     #region Invoices

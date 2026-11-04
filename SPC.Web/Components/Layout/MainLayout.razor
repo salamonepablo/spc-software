@@ -7,7 +7,17 @@
 
     <main>
         <div class="top-row px-4">
-            <span class="text-muted">SPC - Software v1.0.0-dev</span>
+            <span class="text-muted me-auto">SPC - Software v1.0.0-dev</span>
+            <AuthorizeView Context="authState">
+                <Authorized>
+                    <span class="user-name fw-semibold ms-3">@UserCapabilities.From(authState.User).DisplayName</span>
+                    <a href="/account">Mi cuenta</a>
+                    <form method="post" action="/logout" class="d-inline">
+                        <AntiforgeryToken />
+                        <button type="submit" class="btn btn-link">Cerrar sesión</button>
+                    </form>
+                </Authorized>
+            </AuthorizeView>
         </div>
 
         <article class="content px-4">

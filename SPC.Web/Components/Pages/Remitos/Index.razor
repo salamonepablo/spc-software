@@ -8,7 +8,7 @@
 
 <PageTitle>Remitos - SPC</PageTitle>
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-3"><h3>Remitos</h3><a class="btn btn-primary" href="/delivery-notes/new">Nuevo remito</a></div>
+    <div class="d-flex justify-content-between align-items-center mb-3"><h3>Remitos</h3><AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess"><Authorized><a class="btn btn-primary" href="/delivery-notes/new">Nuevo remito</a></Authorized></AuthorizeView></div>
     <div class="card mb-3"><div class="card-body d-flex gap-2">
         <input class="form-control" placeholder="Buscar por número o cliente" @bind="search" @bind:event="oninput" />
         <button class="btn btn-outline-primary" @onclick="Search">Buscar</button>

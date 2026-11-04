@@ -21,13 +21,17 @@
             </select>
             @if (payment != null)
             {
-                <a class="btn btn-outline-primary" target="_blank" href="@Api.GetPaymentReceiptPdfUrl(payment.Id, receiptPresentation)">Imprimir recibo</a>
-                <a class="btn btn-outline-secondary" href="@Api.GetPaymentReceiptPdfUrl(payment.Id, receiptPresentation, true)">Descargar PDF</a>
+                <a class="btn btn-outline-primary" target="_blank" data-enhance-nav="false" href="@PrintRoutes.PaymentReceipt(payment.Id, receiptPresentation)">Imprimir recibo</a>
+                <a class="btn btn-outline-secondary" data-enhance-nav="false" href="@PrintRoutes.PaymentReceipt(payment.Id, receiptPresentation, download: true)">Descargar PDF</a>
             }
-            @if (payment is { IsVoided: false })
-                {
-                    <button class="btn btn-danger" @onclick="ShowVoidConfirmation">Anular pago</button>
-                }
+            <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+                <Authorized>
+                    @if (payment is { IsVoided: false })
+                        {
+                            <button class="btn btn-danger" @onclick="ShowVoidConfirmation">Anular pago</button>
+                        }
+                </Authorized>
+            </AuthorizeView>
                 <button class="btn btn-outline-secondary" @onclick="GoBack">Volver</button>
         </div>
     </div>
@@ -111,10 +115,14 @@
         <div class="card mt-3">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <strong>Imputaciones</strong>
-                @if (CanAllocateRemainder && !showAllocationPicker)
-                {
-                    <button type="button" class="btn btn-sm btn-outline-primary" @onclick="ShowAllocationPicker" disabled="@allocationBusy">Imputar saldo a cuenta</button>
-                }
+                <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+                    <Authorized>
+                        @if (CanAllocateRemainder && !showAllocationPicker)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="ShowAllocationPicker" disabled="@allocationBusy">Imputar saldo a cuenta</button>
+                        }
+                    </Authorized>
+                </AuthorizeView>
             </div>
             <div class="card-body p-0">
                 @if (payment.Allocations.Count == 0)
@@ -153,10 +161,14 @@
                                             }
                                         </td>
                                         <td class="text-end">
-                                            @if (!allocation.IsReversed && reversingAllocationId != allocation.Id)
-                                            {
-                                                <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => ShowReverse(allocation.Id)" disabled="@allocationBusy">Revertir</button>
-                                            }
+                                            <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+                                                <Authorized>
+                                                    @if (!allocation.IsReversed && reversingAllocationId != allocation.Id)
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => ShowReverse(allocation.Id)" disabled="@allocationBusy">Revertir</button>
+                                                    }
+                                                </Authorized>
+                                            </AuthorizeView>
                                         </td>
                                     </tr>
                                     @if (reversingAllocationId == allocation.Id)

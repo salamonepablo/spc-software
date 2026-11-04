@@ -24,7 +24,7 @@
             <span class="nav-section-title">Ventas</span>
         </div>
 
-        @foreach (var branch in SidebarMenu.SalesBranches)
+        @foreach (var branch in SidebarMenu.SalesBranchesFor(Capabilities))
         {
             @if (branch.HasChildren)
             {
@@ -65,10 +65,38 @@
                 <span class="bi bi-boxes" aria-hidden="true"></span> Stock
             </NavLink>
         </div>
+
+        <div class="nav-item px-3 nav-section">
+            <span class="nav-section-title">Cuenta</span>
+        </div>
+
+        @if (Capabilities.CanManageUsers)
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="users">
+                    <span class="bi bi-people-fill" aria-hidden="true"></span>Usuarios</NavLink>
+            </div>
+        }
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="account">
+                <span class="bi bi-person-fill" aria-hidden="true"></span> Mi cuenta
+            </NavLink>
+        </div>
     </nav>
 </div>
 
 @code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private UserCapabilities Capabilities { get; set; } = UserCapabilities.From(null);
+
     // The layout renders statically, so the current route is resolved on every (enhanced) navigation.
     private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Capabilities = UserCapabilities.From(AuthenticationState is null ? null : (await AuthenticationState).User);
+    }
 }

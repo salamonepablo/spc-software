@@ -6,6 +6,7 @@
 @inject IApiService Api
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
+@attribute [Authorize(Policy = Policies.WriteAccess)]
 
 <PageTitle>Nuevo pago - SPC</PageTitle>
 

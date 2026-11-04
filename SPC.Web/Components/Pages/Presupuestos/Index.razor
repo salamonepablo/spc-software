@@ -15,9 +15,13 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="mb-0">Presupuestos</h3>
         <div>
-            <button class="btn btn-primary" @onclick="NuevoPresupuesto">
-                + Nuevo Presupuesto
-            </button>
+            <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+                <Authorized>
+                    <button class="btn btn-primary" @onclick="NuevoPresupuesto">
+                        + Nuevo Presupuesto
+                    </button>
+                </Authorized>
+            </AuthorizeView>
         </div>
     </div>
 
@@ -157,14 +161,18 @@
                                                 title="Ver detalle">
                                             Ver
                                         </button>
-                                        @if (!presupuesto.IsVoided)
-                                        {
-                                            <button class="btn btn-sm btn-outline-danger" 
-                                                    @onclick="() => ConfirmarAnular(presupuesto)"
-                                                    title="Anular">
-                                                Anular
-                                            </button>
-                                        }
+                                        <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+                                            <Authorized>
+                                                @if (!presupuesto.IsVoided)
+                                                {
+                                                    <button class="btn btn-sm btn-outline-danger" 
+                                                            @onclick="() => ConfirmarAnular(presupuesto)"
+                                                            title="Anular">
+                                                        Anular
+                                                    </button>
+                                                }
+                                            </Authorized>
+                                        </AuthorizeView>
                                     </td>
                                 </tr>
                             }

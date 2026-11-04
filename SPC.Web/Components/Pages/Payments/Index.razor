@@ -10,7 +10,11 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h3>Pagos registrados</h3>
-        <a class="btn btn-primary" href="/payments/new">Nuevo pago</a>
+        <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+            <Authorized>
+                <a class="btn btn-primary" href="/payments/new">Nuevo pago</a>
+            </Authorized>
+        </AuthorizeView>
     </div>
     <div class="card mb-3"><div class="card-body">
         <div class="row g-3">

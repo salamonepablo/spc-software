@@ -1,9 +1,12 @@
+using SPC.Web.Security;
+
 namespace SPC.Web.Navigation;
 
 /// <summary>
 /// A leaf link rendered under a sidebar branch (e.g. "Nueva factura" under "Facturas").
+/// <see cref="RequiresWrite"/> children are hidden from read-only users (Consulta).
 /// </summary>
-public sealed record SidebarMenuChild(string Title, string Href, string IconCss);
+public sealed record SidebarMenuChild(string Title, string Href, string IconCss, bool RequiresWrite = true);
 
 /// <summary>
 /// A top-level sidebar entry. Branches with children render as a collapsible group
@@ -67,6 +70,16 @@ public static class SidebarMenu
             new SidebarMenuChild("Nuevo pago", "payments/new", CreateIcon)),
         Branch("Cuenta Corriente", "cuenta-corriente", "bi-list-nested-nav-menu", ["cuenta-corriente", "current-account"]),
     ];
+
+    /// <summary>
+    /// <see cref="SalesBranches"/> without the children the user cannot use (create pages need write access).
+    /// </summary>
+    public static IReadOnlyList<SidebarMenuBranch> SalesBranchesFor(UserCapabilities capabilities) =>
+        capabilities.CanWrite
+            ? SalesBranches
+            : SalesBranches
+                .Select(branch => branch with { Children = branch.Children.Where(child => !child.RequiresWrite).ToList() })
+                .ToList();
 
     private static SidebarMenuBranch Branch(
         string title, string href, string iconCss, string[] routePrefixes, params SidebarMenuChild[] children) =>

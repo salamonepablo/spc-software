@@ -1,0 +1,399 @@
+@page "/users"
+@page "/usuarios"
+@using SPC.Web.Services.Auth
+@attribute [Authorize(Policy = Policies.AdminOnly)]
+@inject IUserAdminApi UsersApi
+@inject IApiService Api
+@rendermode InteractiveServer
+
+<PageTitle>Usuarios - SPC</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="mb-0">Usuarios</h3>
+        <button class="btn btn-primary" @onclick="ShowCreate" disabled="@busy">Nuevo usuario</button>
+    </div>
+
+    @if (message is not null)
+    {
+        <AlertMessage Message="@message" Type="@messageType" OnDismiss="() => message = null" />
+    }
+
+    @if (createForm is not null)
+    {
+        <div class="card mb-4">
+            <div class="card-header"><strong>Nuevo usuario</strong></div>
+            <div class="card-body row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" for="new-user-name">Usuario</label>
+                    <input id="new-user-name" class="form-control" @bind="createForm.UserName" autocomplete="off" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="new-user-display">Nombre</label>
+                    <input id="new-user-display" class="form-control" @bind="createForm.DisplayName" autocomplete="off" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="new-user-role">Rol</label>
+                    <select id="new-user-role" class="form-select" @bind="createForm.Role">
+                        @foreach (var role in Roles.All)
+                        {
+                            <option value="@role">@role</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="new-user-password">Contraseña inicial</label>
+                    <input id="new-user-password" type="password" class="form-control" @bind="createForm.InitialPassword" autocomplete="new-password" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="new-user-salesrep">Vendedor (opcional)</label>
+                    <select id="new-user-salesrep" class="form-select" @bind="createSalesRep">
+                        <option value="">Sin vendedor</option>
+                        @foreach (var rep in salesReps)
+                        {
+                            <option value="@rep.Id">@rep.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-12">
+                    <p class="small text-muted mb-2">Mínimo 12 caracteres, con mayúscula, minúscula y número. El usuario deberá cambiarla al ingresar.</p>
+                    <button class="btn btn-primary" @onclick="CreateAsync" disabled="@busy">Crear usuario</button>
+                    <button class="btn btn-outline-secondary" @onclick="() => createForm = null" disabled="@busy">Cancelar</button>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (users is null)
+    {
+        @if (loading)
+        {
+            <LoadingSpinner />
+        }
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Nombre</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>2FA</th>
+                        <th>Bloqueado</th>
+                        <th>Vendedor</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in users)
+                    {
+                        <tr>
+                            <td>@user.UserName</td>
+                            <td>@user.DisplayName</td>
+                            <td>@user.Role</td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge bg-success">Activo</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Inactivo</span>
+                                }
+                                @if (user.MustChangePassword)
+                                {
+                                    <span class="badge bg-warning text-dark ms-1">Debe cambiar contraseña</span>
+                                }
+                            </td>
+                            <td>@(user.TwoFactorEnabled ? "Sí" : "No")</td>
+                            <td>@(user.LockedOutUntilUtc is { } until ? $"Hasta {until.ToLocalTime():dd/MM/yyyy HH:mm}" : "No")</td>
+                            <td>@SalesRepName(user.SalesRepId)</td>
+                            <td class="text-end text-nowrap">
+                                <button class="btn btn-sm btn-outline-primary" @onclick="() => ShowEdit(user)" disabled="@busy">Editar</button>
+                                @if (user.IsActive)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Confirm(user, UserAction.Disable)" disabled="@busy">Desactivar</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-success" @onclick="() => Confirm(user, UserAction.Enable)" disabled="@busy">Activar</button>
+                                }
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => ShowResetPassword(user)" disabled="@busy">Restablecer contraseña</button>
+                                @if (user.TwoFactorEnabled)
+                                {
+                                    <button class="btn btn-sm btn-outline-warning" @onclick="() => Confirm(user, UserAction.ResetTwoFactor)" disabled="@busy">Restablecer 2FA</button>
+                                }
+                                @if (user.IsLockedOut)
+                                {
+                                    <button class="btn btn-sm btn-outline-info" @onclick="() => Confirm(user, UserAction.Unlock)" disabled="@busy">Desbloquear</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@if (editing is not null && editForm is not null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Editar @editing.UserName</h5>
+                    <button type="button" class="btn-close" @onclick="CloseEdit" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="edit-user-display">Nombre</label>
+                        <input id="edit-user-display" class="form-control" @bind="editForm.DisplayName" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="edit-user-role">Rol</label>
+                        <select id="edit-user-role" class="form-select" @bind="editForm.Role">
+                            @foreach (var role in Roles.All)
+                            {
+                                <option value="@role">@role</option>
+                            }
+                        </select>
+                        <div class="form-text">Cambiar el rol cierra las sesiones abiertas del usuario.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="edit-user-salesrep">Vendedor</label>
+                        <select id="edit-user-salesrep" class="form-select" @bind="editSalesRep">
+                            <option value="">Sin vendedor</option>
+                            @foreach (var rep in salesReps)
+                            {
+                                <option value="@rep.Id">@rep.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseEdit" disabled="@busy">Cancelar</button>
+                    <button type="button" class="btn btn-primary" @onclick="SaveEditAsync" disabled="@busy">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (resettingPassword is not null)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Restablecer contraseña de @resettingPassword.UserName</h5>
+                    <button type="button" class="btn-close" @onclick="() => resettingPassword = null" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="reset-password">Nueva contraseña</label>
+                    <input id="reset-password" type="password" class="form-control" @bind="resetPasswordValue" autocomplete="new-password" />
+                    <div class="form-text">El usuario deberá cambiarla al ingresar. Se cierran sus sesiones abiertas.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="() => resettingPassword = null" disabled="@busy">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ResetPasswordAsync" disabled="@busy">Restablecer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<ConfirmDialog IsVisible="pendingAction is not null"
+               Title="@ConfirmTitle"
+               Message="@ConfirmMessage"
+               ConfirmText="Confirmar"
+               ConfirmButtonClass="@(pendingAction?.Action == UserAction.Enable ? "success" : "danger")"
+               OnClose="RunConfirmedAsync" />
+
+@code {
+    private enum UserAction { Disable, Enable, ResetTwoFactor, Unlock }
+
+    private sealed record PendingAction(UserDto User, UserAction Action);
+
+    private List<UserDto>? users;
+    private List<SalesRepDto> salesReps = [];
+    private bool loading = true;
+    private bool busy;
+    private string? message;
+    private AlertMessage.AlertType messageType = AlertMessage.AlertType.Info;
+
+    private CreateUserDto? createForm;
+    private string createSalesRep = string.Empty;
+    private UserDto? editing;
+    private UpdateUserDto? editForm;
+    private string editSalesRep = string.Empty;
+    private UserDto? resettingPassword;
+    private string resetPasswordValue = string.Empty;
+    private PendingAction? pendingAction;
+
+    private string ConfirmTitle => pendingAction?.Action switch
+    {
+        UserAction.Disable => "Desactivar usuario",
+        UserAction.Enable => "Activar usuario",
+        UserAction.ResetTwoFactor => "Restablecer verificación en dos pasos",
+        UserAction.Unlock => "Desbloquear usuario",
+        _ => "Confirmar"
+    };
+
+    private string ConfirmMessage => pendingAction is null ? string.Empty : pendingAction.Action switch
+    {
+        UserAction.Disable => $"¿Desactivar a {pendingAction.User.UserName}? No podrá ingresar y se cierran sus sesiones.",
+        UserAction.Enable => $"¿Activar a {pendingAction.User.UserName}?",
+        UserAction.ResetTwoFactor => $"¿Quitar la verificación en dos pasos de {pendingAction.User.UserName}? Se olvidan sus equipos recordados y deberá activarla de nuevo.",
+        UserAction.Unlock => $"¿Desbloquear a {pendingAction.User.UserName}?",
+        _ => string.Empty
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        salesReps = await Api.GetSalesRepesAsync();
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var result = await UsersApi.GetUsersAsync();
+        if (result.IsSuccess)
+        {
+            users = result.Value;
+        }
+        else
+        {
+            ShowError(result.Error);
+        }
+
+        loading = false;
+    }
+
+    private void ShowCreate()
+    {
+        createForm = new CreateUserDto();
+        createSalesRep = string.Empty;
+    }
+
+    private async Task CreateAsync()
+    {
+        createForm!.SalesRepId = ParseSalesRep(createSalesRep);
+        busy = true;
+        var result = await UsersApi.CreateUserAsync(createForm);
+        busy = false;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        ShowSuccess($"Usuario {result.Value!.UserName} creado. Deberá cambiar la contraseña al ingresar.");
+        createForm = null;
+        await LoadAsync();
+    }
+
+    private void ShowEdit(UserDto user)
+    {
+        editing = user;
+        editForm = new UpdateUserDto { DisplayName = user.DisplayName, Role = user.Role, SalesRepId = user.SalesRepId };
+        editSalesRep = user.SalesRepId?.ToString() ?? string.Empty;
+    }
+
+    private void CloseEdit()
+    {
+        editing = null;
+        editForm = null;
+    }
+
+    private async Task SaveEditAsync()
+    {
+        editForm!.SalesRepId = ParseSalesRep(editSalesRep);
+        busy = true;
+        var result = await UsersApi.UpdateUserAsync(editing!.Id, editForm);
+        busy = false;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        ShowSuccess($"Usuario {result.Value!.UserName} actualizado.");
+        CloseEdit();
+        await LoadAsync();
+    }
+
+    private void ShowResetPassword(UserDto user)
+    {
+        resettingPassword = user;
+        resetPasswordValue = string.Empty;
+    }
+
+    private async Task ResetPasswordAsync()
+    {
+        busy = true;
+        var result = await UsersApi.ResetPasswordAsync(resettingPassword!.Id, resetPasswordValue);
+        busy = false;
+        resetPasswordValue = string.Empty;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        ShowSuccess($"Contraseña de {result.Value!.UserName} restablecida.");
+        resettingPassword = null;
+        await LoadAsync();
+    }
+
+    private void Confirm(UserDto user, UserAction action) => pendingAction = new PendingAction(user, action);
+
+    private async Task RunConfirmedAsync(bool confirmed)
+    {
+        var action = pendingAction;
+        pendingAction = null;
+        if (!confirmed || action is null)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = action.Action switch
+        {
+            UserAction.Disable => await UsersApi.DisableUserAsync(action.User.Id),
+            UserAction.Enable => await UsersApi.EnableUserAsync(action.User.Id),
+            UserAction.ResetTwoFactor => await UsersApi.ResetTwoFactorAsync(action.User.Id),
+            _ => await UsersApi.UnlockUserAsync(action.User.Id)
+        };
+        busy = false;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        ShowSuccess($"Usuario {result.Value!.UserName} actualizado.");
+        await LoadAsync();
+    }
+
+    private string SalesRepName(int? salesRepId) =>
+        salesRepId is null ? "-" : salesReps.FirstOrDefault(r => r.Id == salesRepId)?.Name ?? $"#{salesRepId}";
+
+    private static int? ParseSalesRep(string value) => int.TryParse(value, out var id) ? id : null;
+
+    private void ShowError(string? error)
+    {
+        message = error ?? ApiResponseReader.UnexpectedError;
+        messageType = AlertMessage.AlertType.Error;
+    }
+
+    private void ShowSuccess(string text)
+    {
+        message = text;
+        messageType = AlertMessage.AlertType.Success;
+    }
+}

@@ -79,7 +79,7 @@ The goal is to migrate the legacy architecture to a modern backend while preserv
 | Backend | ASP.NET Core 10 (Minimal APIs) |
 | Database | SQLite (dev) / SQL Server (prod) |
 | ORM | Entity Framework Core 10 |
-| Auth | Windows Authentication |
+| Auth | ASP.NET Core Identity + JWT (API), cookie session BFF (Web), optional TOTP 2FA |
 | Testing | xUnit + FluentAssertions |
 
 ---
@@ -209,6 +209,18 @@ Security__Bootstrap__AdminPassword=<initial password: 12+ chars, upper, lower, d
 The account must change its password on first login. Once any user exists the bootstrap does nothing,
 so **remove both variables after the first start**. Never put them in `appsettings*.json`.
 See [docs/security.md](docs/security.md).
+
+**Signing in to the Web**
+
+1. Start the API with the bootstrap variables above (and `Security__Jwt__SigningKey` outside Development).
+2. Start the Web (`ApiSettings:BaseUrl` must point at the API).
+3. Open the Web: every page redirects to `/login`. Sign in with the bootstrap user name and password.
+4. The Web sends you to `/account/change-password` until the initial password is changed.
+5. As Admin, create the other users in **Usuarios** (`/users`). Each user can enable two-step verification
+   in **Mi cuenta** (`/account`).
+
+The browser only talks to the Web; API tokens stay on the Web server (see "Web session" in
+[docs/security.md](docs/security.md)).
 
 ---
 

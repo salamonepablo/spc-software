@@ -286,7 +286,11 @@
                 <div class="modal-footer">
                     @if (facturaSeleccionada != null)
                     {
-                        <button type="button" class="btn btn-outline-primary" @onclick="CrearRemito">Crear remito</button>
+                        <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
+                            <Authorized>
+                                <button type="button" class="btn btn-outline-primary" @onclick="CrearRemito">Crear remito</button>
+                            </Authorized>
+                        </AuthorizeView>
                     }
                     <button type="button" class="btn btn-secondary" @onclick="CerrarDetalle">Cerrar</button>
                 </div>

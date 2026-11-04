@@ -1,5 +1,6 @@
 using SPC.Web.Components;
 using SPC.Web.Configuration;
+using SPC.Web.Security;
 using SPC.Web.Services;
 
 DisplayCulture.Configure();
@@ -10,13 +11,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// Configure HttpClient for API communication
-var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5233";
-builder.Services.AddHttpClient<IApiService, ApiService>(client =>
-{
-    client.BaseAddress = new Uri(apiBaseUrl);
-    client.DefaultRequestHeaders.Add("Accept", "application/json");
-});
+// Configure HttpClient for API communication. Every API call carries the session bearer token (S5).
+var apiBaseUrl = new Uri(builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5233");
+builder.Services.AddSpcWebSecurity(builder.Environment, apiBaseUrl);
+builder.Services.AddSingleton<IQrCodeRenderer, QrCodeRenderer>();
+builder.Services.AddHttpClient<IApiService, ApiService>(client => WebSecurityExtensions.ConfigureApiClient(client, apiBaseUrl))
+    .AddBearerToken();
 
 var app = builder.Build();
 
@@ -30,9 +30,11 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseSpcWebSecurity();
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
+app.MapWebSecurityEndpoints();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

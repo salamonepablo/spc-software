@@ -1,30 +1,27 @@
 extern alias SPCWEB;
 
 using FluentAssertions;
-using Microsoft.Extensions.Logging.Abstractions;
-using ApiService = SPCWEB::SPC.Web.Services.ApiService;
+using IApiService = SPCWEB::SPC.Web.Services.IApiService;
+using PrintRoutes = SPCWEB::SPC.Web.Security.PrintRoutes;
 
 namespace SPC.Tests.Unit;
 
+/// <summary>
+/// The browser never calls the API directly (S5): PDF links are Web routes that require the cookie session.
+/// </summary>
 public sealed class DeliveryNoteApiServiceTests
 {
     [Fact]
-    public void GetDeliveryNotePdfUrlReturnsAbsoluteUrlsOnConfiguredApiOrigin()
+    public void ApiServiceNoLongerBuildsApiAbsolutePdfUrls()
     {
-        using var http = new HttpClient { BaseAddress = new Uri("https://api.example.test/service/") };
-        var service = new ApiService(http, NullLogger<ApiService>.Instance);
-
-        service.GetDeliveryNotePdfUrl(42).Should().Be("https://api.example.test/api/delivery-notes/42/pdf");
-        service.GetDeliveryNotePdfUrl(42, download: true).Should().Be("https://api.example.test/api/delivery-notes/42/pdf/download");
+        typeof(IApiService).GetMethods().Select(m => m.Name).Should()
+            .NotContain(["GetDeliveryNotePdfUrl", "GetPaymentReceiptPdfUrl"]);
     }
 
     [Fact]
-    public void GetPaymentReceiptPdfUrlCarriesTheSelectedFormat()
+    public void PdfLinksPointToTheWebPrintProxy()
     {
-        using var http = new HttpClient { BaseAddress = new Uri("https://api.example.test/service/") };
-        var service = new ApiService(http, NullLogger<ApiService>.Instance);
-
-        service.GetPaymentReceiptPdfUrl(7, "Official").Should().Be("https://api.example.test/api/payments/7/receipt/pdf?format=Official");
-        service.GetPaymentReceiptPdfUrl(7, "X", download: true).Should().Be("https://api.example.test/api/payments/7/receipt/pdf/download?format=X");
+        PrintRoutes.DeliveryNote(42).Should().StartWith("/print/");
+        PrintRoutes.PaymentReceipt(7, "Official", download: true).Should().StartWith("/print/");
     }
 }

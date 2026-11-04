@@ -1,0 +1,244 @@
+@page "/account"
+@using SPC.Web.Services.Auth
+@inject IAccountApi AccountApi
+@inject IQrCodeRenderer QrCodes
+@rendermode InteractiveServer
+
+<PageTitle>Mi cuenta - SPC</PageTitle>
+
+<div class="container-fluid">
+    <h3 class="mb-4">Mi cuenta</h3>
+
+    @if (message is not null)
+    {
+        <AlertMessage Message="@message" Type="@messageType" OnDismiss="() => message = null" />
+    }
+
+    @if (user is null)
+    {
+        @if (loading)
+        {
+            <LoadingSpinner />
+        }
+    }
+    else
+    {
+        <div class="card mb-4">
+            <div class="card-header"><strong>Datos</strong></div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Usuario:</strong> @user.UserName</p>
+                <p class="mb-1"><strong>Nombre:</strong> @user.DisplayName</p>
+                <p class="mb-0"><strong>Rol:</strong> @string.Join(", ", user.Roles)</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><strong>Contraseña</strong></div>
+            <div class="card-body">
+                <a class="btn btn-outline-primary" href="/account/change-password">Cambiar contraseña</a>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong>Verificación en dos pasos</strong>
+                @if (user.TwoFactorEnabled)
+                {
+                    <span class="badge bg-success">Activada</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Desactivada</span>
+                }
+            </div>
+            <div class="card-body">
+                @if (recoveryCodes is not null)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Guarde estos códigos de recuperación en un lugar seguro.</strong>
+                        No se volverán a mostrar. Cada código permite ingresar una sola vez si no tiene acceso a la aplicación de autenticación.
+                    </div>
+                    <div class="row row-cols-2 row-cols-md-5 g-2 mb-3 font-monospace">
+                        @foreach (var recoveryCode in recoveryCodes)
+                        {
+                            <div class="col"><span class="border rounded px-2 py-1 d-inline-block">@recoveryCode</span></div>
+                        }
+                    </div>
+                    <button class="btn btn-primary" @onclick="() => recoveryCodes = null">Ya los guardé</button>
+                }
+                else if (setup is not null)
+                {
+                    <p>1. Escanee este código QR con su aplicación de autenticación (Microsoft Authenticator, Google Authenticator u otra compatible).</p>
+                    <img src="@qrDataUri" alt="Código QR para la aplicación de autenticación" class="border mb-3" style="width: 200px; height: 200px;" />
+                    <p class="mb-1">Si no puede escanearlo, ingrese esta clave manualmente:</p>
+                    <p><code class="fs-6">@FormatKey(setup.SharedKey)</code></p>
+                    <p>2. Ingrese el código de 6 dígitos que muestra la aplicación para confirmar.</p>
+                    <div class="d-flex gap-2" style="max-width: 24rem;">
+                        <input class="form-control" @bind="enableCode" autocomplete="one-time-code" inputmode="numeric" placeholder="Código" />
+                        <button class="btn btn-primary" @onclick="EnableAsync" disabled="@busy">Confirmar</button>
+                        <button class="btn btn-outline-secondary" @onclick="CancelSetup" disabled="@busy">Cancelar</button>
+                    </div>
+                }
+                else if (!user.TwoFactorEnabled)
+                {
+                    <p>Agrega un código de su teléfono al iniciar sesión. Puede recordar cada equipo por 30 días para no pedirlo siempre.</p>
+                    <button class="btn btn-primary" @onclick="BeginSetupAsync" disabled="@busy">Activar verificación en dos pasos</button>
+                }
+                else
+                {
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6>Generar nuevos códigos de recuperación</h6>
+                            <p class="small text-muted">Los códigos anteriores dejan de funcionar.</p>
+                            <div class="d-flex gap-2">
+                                <input class="form-control" @bind="regenerateCode" autocomplete="one-time-code" inputmode="numeric" placeholder="Código de la aplicación" />
+                                <button class="btn btn-outline-primary" @onclick="RegenerateAsync" disabled="@busy">Generar</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Desactivar verificación en dos pasos</h6>
+                            <p class="small text-muted">Confirme con un código de la aplicación o con su contraseña. Se olvidan los equipos recordados.</p>
+                            <input class="form-control mb-2" @bind="disableCode" autocomplete="one-time-code" inputmode="numeric" placeholder="Código de la aplicación" />
+                            <input class="form-control mb-2" type="password" @bind="disablePassword" autocomplete="current-password" placeholder="o contraseña" />
+                            <button class="btn btn-outline-danger" @onclick="() => confirmDisable = true" disabled="@busy">Desactivar</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<ConfirmDialog IsVisible="confirmDisable"
+               Title="Desactivar verificación en dos pasos"
+               Message="Su cuenta quedará protegida solo por la contraseña. ¿Desea continuar?"
+               ConfirmText="Desactivar"
+               OnClose="DisableConfirmedAsync" />
+
+@code {
+    private CurrentUserDto? user;
+    private TwoFactorSetupDto? setup;
+    private string? qrDataUri;
+    private IReadOnlyList<string>? recoveryCodes;
+    private string enableCode = string.Empty;
+    private string regenerateCode = string.Empty;
+    private string disableCode = string.Empty;
+    private string disablePassword = string.Empty;
+    private bool loading = true;
+    private bool busy;
+    private bool confirmDisable;
+    private string? message;
+    private AlertMessage.AlertType messageType = AlertMessage.AlertType.Info;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var result = await AccountApi.GetCurrentUserAsync();
+        user = result.Value;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+        }
+
+        loading = false;
+    }
+
+    private async Task BeginSetupAsync()
+    {
+        busy = true;
+        var result = await AccountApi.BeginTwoFactorSetupAsync();
+        busy = false;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        setup = result.Value;
+        qrDataUri = QrCodes.ToPngDataUri(setup!.AuthenticatorUri);
+        enableCode = string.Empty;
+    }
+
+    private async Task EnableAsync()
+    {
+        busy = true;
+        var result = await AccountApi.EnableTwoFactorAsync(enableCode);
+        busy = false;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        CancelSetup();
+        recoveryCodes = result.Value!.RecoveryCodes;
+        ShowSuccess("Verificación en dos pasos activada.");
+        await LoadAsync();
+    }
+
+    private void CancelSetup()
+    {
+        setup = null;
+        qrDataUri = null;
+        enableCode = string.Empty;
+    }
+
+    private async Task RegenerateAsync()
+    {
+        busy = true;
+        var result = await AccountApi.RegenerateRecoveryCodesAsync(regenerateCode);
+        busy = false;
+        regenerateCode = string.Empty;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        recoveryCodes = result.Value!.RecoveryCodes;
+        ShowSuccess("Se generaron nuevos códigos de recuperación.");
+    }
+
+    private async Task DisableConfirmedAsync(bool confirmed)
+    {
+        confirmDisable = false;
+        if (!confirmed)
+        {
+            return;
+        }
+
+        busy = true;
+        var result = await AccountApi.DisableTwoFactorAsync(disableCode, disablePassword);
+        busy = false;
+        disableCode = string.Empty;
+        disablePassword = string.Empty;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        ShowSuccess("Verificación en dos pasos desactivada.");
+        await LoadAsync();
+    }
+
+    private void ShowError(string? error)
+    {
+        message = error ?? ApiResponseReader.UnexpectedError;
+        messageType = AlertMessage.AlertType.Error;
+    }
+
+    private void ShowSuccess(string text)
+    {
+        message = text;
+        messageType = AlertMessage.AlertType.Success;
+    }
+
+    private static string FormatKey(string key) =>
+        string.Join(" ", Enumerable.Range(0, (key.Length + 3) / 4).Select(i => key.Substring(i * 4, Math.Min(4, key.Length - i * 4))));
+}

@@ -197,4 +197,94 @@ Fixed window per client IP, shared by `/login`, `/login/2fa` and `/login/recover
 | `LoginWindowSeconds` | 60 |
 
 The partition key is the connection's remote IP. When the Web (BFF) calls the API server-side, all logins share
-the Web server's IP until forwarded headers are configured.
+the Web server's IP until forwarded headers are configured. The Web sends the browser IP as `X-Forwarded-For` on
+every auth call; the API starts trusting it once ForwardedHeaders with known proxies is configured (T7). Until then
+the Web's own login rate limit (below) is the per-browser limit.
+
+## Web session (BFF)
+
+`SPC.Web` is a backend-for-frontend: the browser only talks to the Web; the Web calls the API server-side with
+the user's bearer token. Code: `SPC.Web/Security/`.
+
+### Cookie
+
+- Scheme `Cookies` (cookie `.AspNetCore.Cookies`): HttpOnly, SameSite=Lax, `Secure` always outside Development
+  (Development allows http://localhost), not persistent, sliding idle expiration `Security:Session:IdleHours` (8).
+- The principal carries only `sub`, `name`, `display_name`, `role`, `must_change_password` (when true) and
+  `spc_session` (random 32-byte session id). **No API token is ever in the cookie.**
+- Every request validates the cookie against the server-side token store; when the entry is missing (logout in
+  another tab, refresh rejected, Web restart) the cookie is rejected and signed out → `/login`.
+
+### Server-side tokens
+
+- `IUserTokenStore` keyed by session id; `MemoryUserTokenStore` (IMemoryCache, sliding `IdleHours`, capped by
+  `AbsoluteDays` = 7). Swap for a distributed implementation when the Web runs on more than one node.
+  Restarting the Web signs everybody out.
+- `BearerTokenHandler` (on every typed `HttpClient` that calls the API) adds `Authorization: Bearer`.
+  The current session comes from the circuit's `AuthenticationStateProvider` inside interactive circuits
+  (`CircuitServicesAccessor`, set by a `CircuitHandler`) and from `HttpContext` otherwise.
+- `SessionTokenService` refreshes when the access token expires in less than 60 s, serialized per session with a
+  `SemaphoreSlim` (two refreshes with the same token would trip the API's reuse detection and revoke the session).
+- API 401 → one refresh + retry. If the refresh is rejected or the retry is 401 again, the session is removed and,
+  inside a circuit, the user is sent to `/login?returnUrl=…` with a full page load. A refresh that fails because the
+  API is unreachable keeps the session.
+
+### Pages and routes
+
+| Route | Render | Access | Notes |
+|-------|--------|--------|-------|
+| `/login` | static SSR form + antiforgery | anonymous | Usuario / Contraseña; sends `spc_device` as `deviceToken`; honors a local-only `returnUrl` |
+| `/login/2fa` | static SSR | anonymous, needs pending challenge | code + "Recordar este equipo por 30 días" |
+| `/login/recovery` | static SSR | anonymous, needs pending challenge | one recovery code |
+| `/account/change-password` | static SSR | authenticated | re-issues the cookie from the new tokens |
+| `/account` ("Mi cuenta") | interactive | authenticated | 2FA enable (QR + manual key, confirm code, 10 recovery codes shown once), disable (code or password), regenerate codes |
+| `/users` ("Usuarios") | interactive | role Admin | list, create, edit name/role/vendedor, disable/enable, reset password, reset 2FA, unlock; API 400 text shown as-is |
+| `/access-denied` | static | anonymous | target of 403 |
+| `POST /logout` | endpoint + antiforgery | any | API logout (revokes refresh family), removes the store entry, signs out; keeps `spc_device` |
+| `GET /print/delivery-notes/{id}[?download=true]` | endpoint | authenticated | proxies `/api/delivery-notes/{id}/pdf[/download]` |
+| `GET /print/payments/{id}/receipt?format=Official\|X[&download=true]` | endpoint | authenticated | proxies `/api/payments/{id}/receipt/pdf[/download]` |
+
+- Login errors: wrong user/password → `Usuario o contraseña incorrectos`; API messages such as the lockout text are
+  shown as-is; API unreachable → `No se pudo conectar con el servidor. Intente nuevamente.`
+- 2FA challenge: kept in cookie `spc_2fa` (Data Protection, time-limited 5 minutes, HttpOnly, Secure,
+  SameSite=Strict, path `/login`), never in the URL.
+- Remembered device: cookie `spc_device` (HttpOnly, Secure, SameSite=Lax, `RememberedDeviceDays` = 30), set when the
+  API returns a `deviceToken`; it survives logout.
+- `returnUrl`: only paths that start with a single `/` (no `//`, `/\`, schemes or control characters); anything else
+  becomes `/` (`LocalReturnUrl`).
+- PDF proxy streams the API body with its `Content-Type` and `Content-Disposition`, adds `Cache-Control: no-store`;
+  API 404 → 404, 401 → login, 403 → access denied. The browser never calls the API directly.
+
+### Authorization in the Web
+
+- Fallback policy: authenticated user for every page and endpoint. Anonymous: login pages, access denied, error page,
+  static assets.
+- `must_change_password` → every protected route redirects to `/account/change-password` (logout still works).
+- Policies `ReadAccess`, `WriteAccess` (Ventas, Admin), `AdminOnly` (Admin) mirror the API. Create/edit pages require
+  `WriteAccess`; list/detail pages hide write actions (Nuevo…, Editar, Eliminar, Anular, Imputar, Revertir, Crear
+  remito, Registrar pago) with `<AuthorizeView Policy="WriteAccess">`; the sidebar hides "Nuevo…" children for
+  Consulta (`UserCapabilities`, `SidebarMenu.SalesBranchesFor`) and shows "Usuarios" only to Admin. The API remains the
+  real enforcement.
+
+### Web login rate limit
+
+Fixed window per client IP on `POST /login`, `/login/2fa` and `/login/recovery`; over the limit → 429 page
+"Demasiados intentos".
+
+| Key (`Security:RateLimit`, Web) | Default |
+|-----|---------|
+| `LoginPermitLimit` | 10 |
+| `LoginWindowSeconds` | 60 |
+
+### Configuration (Web)
+
+| Key | Default |
+|-----|---------|
+| `ApiSettings:BaseUrl` | `http://localhost:5233` |
+| `Security:Session:IdleHours` | 8 |
+| `Security:Session:AbsoluteDays` | 7 |
+| `Security:Session:RememberedDeviceDays` | 30 |
+
+Tests: `SpcWebFrontendFactory` hosts the Web with every API call answered by `StubApiHandler`
+(`WebSessionTests`); unit tests cover the token store, refresh handler, return URL validator and capabilities
+(`SPC.Tests/Unit/WebSecurity`).
