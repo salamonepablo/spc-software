@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.CreditNotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services;
 
@@ -19,19 +20,22 @@ public class CreditNoteCommandService : ICreditNoteCommandService
     private readonly IPricingService _pricingService;
     private readonly ICreditNoteQueryService _queryService;
     private readonly ICurrentAccountService _currentAccountService;
+    private readonly ICurrentUser _currentUser;
 
     public CreditNoteCommandService(
         SPCDbContext db,
         ITaxConfigurationService taxService,
         IPricingService pricingService,
         ICreditNoteQueryService queryService,
-        ICurrentAccountService currentAccountService)
+        ICurrentAccountService currentAccountService,
+        ICurrentUser? currentUser = null)
     {
         _db = db;
         _taxService = taxService;
         _pricingService = pricingService;
         _queryService = queryService;
         _currentAccountService = currentAccountService;
+        _currentUser = currentUser ?? AnonymousCurrentUser.Instance;
     }
 
     public async Task<CreditNoteCompletaResponse> CreateAsync(CreateCreditNoteRequest request)
@@ -152,6 +156,7 @@ public class CreditNoteCommandService : ICreditNoteCommandService
         }
 
         // 13. Save
+        creditNote.StampCreated(_currentUser, DateTime.UtcNow);
         _db.CreditNotes.Add(creditNote);
         await _db.SaveChangesAsync();
 
@@ -184,6 +189,7 @@ public class CreditNoteCommandService : ICreditNoteCommandService
         note.Notes = string.IsNullOrEmpty(note.Notes)
             ? $"IsVoided: {reason}"
             : $"{note.Notes} | IsVoided: {reason}";
+        note.StampVoided(_currentUser, DateTime.UtcNow);
 
         await _db.SaveChangesAsync();
 

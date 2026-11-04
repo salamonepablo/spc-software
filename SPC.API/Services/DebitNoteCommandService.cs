@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.DebitNotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services;
 
@@ -19,19 +20,22 @@ public class DebitNoteCommandService : IDebitNoteCommandService
     private readonly IPricingService _pricingService;
     private readonly IDebitNoteQueryService _queryService;
     private readonly ICurrentAccountService _currentAccountService;
+    private readonly ICurrentUser _currentUser;
 
     public DebitNoteCommandService(
         SPCDbContext db,
         ITaxConfigurationService taxService,
         IPricingService pricingService,
         IDebitNoteQueryService queryService,
-        ICurrentAccountService currentAccountService)
+        ICurrentAccountService currentAccountService,
+        ICurrentUser? currentUser = null)
     {
         _db = db;
         _taxService = taxService;
         _pricingService = pricingService;
         _queryService = queryService;
         _currentAccountService = currentAccountService;
+        _currentUser = currentUser ?? AnonymousCurrentUser.Instance;
     }
 
     public async Task<DebitNoteCompletaResponse> CreateAsync(CreateDebitNoteRequest request)
@@ -141,6 +145,7 @@ public class DebitNoteCommandService : IDebitNoteCommandService
         }
 
         // 12. Save
+        debitNote.StampCreated(_currentUser, DateTime.UtcNow);
         _db.DebitNotes.Add(debitNote);
         await _db.SaveChangesAsync();
 
@@ -175,6 +180,7 @@ public class DebitNoteCommandService : IDebitNoteCommandService
         note.Notes = string.IsNullOrEmpty(note.Notes)
             ? $"IsVoided: {reason}"
             : $"{note.Notes} | IsVoided: {reason}";
+        note.StampVoided(_currentUser, DateTime.UtcNow);
 
         await _db.SaveChangesAsync();
 

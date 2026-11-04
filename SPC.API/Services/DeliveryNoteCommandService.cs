@@ -7,11 +7,14 @@ using Microsoft.EntityFrameworkCore.Storage;
 using SPC.API.Contracts.DeliveryNotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services;
 
-public sealed class DeliveryNoteCommandService(SPCDbContext db) : IDeliveryNoteCommandService
+public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? currentUser = null) : IDeliveryNoteCommandService
 {
+    private readonly ICurrentUser _currentUser = currentUser ?? AnonymousCurrentUser.Instance;
+
     public async Task<(DeliveryNoteResponse Note, bool IsReplay)> CreateAsync(CreateDeliveryNoteRequest request, string? idempotencyKey = null)
     {
         idempotencyKey = idempotencyKey ?? request.IdempotencyKey ?? string.Empty;
@@ -79,6 +82,7 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db) : IDeliveryNoteC
                 stock.Quantity -= line.Quantity;
             }
         }
+        note.StampCreated(_currentUser, DateTime.UtcNow);
         db.DeliveryNotes.Add(note);
         await db.SaveChangesAsync();
         var response = await LoadResponse(note.Id);

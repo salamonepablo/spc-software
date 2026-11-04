@@ -32,6 +32,12 @@ public class TestAuthenticationHandler(
     /// <summary>"true" adds the must_change_password claim.</summary>
     public const string MustChangePasswordHeader = "X-Test-MustChangePassword";
 
+    /// <summary>Optional user id of the test user (default <see cref="TestUserId"/>).</summary>
+    public const string UserIdHeader = "X-Test-UserId";
+
+    /// <summary>Optional user name of the test user (default "test.{role}").</summary>
+    public const string UserNameHeader = "X-Test-UserName";
+
     public const string TestUserId = "test-user-id";
 
     /// <summary>
@@ -62,10 +68,12 @@ public class TestAuthenticationHandler(
             role = Roles.Admin;
         }
 
+        var userId = Request.Headers[UserIdHeader].ToString();
+        var userName = Request.Headers[UserNameHeader].ToString();
         var claims = new List<Claim>
         {
-            new(SpcClaimTypes.UserId, TestUserId),
-            new(SpcClaimTypes.UserName, $"test.{role.ToLowerInvariant()}"),
+            new(SpcClaimTypes.UserId, string.IsNullOrWhiteSpace(userId) ? TestUserId : userId),
+            new(SpcClaimTypes.UserName, string.IsNullOrWhiteSpace(userName) ? $"test.{role.ToLowerInvariant()}" : userName),
             new(SpcClaimTypes.Role, role)
         };
         if (IsTrue(Request.Headers[MustChangePasswordHeader]))

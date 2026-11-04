@@ -6,7 +6,7 @@ namespace SPC.Shared.Models;
 /// <summary>
 /// Delivery note header.
 /// </summary>
-public class DeliveryNote
+public class DeliveryNote : IAuditableCreation
 {
     public int Id { get; set; }
 
@@ -59,6 +59,11 @@ public class DeliveryNote
     [StringLength(500)]
     public string? Notes { get; set; }
     
+    // Audit (S6): null on rows created before auditing existed
+    public string? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
+    public DateTime? CreatedAtUtc { get; set; }
+
     // Navigation
     public List<DeliveryNoteDetail> Details { get; set; } = new();
 }

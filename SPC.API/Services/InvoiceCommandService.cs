@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.Invoices;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services;
 
@@ -20,6 +21,7 @@ public class InvoiceCommandService : IInvoiceCommandService
     private readonly ICompanySettingsService _companySettings;
     private readonly IInvoiceQueryService _queryService;
     private readonly ICurrentAccountService _currentAccountService;
+    private readonly ICurrentUser _currentUser;
 
     public InvoiceCommandService(
         SPCDbContext db,
@@ -27,7 +29,8 @@ public class InvoiceCommandService : IInvoiceCommandService
         IPricingService pricingService,
         ICompanySettingsService companySettings,
         IInvoiceQueryService queryService,
-        ICurrentAccountService currentAccountService)
+        ICurrentAccountService currentAccountService,
+        ICurrentUser? currentUser = null)
     {
         _db = db;
         _taxService = taxService;
@@ -35,6 +38,7 @@ public class InvoiceCommandService : IInvoiceCommandService
         _companySettings = companySettings;
         _queryService = queryService;
         _currentAccountService = currentAccountService;
+        _currentUser = currentUser ?? AnonymousCurrentUser.Instance;
     }
 
     public async Task<InvoiceCompletaResponse> CreateAsync(CreateInvoiceRequest request)
@@ -190,6 +194,7 @@ public class InvoiceCommandService : IInvoiceCommandService
         }
 
         // 11. Save to database
+        invoice.StampCreated(_currentUser, DateTime.UtcNow);
         _db.Invoices.Add(invoice);
         await _db.SaveChangesAsync();
 
@@ -225,6 +230,7 @@ public class InvoiceCommandService : IInvoiceCommandService
         invoice.Notes = string.IsNullOrEmpty(invoice.Notes)
             ? $"IsVoided: {reason}"
             : $"{invoice.Notes} | IsVoided: {reason}";
+        invoice.StampVoided(_currentUser, DateTime.UtcNow);
 
         await _db.SaveChangesAsync();
 

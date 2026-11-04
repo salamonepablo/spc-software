@@ -228,6 +228,10 @@ public class SPCDbContext : DbContext
         {
             entity.Property(a => a.Amount).HasPrecision(18, 2);
             entity.Property(a => a.ReversalReason).HasMaxLength(200);
+            entity.Property(a => a.AllocatedByUserId).HasMaxLength(AuditFieldLengths.UserId);
+            entity.Property(a => a.AllocatedByUserName).HasMaxLength(AuditFieldLengths.UserName);
+            entity.Property(a => a.ReversedByUserId).HasMaxLength(AuditFieldLengths.UserId);
+            entity.Property(a => a.ReversedByUserName).HasMaxLength(AuditFieldLengths.UserName);
             entity.Ignore(a => a.DocumentId);
             entity.HasOne(a => a.Payment).WithMany(p => p.Allocations)
                 .HasForeignKey(a => a.PaymentId).OnDelete(DeleteBehavior.Restrict);
@@ -249,6 +253,8 @@ public class SPCDbContext : DbContext
                     + " OR ([DocumentKind] = 4 AND [InternalDebitNoteId] IS NOT NULL AND [InvoiceId] IS NULL AND [DebitNoteId] IS NULL AND [QuoteId] IS NULL)");
             });
         });
+
+        ConfigureAuditFields(modelBuilder);
 
         // Current Account
         modelBuilder.Entity<CurrentAccount>(entity =>
@@ -483,5 +489,27 @@ public class SPCDbContext : DbContext
             new DocumentTypeMaster { Id = 9, Code = "SI", ShortCode = "SI", Description = "Saldo Inicial", LabelEs = "Saldo inicial", LabelEn = "Initial balance", BalanceImpact = 1, IsBillingLine = true, IsActive = true },
             new DocumentTypeMaster { Id = 10, Code = "OT", ShortCode = "OT", Description = "Otros", LabelEs = "Otros", LabelEn = "Other", BalanceImpact = 0, IsBillingLine = true, IsActive = true }
         );
+    }
+
+    /// <summary>
+    /// Audit user columns (S6) of every entity implementing <see cref="IAuditableCreation"/> or <see cref="IAuditableVoid"/>.
+    /// </summary>
+    private static void ConfigureAuditFields(ModelBuilder modelBuilder)
+    {
+        foreach (var clrType in modelBuilder.Model.GetEntityTypes().Select(entityType => entityType.ClrType).ToList())
+        {
+            var entity = modelBuilder.Entity(clrType);
+            if (typeof(IAuditableCreation).IsAssignableFrom(clrType))
+            {
+                entity.Property(nameof(IAuditableCreation.CreatedByUserId)).HasMaxLength(AuditFieldLengths.UserId);
+                entity.Property(nameof(IAuditableCreation.CreatedByUserName)).HasMaxLength(AuditFieldLengths.UserName);
+            }
+
+            if (typeof(IAuditableVoid).IsAssignableFrom(clrType))
+            {
+                entity.Property(nameof(IAuditableVoid.VoidedByUserId)).HasMaxLength(AuditFieldLengths.UserId);
+                entity.Property(nameof(IAuditableVoid.VoidedByUserName)).HasMaxLength(AuditFieldLengths.UserName);
+            }
+        }
     }
 }

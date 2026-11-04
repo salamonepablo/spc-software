@@ -7,7 +7,7 @@ namespace SPC.Shared.Models;
 /// Documento interno sin IVA, genera saldo en Linea 2 de cuenta corriente.
 /// NO se convierte en factura, es una linea de credito paralela.
 /// </summary>
-public class Quote
+public class Quote : IAuditableCreation, IAuditableVoid
 {
     public int Id { get; set; }
     
@@ -54,6 +54,14 @@ public class Quote
     [StringLength(500)]
     public string? Notes { get; set; }
     
+    // Audit (S6): null on rows created before auditing existed
+    public string? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
+    public DateTime? CreatedAtUtc { get; set; }
+    public string? VoidedByUserId { get; set; }
+    public string? VoidedByUserName { get; set; }
+    public DateTime? VoidedAtUtc { get; set; }
+
     // Navegacion
     public List<QuoteDetail> Details { get; set; } = new();
 }

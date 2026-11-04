@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using SPC.API.Contracts.Payments;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services;
 
@@ -16,6 +17,7 @@ public class PaymentCommandService : IPaymentCommandService
     private readonly IPaymentQueryService _queryService;
     private readonly ICurrentAccountService _currentAccountService;
     private readonly IPaymentAllocationService _allocationService;
+    private readonly ICurrentUser _currentUser;
 
     private const string PaymentVoidReversalReason = "Anulación del pago";
     private const int MaxReversalReasonLength = 200;
@@ -24,12 +26,14 @@ public class PaymentCommandService : IPaymentCommandService
         SPCDbContext db,
         IPaymentQueryService queryService,
         ICurrentAccountService currentAccountService,
-        IPaymentAllocationService allocationService)
+        IPaymentAllocationService allocationService,
+        ICurrentUser? currentUser = null)
     {
         _db = db;
         _queryService = queryService;
         _currentAccountService = currentAccountService;
         _allocationService = allocationService;
+        _currentUser = currentUser ?? AnonymousCurrentUser.Instance;
     }
 
     public async Task<PaymentCreationResult> CreateAsync(CreatePaymentRequest request, string idempotencyKey)
@@ -77,6 +81,10 @@ public class PaymentCommandService : IPaymentCommandService
             new PaymentAllocationContext(request.CustomerId, appliesTo, total, 0m, request.PaymentDate.Date),
             request.Allocations ?? new List<CreatePaymentAllocationRequest>());
 
+        var auditedAtUtc = DateTime.UtcNow;
+        foreach (var allocation in allocations)
+            allocation.StampAllocated(_currentUser, auditedAtUtc);
+
         var payment = new Payment
         {
             BranchId = request.BranchId,
@@ -97,6 +105,7 @@ public class PaymentCommandService : IPaymentCommandService
             }).ToList(),
             Allocations = allocations.ToList()
         };
+        payment.StampCreated(_currentUser, auditedAtUtc);
 
         _db.Payments.Add(payment);
         await _db.SaveChangesAsync();
@@ -132,10 +141,15 @@ public class PaymentCommandService : IPaymentCommandService
 
             payment.IsVoided = true;
             payment.AppliesToDescription = AppendVoidReason(payment.AppliesToDescription, reason);
+            var voidedAtUtc = DateTime.UtcNow;
+            payment.StampVoided(_currentUser, voidedAtUtc);
 
             var reversedAt = DateTime.Now;
             foreach (var allocation in payment.Allocations.Where(allocation => !allocation.IsReversed))
+            {
                 Reverse(allocation, PaymentVoidReversalReason, reversedAt);
+                allocation.StampReversed(_currentUser, voidedAtUtc);
+            }
 
             await _currentAccountService.RecordMovementAsync(
                 payment.CustomerId,
@@ -175,8 +189,12 @@ public class PaymentCommandService : IPaymentCommandService
             new PaymentAllocationContext(payment.CustomerId, payment.AppliesTo, payment.TotalAmount, alreadyAllocated, DateTime.Today),
             request.Allocations);
 
+        var allocatedAtUtc = DateTime.UtcNow;
         foreach (var allocation in allocations)
+        {
+            allocation.StampAllocated(_currentUser, allocatedAtUtc);
             payment.Allocations.Add(allocation);
+        }
 
         await _db.SaveChangesAsync();
         if (transaction != null)
@@ -200,6 +218,7 @@ public class PaymentCommandService : IPaymentCommandService
             throw new PaymentAllocationValidationException("La imputación ya está revertida");
 
         Reverse(allocation, normalizedReason, DateTime.Now);
+        allocation.StampReversed(_currentUser, DateTime.UtcNow);
         await _db.SaveChangesAsync();
 
         return await GetCreatedPaymentAsync(paymentId);

@@ -10,6 +10,7 @@ using SPC.API.Services;
 using SPC.API.Services.CurrentAccount;
 using SPC.API.Services.Security;
 using SPC.Shared.Licensing;
+using SPC.Shared.Security;
 
 DeliveryNoteFontResolver.Register();
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,10 @@ builder.Services.AddSpcIdentity(builder.Configuration, builder.Configuration.Get
 
 // Authentication: JWT bearer access tokens, rotating refresh tokens, login rate limit
 builder.Services.AddSpcAuthentication(builder.Configuration);
+
+// Acting user for audit fields (S6), read from the request's claims
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
 
 // Register business services
 builder.Services.AddScoped<ICustomersService, CustomersService>();

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.Quotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services;
 
@@ -16,17 +17,20 @@ public class QuoteCommandService : IQuoteCommandService
     private readonly IPricingService _pricingService;
     private readonly ICurrentAccountService _currentAccountService;
     private readonly IQuoteQueryService _queryService;
+    private readonly ICurrentUser _currentUser;
 
     public QuoteCommandService(
         SPCDbContext db,
         IPricingService pricingService,
         ICurrentAccountService currentAccountService,
-        IQuoteQueryService queryService)
+        IQuoteQueryService queryService,
+        ICurrentUser? currentUser = null)
     {
         _db = db;
         _pricingService = pricingService;
         _currentAccountService = currentAccountService;
         _queryService = queryService;
+        _currentUser = currentUser ?? AnonymousCurrentUser.Instance;
     }
 
     public async Task<QuoteCompletoResponse> CreateAsync(CreateQuoteRequest request)
@@ -121,6 +125,7 @@ public class QuoteCommandService : IQuoteCommandService
         }
 
         // 10. Save
+        quote.StampCreated(_currentUser, DateTime.UtcNow);
         _db.Quotes.Add(quote);
         await _db.SaveChangesAsync();
 
@@ -152,6 +157,7 @@ public class QuoteCommandService : IQuoteCommandService
         quote.Notes = string.IsNullOrEmpty(quote.Notes)
             ? $"IsVoided: {reason}"
             : $"{quote.Notes} | IsVoided: {reason}";
+        quote.StampVoided(_currentUser, DateTime.UtcNow);
 
         await _db.SaveChangesAsync();
 

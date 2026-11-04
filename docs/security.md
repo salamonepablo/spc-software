@@ -142,7 +142,8 @@ is a `/api/users` route without `AdminOnly`.
 
 Tests: `SPCWebApplicationFactory` adds a test-only scheme (never in the app). Requests with a bearer token or to
 `/api/auth/*` use the real JWT scheme; other requests are authenticated from headers: `X-Test-Role` (default
-`Admin`), `X-Test-Anonymous: true` (no identity), `X-Test-MustChangePassword: true`.
+`Admin`), `X-Test-Anonymous: true` (no identity), `X-Test-MustChangePassword: true`, `X-Test-UserId` (default
+`test-user-id`) and `X-Test-UserName` (default `test.{role}`).
 
 Swagger (Development only) declares the `Bearer` scheme: log in, then paste the access token in "Authorize".
 
@@ -186,6 +187,36 @@ Safety rules:
 
 Changes take effect at the next token: refresh tokens are revoked, and an already issued access token stays valid
 until it expires (15 minutes). Login and refresh already reject inactive users (401).
+
+## Audit
+
+Every create, void, allocate and reverse stores who did it and when (S6). The acting user comes from
+`ICurrentUser` (`SPC.Shared/Security`), implemented by `HttpContextCurrentUser` (`SPC.API/Services/Security`) from
+the access token claims `sub` (user id) and `name` (user name). Command services receive `ICurrentUser` by
+injection and stamp the fields with `AuditStamp` right before saving; they never read claims. No authenticated user
+(background work, direct service use) → user fields null.
+
+| Entity (table) | Operation | Fields |
+|--------|-----------|--------|
+| `Payment` (Payments) | create / void | `CreatedByUserId`, `CreatedByUserName`, `CreatedAtUtc` / `VoidedByUserId`, `VoidedByUserName`, `VoidedAtUtc` |
+| `Invoice` (Invoices), `CreditNote`, `DebitNote`, `Quote` | create / void | same as Payment |
+| `DeliveryNote` (DeliveryNotes) | create | `CreatedByUserId`, `CreatedByUserName`, `CreatedAtUtc` |
+| `PaymentAllocation` (PaymentAllocations) | allocate (with the payment or later) / reverse | `AllocatedByUserId`, `AllocatedByUserName`, `AllocatedAtUtc` / `ReversedByUserId`, `ReversedByUserName`, `ReversedAtUtc` |
+
+Rules:
+
+- User id up to 450 characters, user name up to 256 (Identity limits), timestamps in UTC (`DateTime.UtcNow`).
+- Voiding a payment reverses its active allocations with reason `Anulación del pago`; those allocations record the
+  payment voider as reverser with the same timestamp as the void.
+- Existing business dates keep their meaning: `AllocatedAt` is the allocation date (payment date or today) and
+  `ReversedAt` the local reversal time; the `*AtUtc` columns are the audit timestamps.
+- The void reason is still appended to `Notes` (`AppliesToDescription` for payments); no separate column.
+- Idempotent replays (same `Idempotency-Key`, voiding an already voided payment) keep the original audit values.
+- Rejected operations (validation error, 403, 404) store nothing.
+- Rows created before this change keep null (unknown, legacy). Migration `AddAuditFields` only adds nullable columns.
+- Audit fields are stored only; API responses are unchanged.
+- Not audited today: `InternalDebitNote` (no create/void operation in the API) and delivery note void (no void
+  operation exists).
 
 ## Login rate limit
 

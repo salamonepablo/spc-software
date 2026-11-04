@@ -6,7 +6,7 @@ namespace SPC.Shared.Models;
 /// Nota de Debito fiscal.
 /// Documento fiscal que aumenta el saldo en Billing (Linea 1).
 /// </summary>
-public class DebitNote
+public class DebitNote : IAuditableCreation, IAuditableVoid
 {
     public int Id { get; set; }
     
@@ -81,6 +81,14 @@ public class DebitNote
     [StringLength(500)]
     public string? Notes { get; set; }
     
+    // Audit (S6): null on rows created before auditing existed
+    public string? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
+    public DateTime? CreatedAtUtc { get; set; }
+    public string? VoidedByUserId { get; set; }
+    public string? VoidedByUserName { get; set; }
+    public DateTime? VoidedAtUtc { get; set; }
+
     // Navegacion
     public List<DebitNoteDetail> Details { get; set; } = new();
 }

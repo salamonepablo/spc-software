@@ -63,6 +63,15 @@ public class PaymentAllocation
     [StringLength(200)]
     public string? ReversalReason { get; set; }
 
+    // Audit (S6): AllocatedAt/ReversedAt keep their business meaning; these record who acted and when (UTC).
+    // Null on rows created before auditing existed.
+    public string? AllocatedByUserId { get; set; }
+    public string? AllocatedByUserName { get; set; }
+    public DateTime? AllocatedAtUtc { get; set; }
+    public string? ReversedByUserId { get; set; }
+    public string? ReversedByUserName { get; set; }
+    public DateTime? ReversedAtUtc { get; set; }
+
     public int DocumentId => DocumentKind switch
     {
         AllocatableDocumentKind.Invoice => InvoiceId ?? 0,

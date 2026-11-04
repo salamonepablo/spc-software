@@ -6,7 +6,7 @@ namespace SPC.Shared.Models;
 /// <summary>
 /// Invoice header. Fiscal document that generates balance in billing (Line 1).
 /// </summary>
-public class Invoice
+public class Invoice : IAuditableCreation, IAuditableVoid
 {
     public int Id { get; set; }
     
@@ -101,6 +101,14 @@ public class Invoice
     [StringLength(500)]
     public string? Notes { get; set; }
     
+    // Audit (S6): null on rows created before auditing existed
+    public string? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
+    public DateTime? CreatedAtUtc { get; set; }
+    public string? VoidedByUserId { get; set; }
+    public string? VoidedByUserName { get; set; }
+    public DateTime? VoidedAtUtc { get; set; }
+
     // Navigation
     public List<InvoiceDetail> Details { get; set; } = new();
     public List<DeliveryNote> DeliveryNotes { get; set; } = new();

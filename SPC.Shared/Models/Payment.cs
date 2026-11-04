@@ -6,7 +6,7 @@ namespace SPC.Shared.Models;
 /// Pago de cliente.
 /// Se imputa a Billing (Linea 1) o Budget (Linea 2).
 /// </summary>
-public class Payment
+public class Payment : IAuditableCreation, IAuditableVoid
 {
     public int Id { get; set; }
     
@@ -43,6 +43,14 @@ public class Payment
         [StringLength(64)]
         public string? RequestFingerprint { get; set; }
     
+    // Audit (S6): null on rows created before auditing existed
+    public string? CreatedByUserId { get; set; }
+    public string? CreatedByUserName { get; set; }
+    public DateTime? CreatedAtUtc { get; set; }
+    public string? VoidedByUserId { get; set; }
+    public string? VoidedByUserName { get; set; }
+    public DateTime? VoidedAtUtc { get; set; }
+
     // Navegacion
     public List<PaymentDetail> Details { get; set; } = new();
     public List<PaymentAllocation> Allocations { get; set; } = new();
