@@ -146,11 +146,27 @@
         else
         {
             State.SetDocuments(result.Value!);
+            if (ShouldRetryPreselectWithHistorical())
+            {
+                // Documents created before allocations existed are historical; a preselected one
+                // ("Registrar pago" from an existing invoice) only appears with the toggle on.
+                includeHistorical = true;
+                await LoadDocumentsAsync();
+                return;
+            }
+
             ApplyPreselect();
         }
 
         await OnChanged.InvokeAsync();
     }
+
+    private bool ShouldRetryPreselectWithHistorical() =>
+        preselectPending
+        && !includeHistorical
+        && !string.IsNullOrWhiteSpace(PreselectDocumentKind)
+        && PreselectDocumentId is > 0
+        && !State.Contains(PreselectDocumentKind, PreselectDocumentId.Value);
 
     private void ApplyPreselect()
     {

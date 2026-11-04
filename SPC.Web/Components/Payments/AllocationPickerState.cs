@@ -54,17 +54,21 @@ public sealed class AllocationPickerState
 
     public void SetAmount(AllocationPickerRow row, decimal amount) => row.Amount = amount;
 
+    public bool Contains(string documentKind, int documentId) => Find(documentKind, documentId) != null;
+
     public bool TryPreselect(string documentKind, int documentId)
     {
-        var row = rows.FirstOrDefault(candidate =>
-            candidate.Document.DocumentId == documentId &&
-            string.Equals(candidate.Document.DocumentKind, documentKind, StringComparison.OrdinalIgnoreCase));
+        var row = Find(documentKind, documentId);
         if (row == null)
             return false;
 
         SetSelected(row, true);
         return true;
     }
+
+    private AllocationPickerRow? Find(string documentKind, int documentId) => rows.FirstOrDefault(candidate =>
+        candidate.Document.DocumentId == documentId &&
+        string.Equals(candidate.Document.DocumentKind, documentKind, StringComparison.OrdinalIgnoreCase));
 
     public void Clear() => rows.Clear();
 

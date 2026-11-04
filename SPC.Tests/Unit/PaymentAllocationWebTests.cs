@@ -237,6 +237,19 @@ public class PaymentAllocationWebTests
     }
 
     [Fact]
+    public void Picker_ContainsMatchesKindAndIdWithoutSelecting()
+    {
+        var state = new AllocationPickerState();
+        state.SetAvailableAmount(60m);
+        state.SetDocuments(new[] { Document("Invoice", 1, 100m) });
+
+        state.Contains("invoice", 1).Should().BeTrue();
+        state.Contains("Quote", 1).Should().BeFalse("kind must match as well as id");
+        state.Contains("Invoice", 2).Should().BeFalse();
+        state.HasSelection.Should().BeFalse("Contains only inspects the list");
+    }
+
+    [Fact]
     public void Picker_ReloadingDocumentsKeepsSelectionOnlyForListedDocuments()
     {
         var state = new AllocationPickerState();

@@ -18,3 +18,4 @@
 - **Validation:** historical marking on all 4 document tables (10875 / 137 / 32247 / 24 rows); 23/23 HTTP checks for S1-S9 plus void guards on Quote and Debit Note; parallel over-allocation produced exactly one success (serializable transaction holds on SQL Server). Details: tracker L15.
 - **Decisions:** user skips native RDD review; UI checked manually by the user (tracker L16).
 - **Pending:** user's manual UI check, then merge/push decision for `feature/payment-allocations`.
+- **UI (ego-browser):** full checklist passed after fixing historical preselect in `AllocationPicker` (tracker L18); suite 446/5/0. T6 closed. Printing to legacy formats requested as a separate feature (L17).
