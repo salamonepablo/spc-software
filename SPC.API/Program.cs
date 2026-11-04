@@ -36,6 +36,9 @@ builder.Services.AddDbContext<SPCDbContext>(options =>
 // Identity: users and roles in a separate DbContext (schema auth), same database
 builder.Services.AddSpcIdentity(builder.Configuration, builder.Configuration.GetConnectionString("DefaultConnection"));
 
+// Authentication: JWT bearer access tokens, rotating refresh tokens, login rate limit
+builder.Services.AddSpcAuthentication(builder.Configuration);
+
 // Register business services
 builder.Services.AddScoped<ICustomersService, CustomersService>();
 builder.Services.AddScoped<IProductsService, ProductsService>();
@@ -88,6 +91,9 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+// Fail fast on a missing or weak JWT signing key
+app.Services.ValidateSpcAuthenticationOptions();
+
 // Enable Swagger UI in development
 if (app.Environment.IsDevelopment())
 {
@@ -113,6 +119,9 @@ if (!app.Environment.IsEnvironment("Testing"))
 }
 
 app.UseCors("AllowBlazor");
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
 
 // =============================================
 // ROOT ENDPOINT
@@ -175,6 +184,7 @@ app.MapPaymentsEndpoints();
 app.MapReceivablesEndpoints();
 app.MapDeliveryNotesEndpoints();
 app.MapAuxiliaryTablesEndpoints();
+app.MapAuthEndpoints();
 
 
 app.Run();
