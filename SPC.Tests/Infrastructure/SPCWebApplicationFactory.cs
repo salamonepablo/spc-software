@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using SPC.API.Data;
+using SPC.API.Data.Identity;
 using SPC.Shared.Models;
 
 namespace SPC.Tests.Infrastructure;
@@ -26,11 +27,13 @@ public class SPCWebApplicationFactory : WebApplicationFactory<Program>
             services.RemoveAll(typeof(DbContextOptions<SPCDbContext>));
             services.RemoveAll(typeof(DbContextOptions));
             services.RemoveAll(typeof(SPCDbContext));
+            services.RemoveAll(typeof(SPCIdentityDbContext));
             
             // Remove all DbContext registrations by scanning for the service type
             var dbContextDescriptors = services
                 .Where(d => d.ServiceType == typeof(SPCDbContext) || 
                            d.ServiceType == typeof(DbContextOptions<SPCDbContext>) ||
+                           d.ServiceType == typeof(SPCIdentityDbContext) ||
                            d.ServiceType.FullName?.Contains("DbContextOptions") == true)
                 .ToList();
             
@@ -43,6 +46,12 @@ public class SPCWebApplicationFactory : WebApplicationFactory<Program>
             services.AddDbContext<SPCDbContext>(options =>
             {
                 options.UseInMemoryDatabase(_databaseName);
+            });
+
+            // Identity store gets its own InMemory database (separate context, like production)
+            services.AddDbContext<SPCIdentityDbContext>(options =>
+            {
+                options.UseInMemoryDatabase($"{_databaseName}_Identity");
             });
         });
 

@@ -196,6 +196,22 @@ https://localhost:5002
 
 ---
 
+### First Administrator (Security Bootstrap)
+
+Users are ASP.NET Core Identity accounts stored in schema `auth` (there is no self-registration).
+On the first start with no users, the API creates an `Admin` account from these environment variables:
+
+```bash
+Security__Bootstrap__AdminUserName=admin
+Security__Bootstrap__AdminPassword=<initial password: 12+ chars, upper, lower, digit>
+```
+
+The account must change its password on first login. Once any user exists the bootstrap does nothing,
+so **remove both variables after the first start**. Never put them in `appsettings*.json`.
+See [docs/security.md](docs/security.md).
+
+---
+
 ### Running Tests
 
 Run all tests:

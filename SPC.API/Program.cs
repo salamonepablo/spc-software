@@ -8,6 +8,7 @@ using SPC.API.Data;
 using SPC.API.Endpoints;
 using SPC.API.Services;
 using SPC.API.Services.CurrentAccount;
+using SPC.API.Services.Security;
 using SPC.Shared.Licensing;
 
 DeliveryNoteFontResolver.Register();
@@ -31,6 +32,9 @@ builder.Services.AddDbContext<SPCDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
     options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
 });
+
+// Identity: users and roles in a separate DbContext (schema auth), same database
+builder.Services.AddSpcIdentity(builder.Configuration, builder.Configuration.GetConnectionString("DefaultConnection"));
 
 // Register business services
 builder.Services.AddScoped<ICustomersService, CustomersService>();
@@ -104,6 +108,8 @@ if (!app.Environment.IsEnvironment("Testing"))
 
     var catalogVerifier = scope.ServiceProvider.GetRequiredService<IDocumentTypeCatalogVerifier>();
     await catalogVerifier.ValidateRequiredShortCodesAsync();
+
+    await app.Services.InitializeSpcIdentityAsync();
 }
 
 app.UseCors("AllowBlazor");
