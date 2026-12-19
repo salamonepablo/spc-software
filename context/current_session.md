@@ -3,7 +3,7 @@
 **Last Updated:** 2026-12-19
 **Branch:** feature/security-baseline
 **Version:** 1.0.0
-**Latest feature:** Security baseline T7 hardening implemented, but native review is blocked by provider preparation failure. See `odd/tasks/security-baseline.md` and `context/session_2026-12.md`.
+**Latest feature:** Security baseline T7 hardening and T9 security package updates implemented, but native review is blocked by provider preparation failure. See `odd/tasks/security-baseline.md` and `context/session_2026-12.md`.
 
 ## Current Feature — Security Baseline T7 — 2026-12-19
 
@@ -11,6 +11,7 @@
 - Release build passed; full suite on LocalDB: 914 passed, 5 skipped, 0 failed. Independent verifier reported S7 met, with a new advisory: Web trusts forwarded headers for a null peer IP when trusted proxies are configured (for example a Unix socket or named pipe).
 - Native review START failed separately for each commit with `candidate-owner-preparation-failed`; no lineage was created and no mutation occurred. Automatic retry is not authorized by the returned blocker. T7 is not closed.
 - T8 remains: real browser interactive circuit/QR/CSP/PDF checks, real SQL migration and restricted-principal cold-start verification. NuGet reported existing moderate/high vulnerability advisories. Development now requires a JWT key from environment or user-secrets.
+- T9 security package update committed as `0cca51d`. Release suite: 914 passed, 5 skipped, 0 failed; independent verification passed with an offline baseline Identity-version caveat. The native review hit the same provider failure without creating a lineage. SQLitePCLRaw advisory remains unresolved: SQL Server is configured, but SQLite removal or an alternative bundle requires further compatibility and deployment checks.
 - Payment allocations T6 was completed and merged on 2026-11-04; the following section is historical and its pending state is superseded by `context/session_2026-11.md`.
 
 ## Current Feature — Payment Allocations — 2026-11-03 (code complete; runtime pending)

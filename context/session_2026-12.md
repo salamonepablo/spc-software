@@ -1,5 +1,15 @@
 # December 2026 — SPC 2.0
 
+## Security Baseline T9 — 2026-12-19 (review blocked)
+
+- **Scope:** Update security-sensitive dependencies with clear fixed versions: Identity.EntityFrameworkCore 10.0.16, Microsoft.OpenApi 2.7.5 and System.Security.Cryptography.Pkcs 9.0.21.
+- **Files:** `SPC.API/SPC.API.csproj`, `docs/deployment-security.md`, `odd/tasks/security-baseline.md`.
+- **Architectural impact:** No application behavior or SQL schema was intentionally changed; EF Core resolved to 10.0.16 while direct provider references remain 10.0.3. Test real deployment compatibility before release.
+- **Validation:** Baseline audit listed multiple advisories; final audit retained SQLite only. Focused tests 80/80; full Release suite 914 passed, 5 skipped, 0 failed; independent focused tests 72/72 and build passed. The independent offline baseline could not restore Identity 10.0.3 and therefore did not independently verify its advisory comparison.
+- **Review:** Native START failed with `candidate-owner-preparation-failed`; no lineage or mutation, automatic retry false. T9 remains open pending review; do not claim approval.
+- **SQLite follow-up:** API config uses SQL Server and a bounded search found no `UseSqlite`, but EF Core SQLite is referenced; actual deployment use, complete dependency reachability and a compatible patched native bundle remain unverified. No removal or upgrade attempted.
+- **Commit:** `0cca51d`; no push or merge. T7 review and T8 runtime checks remain pending.
+
 ## Security Baseline T7 — 2026-12-19 (review blocked)
 
 - **Scope:** API CORS, trusted proxy forwarding, HTTPS/HSTS and generic errors; Web security headers, sensitive-response caching, proxy trust and configurable Data Protection key storage; production security documentation.
