@@ -4,13 +4,17 @@
 // =============================================
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.UserSecrets;
 using SPC.API.Data;
 using SPC.API.Endpoints;
+using SPC.API.Security;
 using SPC.API.Services;
 using SPC.API.Services.CurrentAccount;
 using SPC.API.Services.Security;
 using SPC.Shared.Licensing;
 using SPC.Shared.Security;
+
+[assembly: UserSecretsId("SPC.API")]
 
 DeliveryNoteFontResolver.Register();
 var builder = WebApplication.CreateBuilder(args);
@@ -76,16 +80,7 @@ builder.Services.AddScoped<IAuxiliaryTablesService, AuxiliaryTablesService>();
 builder.Services.Configure<CurrentAccountGuardrailOptions>(
     builder.Configuration.GetSection(CurrentAccountGuardrailOptions.SectionName));
 
-// Enable CORS for Blazor to consume the API
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowBlazor", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
-    });
-});
+builder.AddApiHardening();
 
 // Swagger/OpenAPI for documentation
 builder.Services.AddEndpointsApiExplorer();
@@ -121,6 +116,8 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseApiHardening();
+
 // Apply pending migrations automatically (only for relational databases)
 if (!app.Environment.IsEnvironment("Testing"))
 {
@@ -134,7 +131,6 @@ if (!app.Environment.IsEnvironment("Testing"))
     await app.Services.InitializeSpcIdentityAsync();
 }
 
-app.UseCors("AllowBlazor");
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
