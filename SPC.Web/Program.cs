@@ -14,11 +14,16 @@ builder.Services.AddRazorComponents()
 // Configure HttpClient for API communication. Every API call carries the session bearer token (S5).
 var apiBaseUrl = new Uri(builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5233");
 builder.Services.AddSpcWebSecurity(builder.Environment, apiBaseUrl);
+builder.Services.AddWebDataProtection();
 builder.Services.AddSingleton<IQrCodeRenderer, QrCodeRenderer>();
 builder.Services.AddHttpClient<IApiService, ApiService>(client => WebSecurityExtensions.ConfigureApiClient(client, apiBaseUrl))
     .AddBearerToken();
 
 var app = builder.Build();
+
+// Establish the trusted scheme and client IP before redirects, HSTS and the login limiter.
+app.UseTrustedWebProxy();
+app.UseMiddleware<WebResponseHardening>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -33,7 +38,7 @@ app.UseHttpsRedirection();
 app.UseSpcWebSecurity();
 app.UseAntiforgery();
 
-app.MapStaticAssets().AllowAnonymous();
+app.MapStaticAssets().AllowAnonymous().WithMetadata(new PublicWebAsset());
 app.MapWebSecurityEndpoints();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

@@ -1,0 +1,21 @@
+# SPC.Web production hardening
+
+## HTTPS and reverse proxies
+
+- Use HTTPS for the public site. The Web application redirects HTTP to HTTPS and sends HSTS outside Development. Set `AllowedHosts` to the public Web hostname(s) and `ApiSettings__BaseUrl` to the trusted API address (use TLS on non-local hops).
+- For direct Kestrel HTTPS, leave `Security__ReverseProxy__KnownProxies__0` unset. Behind a TLS-terminating reverse proxy, set it to the **immediate peer IP as seen by Kestrel**, for example `192.0.2.10`. For additional possible immediate peers, set `Security__ReverseProxy__KnownProxies__1`, etc. Entries are literal addresses, not CIDRs. Leave `ASPNETCORE_FORWARDEDHEADERS_ENABLED` unset; do not stack forwarded-header middleware on top of a hosting integration that already handles it.
+- Block public access to the backend listener. At the trusted edge, strip client-supplied forwarding headers and write matching `X-Forwarded-For` (observed client IP) and `X-Forwarded-Proto` (original scheme) values. Send the validated public hostname in `Host`; the app does not consume `X-Forwarded-Host`. The app consumes one trusted hop before HSTS, HTTPS redirection and login rate limiting. Configure `ASPNETCORE_HTTPS_PORT=443` if the edge does not handle HTTP redirects and the Web process cannot infer the public HTTPS port.
+- The Web login limiter partitions by the resulting connection IP. The Web auth client already sends that IP to the API. If the API is configured to consume forwarded client IPs, only trust the immediate Web/BFF peer there; the proxy list above applies to inbound requests to **SPC.Web**, not the API.
+- Preserve same-origin WebSocket upgrades and SignalR fallback transports under `/_blazor`. Do not cache dynamic Web responses or override the application's `Cache-Control` policy at the edge.
+
+## Browser policy and print
+
+Dynamic responses use `Cache-Control: no-store`, including login/2FA, account, circuit negotiation, logout, and print responses (including redirects and errors). Mapped public build assets retain their cache headers. HTML policy restricts resources to the application's origin, blocks framing and plugin content, and allows data images for authenticator QR codes and UI icons. The Blazor import map and existing inline styles require inline scripts/styles in this compatibility policy; do not treat it as nonce-based XSS protection. The HTML CSP is not applied to PDF responses; inline viewing and download disposition remain unchanged.
+
+On the deployed origin, check that sign-in, a full 2FA enrollment (including scanning the QR), sign-out, circuit connect/reconnect and both inline and downloaded PDFs work in your supported browsers. Check the browser console for CSP or WebSocket failures and verify that the edge does not serve cached account or print responses.
+
+## Data Protection keys
+
+- For production, provision a persistent key directory **outside** the checkout, publish output, and web root, and set `Security__DataProtection__KeyRingPath` to its absolute path (for example, `/var/lib/spc-web/key-ring`). Using this setting opts into the `SPC.Web` application discriminator. Use a separate directory and security boundary for each deployment/environment. When unset, development and tests retain the ASP.NET Core platform defaults.
+- Mount a durable, encrypted volume (or provision a protected persistent directory on the host). Give only the Web service identity and designated backup operators the permissions they need. The file repository does not encrypt key XML itself; require encryption at rest for the volume and for backups, and keep both access-controlled. Do not copy key files into Git, images, CI artifacts, or logs. Keep prior keys available for decryption during rotation; test backups and recovery with protected storage.
+- Keep the path and ring stable across releases. Enabling this setting for an existing deployment can invalidate previously issued cookies and antiforgery tokens if those used a different ring or application discriminator. A persistent ring can keep a still-valid 2FA challenge readable across a Web host replacement. It does **not** persist the in-memory bearer sessions or live Blazor circuits. After a restart, active users must sign in again; a shared key ring alone does not make the app stateless or make replicas interchangeable.
