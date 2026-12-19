@@ -10,6 +10,12 @@
 - The API consumes at most one hop of `X-Forwarded-For` and `X-Forwarded-Proto` from a configured peer. The reverse proxy must strip client-supplied forwarding headers and set its own values. For Web-to-API login traffic, if the Web BFF is the immediate peer, allowlist it only if it sends an IP derived from its verified connection, never a browser header copied verbatim. It may send only `X-Forwarded-For` when calling the API over HTTPS. If a separate proxy is the immediate peer, design and verify what that proxy sets; the API does not traverse a chain to recover the browser address. Without a trusted forwarding path the API rate limit uses the peer address, so users behind the same peer share its API quota; keep Web-side login rate limiting in place.
 - Unexpected request exceptions return `500` with `{"error":"An unexpected error occurred."}` outside Development when the response has not started. Expected validation and authorization responses retain their API contracts. Keep exception diagnostics in protected server logs; never expose logs, startup errors or detailed upstream error pages to clients.
 
+## Security component maintenance
+
+- Use a supported, patched ASP.NET Core 10 runtime in deployment; version 10.0.16 is the first 10.0 patch listed for the Identity advisories [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) and [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr). Updating NuGet packages alone does not update a framework-dependent deployment's shared runtime; update self-contained deployments by republishing with a patched runtime.
+- The API references Identity.EntityFrameworkCore 10.0.16, Microsoft.OpenApi 2.7.5 and System.Security.Cryptography.Pkcs 9.0.21 for their published security fixes. Re-audit direct and transitive dependencies as part of releases. EF Core 10.0.16 is resolved transitively while the SQL Server, SQLite and InMemory provider references remain 10.0.3; regression-test the actual deployment configuration.
+- `SQLitePCLRaw.lib.e_sqlite3` 2.1.11 remains subject to [GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q); its advisory lists no patched version. Track and reassess this warning rather than treating it as fixed.
+
 ## Secrets
 
 - Inject secrets into the production process through environment variables backed by the deployment secret manager. Do not commit credentials, signing keys, certificates, or production connection strings to `appsettings*.json`, images, launch profiles, or deployment manifests.
