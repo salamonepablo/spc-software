@@ -4,6 +4,12 @@
 
 **Accepted** - 2024
 
+## Current-state note — 2026-12-21
+
+The decision below is preserved as the historical development strategy; it has not been formally replaced. Its configuration and workflow examples are not a description of the current implementation. The API currently configures SQL Server for both the business and Identity contexts, while the API project still references the EF Core SQLite provider. The shared integration test factory configures InMemory for both contexts. A bounded search found no `UseSqlite`; it does not establish that SQLite has no other users.
+
+Actual production and external use, the documented developer workflow, and complete dependency reachability remain unverified. See [deployment security](../deployment-security.md#security-component-maintenance) and [session notes](../../context/session_2026-12.md) before considering a provider change.
+
 ## Context
 
 The legacy system used Microsoft Access as its database. For the migration to .NET, we needed to choose:

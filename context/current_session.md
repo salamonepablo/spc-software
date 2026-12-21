@@ -1,9 +1,15 @@
 # Current Session Context
 
-**Last Updated:** 2026-12-19
+**Last Updated:** 2026-12-21
 **Branch:** feature/security-baseline
 **Version:** 1.0.0
 **Latest feature:** Security baseline T7 hardening and T9 security package updates implemented, but native review is blocked by provider preparation failure. See `odd/tasks/security-baseline.md` and `context/session_2026-12.md`.
+
+## Security Baseline T10 — SQLite documentation — 2026-12-21
+
+- ADR-004 retains its historical SQLite development decision with a dated note: the API currently configures SQL Server for both contexts but still references SQLite. Production/external use and the documented developer workflow remain unverified.
+- In a temporary copy of `25b03af`, removing only the SQLite provider reference built and the NuGet audit found no vulnerable packages. One full run reported 912 passed, 2 LocalDB startup failures and 5 skipped; those two tests passed separately on the same one-line candidate. This was not an all-green full suite. No original project code was changed.
+- Security native review remains blocked and unverified; T8 runtime checks remain open. See `context/session_2026-12.md` for experiment limitations. Documentation-only update: no source test-first step or test suite applies.
 
 ## Current Feature — Security Baseline T7 — 2026-12-19
 

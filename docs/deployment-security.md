@@ -14,7 +14,7 @@
 
 - Use a supported, patched ASP.NET Core 10 runtime in deployment; version 10.0.16 is the first 10.0 patch listed for the Identity advisories [GHSA-47j5-f64q-w7xc](https://github.com/advisories/GHSA-47j5-f64q-w7xc) and [GHSA-fq9x-gv3c-8fxr](https://github.com/advisories/GHSA-fq9x-gv3c-8fxr). Updating NuGet packages alone does not update a framework-dependent deployment's shared runtime; update self-contained deployments by republishing with a patched runtime.
 - The API references Identity.EntityFrameworkCore 10.0.16, Microsoft.OpenApi 2.7.5 and System.Security.Cryptography.Pkcs 9.0.21 for their published security fixes. Re-audit direct and transitive dependencies as part of releases. EF Core 10.0.16 is resolved transitively while the SQL Server, SQLite and InMemory provider references remain 10.0.3; regression-test the actual deployment configuration.
-- `SQLitePCLRaw.lib.e_sqlite3` 2.1.11 remains subject to [GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q); its advisory lists no patched version. Track and reassess this warning rather than treating it as fixed.
+- `SQLitePCLRaw.lib.e_sqlite3` 2.1.11 remains subject to [GHSA-2m69-gcr7-jv3q](https://github.com/advisories/GHSA-2m69-gcr7-jv3q); its advisory lists no patched version. Track and reassess this warning rather than treating it as fixed. The API still references the SQLite provider although both API contexts are configured for SQL Server. A temporary removal experiment is recorded in the [session notes](../context/session_2026-12.md); it does not establish production or external compatibility. The [historical database ADR](adr/004-database-strategy.md) has not been formally replaced.
 
 ## Secrets
 

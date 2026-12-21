@@ -1,5 +1,13 @@
 # December 2026 — SPC 2.0
 
+## Security Baseline T10 — SQLite documentation — 2026-12-21
+
+- **Scope and files:** Clarify historical versus observed database configuration in `docs/adr/004-database-strategy.md` and `docs/deployment-security.md`; update `context/current_session.md` and this log. ADR-004 remains accepted historically, not formally replaced. The API configures SQL Server for both contexts but still references EF Core SQLite.
+- **Temporary experiment:** In a scratch copy of commit `25b03af`, removing only the SQLite provider reference built and the NuGet audit reported no vulnerable packages. One isolated full-suite run had 912 passed, 2 LocalDB startup failures and 5 skipped; the same two tests passed separately on that one-line candidate after explicit authorization for temporary LocalDB databases. This was not a single all-green full suite; skipped tests did not pass. No original project code was changed.
+- **Uncertainties:** Production and external users, the documented developer workflow, complete dependency reachability and a compatible patched native bundle remain unverified. An unrelated older LocalDB test database was preserved. The first restore printed a development-certificate initialization message; whether it changed the certificate store is unknown, and later runs disabled certificate generation.
+- **Review and follow-up:** Security native review remains blocked by provider preparation failure, not approved; T8 runtime checks remain open. An initial Engram full rewrite was denied; a targeted update to observation 469 succeeded, while the full task mirror remains pending. No provider removal or release is claimed.
+- **Validation:** Documentation-only change; source test-first and test suite are not applicable. See the task handoff for the documentation whitespace check and factual readback.
+
 ## Security Baseline T9 — 2026-12-19 (review blocked)
 
 - **Scope:** Update security-sensitive dependencies with clear fixed versions: Identity.EntityFrameworkCore 10.0.16, Microsoft.OpenApi 2.7.5 and System.Security.Cryptography.Pkcs 9.0.21.
