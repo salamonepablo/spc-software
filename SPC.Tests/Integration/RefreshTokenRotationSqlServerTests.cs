@@ -49,8 +49,17 @@ public sealed class RefreshTokenRotationSqlServerTests : IAsyncLifetime
         _connectionString = builder.ConnectionString;
 
         await ExecuteMasterAsync($"CREATE DATABASE [{_databaseName}]");
-        await using var db = CreateContext();
-        await db.Database.MigrateAsync();
+        try
+        {
+            await using var db = CreateContext();
+            await db.Database.MigrateAsync();
+        }
+        catch
+        {
+            // xUnit does not call DisposeAsync when InitializeAsync throws: do not leak the scratch database.
+            try { await DisposeAsync(); } catch { /* keep the original failure */ }
+            throw;
+        }
     }
 
     public async Task DisposeAsync()

@@ -35,7 +35,14 @@ Separate **migration** and **runtime** principals:
 
 ### Runtime grants script (`scripts/sql/runtime-grants.sql`)
 
-`scripts/sql/runtime-grants.sql` implements item 2 as a **guideline**, not a certified script. Run it in the SPC database as a DBA or migration identity (never as the serving principal); it is idempotent. It creates `spc_runtime_role` if missing, revokes the schema-level `SELECT/INSERT/UPDATE/DELETE` grants on `dbo` and `auth`, removes any other object-level permission the role holds, and grants the matrix below. Add the runtime user to the role separately. No DDL, no `db_datareader`/`db_datawriter`, no schema-level grants. A final result set lists any `dbo`/`auth` table missing from the matrix. **Re-derive the matrix whenever the schema or the API data access changes** (new table, new write path, real deletes, new Identity feature).
+`scripts/sql/runtime-grants.sql` implements item 2 as a **guideline**, not a certified script. Run it in the SPC database as a DBA or migration identity (never as the serving principal); it is idempotent and fail-closed:
+
+1. **Pre-validation:** before any change it checks that every matrix table exists. If any is missing (schema drift) it aborts with an error listing the missing objects and changes nothing.
+2. **One transaction:** everything else runs in a single transaction with `XACT_ABORT ON`; any failure rolls back to the previous grants, so the role is never left without them.
+3. It creates `spc_runtime_role` if missing, revokes **every** database-level, schema-level and object/column-level permission of the role (not only `SELECT/INSERT/UPDATE/DELETE`), removes the role and its members from the broad fixed roles (`db_owner`, `db_securityadmin`, `db_accessadmin`, `db_backupoperator`, `db_ddladmin`, `db_datareader`, `db_datawriter`, `db_denydatareader`, `db_denydatawriter`), and grants the matrix below. Add the runtime user to the role separately. No DDL, no `db_datareader`/`db_datawriter`, no schema-level grants.
+4. **Residual report:** after the commit it returns an `OUTSIDE THE MATRIX` result set listing any permission or membership of the role or its members that is not in the matrix (members legitimately hold `CONNECT`). It must be **empty**; direct permissions of member users and memberships in custom roles are reported, not revoked, so review them. A last result set lists any `dbo`/`auth` table missing from the matrix.
+
+**Re-derive the matrix whenever the schema or the API data access changes** (new table, new write path, real deletes, new Identity feature).
 
 | Class | Tables | Grants |
 | --- | --- | --- |
