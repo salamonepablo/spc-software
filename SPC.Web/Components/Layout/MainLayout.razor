@@ -7,14 +7,15 @@
 
     <main>
         <div class="top-row px-4">
-            <span class="text-muted me-auto">SPC - Software v1.0.0-dev</span>
+            <span class="text-muted me-auto">@L["Layout_AppTitle"]</span>
+            <LanguageSelector />
             <AuthorizeView Context="authState">
                 <Authorized>
                     <span class="user-name fw-semibold ms-3">@UserCapabilities.From(authState.User).DisplayName</span>
-                    <a href="/account">Mi cuenta</a>
+                    <a href="/account">@L["Layout_MyAccount"]</a>
                     <form method="post" action="/logout" data-enhance="false" class="d-inline">
                         <AntiforgeryToken />
-                        <button type="submit" class="btn btn-link">Cerrar sesión</button>
+                        <button type="submit" class="btn btn-link">@L["Layout_SignOut"]</button>
                     </form>
                 </Authorized>
             </AuthorizeView>
@@ -27,7 +28,7 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Ha ocurrido un error inesperado.
-    <a href="." class="reload">Recargar</a>
+    @L["Layout_UnexpectedError"]
+    <a href="." class="reload">@L["Layout_Reload"]</a>
     <span class="dismiss">X</span>
 </div>

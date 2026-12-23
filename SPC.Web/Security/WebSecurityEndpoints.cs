@@ -41,7 +41,7 @@ public static class WebSecurityEndpoints
         // Called right after the user saved a language in "Mi cuenta" (full page load): refreshes the language claim of
         // the session cookie from the API (never from the query string) and sets the culture cookie.
         app.MapGet("/account/language", async (
-                string? returnUrl, HttpContext http, IAccountApi account, IWebHostEnvironment environment, CancellationToken ct) =>
+                string? returnUrl, HttpContext http, IAccountApi account, CancellationToken ct) =>
             {
                 var target = LocalReturnUrl.Sanitize(returnUrl);
                 var current = await account.GetCurrentUserAsync(ct);
@@ -51,25 +51,41 @@ public static class WebSecurityEndpoints
                 }
 
                 var language = SupportedLanguages.TryNormalize(current.Value.PreferredLanguage, out var canonical) ? canonical : null;
-                var authentication = await http.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-                if (authentication.Principal is { } principal)
-                {
-                    var claims = principal.Claims.Where(claim => claim.Type != WebClaimTypes.Language).ToList();
-                    if (language is not null)
-                    {
-                        claims.Add(new Claim(WebClaimTypes.Language, language));
-                    }
-
-                    var identity = new ClaimsIdentity(
-                        claims, CookieAuthenticationDefaults.AuthenticationScheme, SpcClaimTypes.UserName, SpcClaimTypes.Role);
-                    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-                        new ClaimsPrincipal(identity), authentication.Properties);
-                }
-
-                CultureCookie.Write(http, language, !environment.IsDevelopment() || http.Request.IsHttps);
+                await LanguageClaim.ApplyAsync(http, language);
                 return Results.Redirect(target);
             })
             .RequireAuthorization();
+
+        // Language selector of the top bar and the login page (plain form post, no script). Signed-in users save the
+        // language through the API and then take the same full-reload flow as "Mi cuenta"; anonymous users only get
+        // the culture cookie.
+        app.MapPost("/language", async (HttpContext http, IAntiforgery antiforgery, IAccountApi account, CancellationToken ct) =>
+            {
+                if (!await antiforgery.IsRequestValidAsync(http))
+                {
+                    return Results.BadRequest();
+                }
+
+                var form = await http.Request.ReadFormAsync(ct);
+                var target = LocalReturnUrl.Sanitize(form["returnUrl"]);
+                if (!SupportedLanguages.TryNormalize(form["language"], out var language))
+                {
+                    return Results.Redirect(target);
+                }
+
+                if (http.User.Identity?.IsAuthenticated == true)
+                {
+                    var saved = await account.SetPreferredLanguageAsync(language, ct);
+                    return Results.Redirect(saved.IsSuccess
+                        ? $"/account/language?returnUrl={Uri.EscapeDataString(target)}"
+                        : target);
+                }
+
+                CultureCookie.Write(http, language, CultureCookie.IsSecure(http));
+                return Results.Redirect(target);
+            })
+            .AllowAnonymous()
+            .DisableAntiforgery();
 
         var print = app.MapGroup("/print").RequireAuthorization();
 

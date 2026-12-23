@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
 using SPC.Shared.Security;
 using SPC.Web.Localization;
@@ -159,6 +160,14 @@ public sealed class WebLoginService(
             // Keeps the language on the login page after logout and on other browsers' first visit to this one.
             CultureCookie.Write(http, language, Secure(http));
         }
+        else if (http.Request.Cookies.ContainsKey(CookieRequestCultureProvider.DefaultCookieName))
+        {
+            // No stored preference: a culture cookie left by a previous user of this browser must not apply.
+            CultureCookie.Write(http, null, Secure(http));
+        }
+
+        // The language claim was just issued from the API: the next periodic check can wait.
+        http.RequestServices.GetService<SessionLanguageChecks>()?.MarkChecked(sessionId);
 
         if (!string.IsNullOrWhiteSpace(tokens.DeviceToken))
         {

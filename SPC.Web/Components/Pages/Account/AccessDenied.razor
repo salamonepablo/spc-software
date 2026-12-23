@@ -2,11 +2,11 @@
 @attribute [AllowAnonymous]
 @layout AuthLayout
 
-<PageTitle>Acceso denegado - SPC</PageTitle>
+<PageTitle>@L["AccessDenied_Title"] - SPC</PageTitle>
 
-<h1 class="h4 mb-3 text-center">Acceso denegado</h1>
-<p>No tiene permisos para ver esta página o realizar esta acción. Si cree que es un error, consulte con un administrador.</p>
+<h1 class="h4 mb-3 text-center">@L["AccessDenied_Title"]</h1>
+<p>@L["AccessDenied_Message"]</p>
 <div class="d-flex justify-content-between">
-    <a href="/" class="btn btn-primary">Ir al inicio</a>
-    <a href="/login" class="btn btn-outline-secondary">Ingresar con otro usuario</a>
+    <a href="/" class="btn btn-primary">@L["AccessDenied_Home"]</a>
+    <a href="/login" class="btn btn-outline-secondary">@L["AccessDenied_OtherUser"]</a>
 </div>

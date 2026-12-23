@@ -6,18 +6,18 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">@Title</h5>
-                    <button type="button" class="btn-close" @onclick="Cancel" aria-label="Cerrar"></button>
+                    <h5 class="modal-title">@(Title ?? L["Common_Confirm"])</h5>
+                    <button type="button" class="btn-close" @onclick="Cancel" aria-label="@L["Common_Close"]"></button>
                 </div>
                 <div class="modal-body">
-                    <p>@Message</p>
+                    <p>@(Message ?? L["Common_AreYouSure"])</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @onclick="Cancel">
-                        @CancelText
+                        @(CancelText ?? L["Common_Cancel"])
                     </button>
                     <button type="button" class="btn btn-@ConfirmButtonClass" @onclick="Confirm">
-                        @ConfirmText
+                        @(ConfirmText ?? L["Common_Confirm"])
                     </button>
                 </div>
             </div>
@@ -27,16 +27,16 @@
 
 @code {
     [Parameter]
-    public string Title { get; set; } = "Confirmar";
+    public string? Title { get; set; }
 
     [Parameter]
-    public string Message { get; set; } = "¿Está seguro?";
+    public string? Message { get; set; }
 
     [Parameter]
-    public string ConfirmText { get; set; } = "Confirmar";
+    public string? ConfirmText { get; set; }
 
     [Parameter]
-    public string CancelText { get; set; } = "Cancelar";
+    public string? CancelText { get; set; }
 
     [Parameter]
     public string ConfirmButtonClass { get; set; } = "danger";

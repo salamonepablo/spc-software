@@ -10,19 +10,19 @@
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input type="checkbox" title="@L["Nav_ToggleMenu"]" class="navbar-toggler" />
 
 @* Clicks close the mobile menu through js/nav-menu.js; inline handlers are blocked by the CSP. *@
 <div class="nav-scrollable">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Inicio
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> @L["Nav_Home"]
             </NavLink>
         </div>
 
         <div class="nav-item px-3 nav-section">
-            <span class="nav-section-title">Ventas</span>
+            <span class="nav-section-title">@L["Nav_Sales"]</span>
         </div>
 
         @foreach (var branch in SidebarMenu.SalesBranchesFor(Capabilities))
@@ -32,16 +32,16 @@
                 <details class="nav-item nav-branch px-3" open="@branch.IsExpandedFor(CurrentPath)">
                     <summary class="nav-branch-summary">
                         <NavLink class="nav-link" href="@branch.Href">
-                            <span class="bi @branch.IconCss" aria-hidden="true"></span> @branch.Title
+                            <span class="bi @branch.IconCss" aria-hidden="true"></span> @Translate(branch.Title)
                         </NavLink>
                         @* Toggling the branch must not close the mobile menu. *@
-                        <span class="nav-branch-chevron" title="Mostrar/ocultar"></span>
+                        <span class="nav-branch-chevron" title="@L["Common_ShowHide"]"></span>
                     </summary>
                     @foreach (var child in branch.Children)
                     {
                         <div class="nav-child">
                             <NavLink class="nav-link" href="@child.Href" Match="NavLinkMatch.All">
-                                <span class="bi @child.IconCss" aria-hidden="true"></span> @child.Title
+                                <span class="bi @child.IconCss" aria-hidden="true"></span> @Translate(child.Title)
                             </NavLink>
                         </div>
                     }
@@ -51,37 +51,37 @@
             {
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="@branch.Href">
-                        <span class="bi @branch.IconCss" aria-hidden="true"></span> @branch.Title
+                        <span class="bi @branch.IconCss" aria-hidden="true"></span> @Translate(branch.Title)
                     </NavLink>
                 </div>
             }
         }
 
         <div class="nav-item px-3 nav-section">
-            <span class="nav-section-title">Inventario</span>
+            <span class="nav-section-title">@L["Nav_Inventory"]</span>
         </div>
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="stock">
-                <span class="bi bi-boxes" aria-hidden="true"></span> Stock
+                <span class="bi bi-boxes" aria-hidden="true"></span> @L["Nav_Stock"]
             </NavLink>
         </div>
 
         <div class="nav-item px-3 nav-section">
-            <span class="nav-section-title">Cuenta</span>
+            <span class="nav-section-title">@L["Nav_Account"]</span>
         </div>
 
         @if (Capabilities.CanManageUsers)
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="users">
-                    <span class="bi bi-people-fill" aria-hidden="true"></span>Usuarios</NavLink>
+                    <span class="bi bi-people-fill" aria-hidden="true"></span>@L["Nav_Users"]</NavLink>
             </div>
         }
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="account">
-                <span class="bi bi-person-fill" aria-hidden="true"></span> Mi cuenta
+                <span class="bi bi-person-fill" aria-hidden="true"></span> @L["Layout_MyAccount"]
             </NavLink>
         </div>
     </nav>
@@ -95,6 +95,26 @@
 
     // The layout renders statically, so the current route is resolved on every (enhanced) navigation.
     private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    // Titles come from SPC.Web/Navigation (Spanish); they are translated here, at render time, by title.
+    private static readonly Dictionary<string, string> TitleKeys = new()
+    {
+        ["Clientes"] = "Nav_Customers",
+        ["Nuevo cliente"] = "Nav_NewCustomer",
+        ["Productos"] = "Nav_Products",
+        ["Nuevo producto"] = "Nav_NewProduct",
+        ["Facturas"] = "Nav_Invoices",
+        ["Nueva factura"] = "Nav_NewInvoice",
+        ["Remitos"] = "Nav_DeliveryNotes",
+        ["Nuevo remito"] = "Nav_NewDeliveryNote",
+        ["Presupuestos"] = "Nav_Quotes",
+        ["Nuevo presupuesto"] = "Nav_NewQuote",
+        ["Pagos"] = "Nav_Payments",
+        ["Nuevo pago"] = "Nav_NewPayment",
+        ["Cuenta Corriente"] = "Nav_CurrentAccount"
+    };
+
+    private string Translate(string title) => TitleKeys.TryGetValue(title, out var key) ? L[key] : title;
 
     protected override async Task OnParametersSetAsync()
     {

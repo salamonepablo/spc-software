@@ -1,7 +1,10 @@
 @* Minimal layout for sign-in pages: no sidebar, no API calls. *@
 @inherits LayoutComponentBase
 
-<div class="d-flex align-items-center justify-content-center min-vh-100 bg-light px-3">
+<div class="d-flex align-items-center justify-content-center min-vh-100 bg-light px-3 position-relative">
+    <div class="position-absolute top-0 end-0 p-3">
+        <LanguageSelector />
+    </div>
     <div class="card shadow-sm w-100" style="max-width: 28rem;">
         <div class="card-body p-4">
             <div class="text-center mb-3">

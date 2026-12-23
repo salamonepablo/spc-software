@@ -270,6 +270,7 @@ the user's bearer token. Code: `SPC.Web/Security/`.
 | `/login/recovery` | static SSR | anonymous, needs pending challenge | one recovery code |
 | `/account/change-password` | static SSR | authenticated | re-issues the cookie from the new tokens |
 | `/account` ("Mi cuenta") | interactive | authenticated | 2FA enable (QR + manual key, confirm code, 10 recovery codes shown once), disable (code or password), regenerate codes |
+| `POST /language` (form: `language`, `returnUrl`, antiforgery token) | endpoint | anonymous | language selector of the top bar and the login page: anonymous → sets the culture cookie; signed in → `PUT /api/auth/me/language` through the account client, then redirects to `/account/language`; unsupported languages and non-local `returnUrl` are ignored |
 | `GET /account/language?returnUrl=` | endpoint | authenticated | after saving a language: re-reads `preferredLanguage` from the API, refreshes the `spc_lang` claim of the session cookie and the culture cookie, redirects to the local `returnUrl` |
 | `/users` ("Usuarios") | interactive | role Admin | list, create, edit name/role/vendedor, disable/enable, reset password, reset 2FA, unlock; API 400 text shown as-is |
 | `/access-denied` | static | anonymous | target of 403 |
@@ -297,6 +298,18 @@ the user's bearer token. Code: `SPC.Web/Security/`.
   the `.AspNetCore.Culture` cookie, `Accept-Language` (any `en-*` is en-US, any `es-*` is es-AR), then es-AR.
 - Texts live in `SPC.Web/Resources/SharedResource.resx` (Spanish, default) and `SharedResource.en.resx`; components use
   `@L["Key"]`. Numbers and dates follow the culture (`1.234,56` / `23/12/2026` vs `1,234.56` / `12/23/2026`).
+- Language selector: the top bar (every page, also the login page) shows one button per language of
+  `SupportedLanguages.All` ("ES | EN"), a plain form post to `POST /language`; "Mi cuenta" keeps its own select. Both
+  lists come from `SupportedLanguages.All` and show each language in its own name (`Language_<tag>`).
+- Stale language: a language changed on another device is picked up on the next full page load after
+  `Localization:LanguageRefreshSeconds` (default 300; `0` checks on every page load): `SessionLanguageRefreshMiddleware`
+  reads `/api/auth/me` and re-issues the `spc_lang` claim and the culture cookie when they differ. Login without a
+  stored preference deletes an existing culture cookie so the browser language applies.
+- Adding a language: (1) add `SharedResource.<lang>.resx` to `SPC.Web/Resources` with every key of
+  `SharedResource.resx` (including its own `Language_<tag>` name and the `Language_<tag>` entry in every other resx);
+  (2) add the tag to `SupportedLanguages.All` (`SPC.Shared/Security/SupportedLanguages.cs`). Selectors, `Accept-Language`
+  matching by language prefix and request localization need no other change; `SharedResourceConsistencyTests` checks
+  every language of `SupportedLanguages.All`.
 
 ### Authorization in the Web
 

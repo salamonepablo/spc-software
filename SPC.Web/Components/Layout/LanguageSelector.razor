@@ -1,0 +1,28 @@
+@* Language selector of the top bar and the login page. A plain form post to /language: no inline handlers (CSP) and
+   no script. Languages come from SupportedLanguages.All; each is shown in its own name. *@
+@inject NavigationManager Navigation
+
+<form id="language-selector" method="post" action="/language" data-enhance="false" class="language-selector" aria-label="@L["Account_Language_Label"]">
+    <AntiforgeryToken />
+    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+    @foreach (var language in SupportedLanguages.All)
+    {
+        var isCurrent = language == CurrentLanguage;
+        var name = L[UiCultures.DisplayNameKey(language)];
+        @if (language != SupportedLanguages.All[0])
+        {
+            <span class="language-selector-separator" aria-hidden="true">|</span>
+        }
+        <button type="submit" name="language" value="@language"
+                class="language-selector-option@(isCurrent ? " active" : string.Empty)"
+                lang="@language" title="@($"{L["Language_SwitchTo"]} {name}")" aria-label="@name"
+                aria-pressed="@(isCurrent ? "true" : "false")">@UiCultures.ShortLabel(language)</button>
+    }
+</form>
+
+@code {
+    private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    private string CurrentLanguage =>
+        UiCultures.Match(CultureInfo.CurrentUICulture.Name)?.Name ?? SupportedLanguages.Default;
+}

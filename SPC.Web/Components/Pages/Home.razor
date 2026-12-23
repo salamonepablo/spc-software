@@ -3,13 +3,13 @@
 @inject IApiService Api
 @rendermode InteractiveServer
 
-<PageTitle>SPC - Sistema de Gestion</PageTitle>
+<PageTitle>@L["Home_PageTitle"]</PageTitle>
 
 <div class="container-fluid">
     <div class="row mb-2">
         <div class="col-12">
-            <h5 class="fw-bold mb-0">Bienvenido a SPC - Software</h5>
-            <small class="text-muted">Sistema de Gestion Integral - ERP</small>
+            <h5 class="fw-bold mb-0">@L["Home_Welcome"]</h5>
+            <small class="text-muted">@L["Home_Subtitle"]</small>
         </div>
     </div>
 
@@ -18,16 +18,16 @@
         <div class="col-md-4">
             <div class="card h-100 border-primary">
                 <div class="card-body py-2">
-                    <h6 class="card-title fw-bold mb-1">Clientes</h6>
-                    <p class="card-text small mb-2">Gestión de clientes y condiciones comerciales.</p>
+                    <h6 class="card-title fw-bold mb-1">@L["Nav_Customers"]</h6>
+                    <p class="card-text small mb-2">@L["Home_Customers_Description"]</p>
                     @if (clientesCount.HasValue)
                     {
                         <p class="h4 text-primary mb-0">@clientesCount.Value.ToString("N0")</p>
-                        <small class="text-muted">clientes activos</small>
+                        <small class="text-muted">@L["Home_Customers_Active"]</small>
                     }
                 </div>
                 <div class="card-footer bg-transparent py-2">
-                    <a href="/clientes" class="btn btn-primary btn-sm">Ir a Clientes</a>
+                    <a href="/clientes" class="btn btn-primary btn-sm">@L["Home_Customers_Go"]</a>
                 </div>
             </div>
         </div>
@@ -35,16 +35,16 @@
         <div class="col-md-4">
             <div class="card h-100 border-primary">
                 <div class="card-body py-2">
-                    <h6 class="card-title fw-bold mb-1">Presupuestos</h6>
-                    <p class="card-text small mb-2">Seguimiento de presupuestos y actividad diaria.</p>
+                    <h6 class="card-title fw-bold mb-1">@L["Nav_Quotes"]</h6>
+                    <p class="card-text small mb-2">@L["Home_Quotes_Description"]</p>
                     @if (quotesResumen != null)
                     {
                         <p class="h4 text-primary mb-0">@quotesResumen.TotalQuotes.ToString("N0")</p>
-                        <small class="text-muted">presupuestos emitidos</small>
+                        <small class="text-muted">@L["Home_Quotes_Issued"]</small>
                     }
                 </div>
                 <div class="card-footer bg-transparent py-2">
-                    <a href="/quotes" class="btn btn-primary btn-sm">Ir a Presupuestos</a>
+                    <a href="/quotes" class="btn btn-primary btn-sm">@L["Home_Quotes_Go"]</a>
                 </div>
             </div>
         </div>
@@ -52,16 +52,16 @@
         <div class="col-md-4">
             <div class="card h-100 border-success">
                 <div class="card-body py-2">
-                    <h6 class="card-title fw-bold mb-1">Stock</h6>
-                    <p class="card-text small mb-2">Control de inventario y alertas de stock mínimo.</p>
+                    <h6 class="card-title fw-bold mb-1">@L["Nav_Stock"]</h6>
+                    <p class="card-text small mb-2">@L["Home_Stock_Description"]</p>
                     @if (stockValor.HasValue)
                     {
                         <p class="h4 text-success mb-0">@stockValor.Value.ToString("C0")</p>
-                        <small class="text-muted">valor total en stock</small>
+                        <small class="text-muted">@L["Home_Stock_Value"]</small>
                     }
                 </div>
                 <div class="card-footer bg-transparent py-2">
-                    <a href="/stock" class="btn btn-success btn-sm">Ir a Stock</a>
+                    <a href="/stock" class="btn btn-success btn-sm">@L["Home_Stock_Go"]</a>
                 </div>
             </div>
         </div>
@@ -72,41 +72,41 @@
         <div class="col-md-8">
             <div class="card h-100 border-warning">
                 <div class="card-body py-2">
-                    <h6 class="card-title fw-bold mb-1">Facturación</h6>
-                    <p class="card-text small mb-2">Consulta de facturas emitidas con integración AFIP.</p>
+                    <h6 class="card-title fw-bold mb-1">@L["Home_Billing_Title"]</h6>
+                    <p class="card-text small mb-2">@L["Home_Billing_Description"]</p>
                     @if (facturacionResumen != null)
                     {
                         <div class="row">
                             <div class="col-4">
                                 <p class="h5 text-warning mb-0">@facturacionResumen.TotalInvoices.ToString("N0")</p>
-                                <small class="text-muted">facturas totales</small>
+                                <small class="text-muted">@L["Home_Billing_Total"]</small>
                             </div>
                             <div class="col-4">
                                 <p class="h5 text-success mb-0">@facturacionResumen.MontoMes.ToString("C0")</p>
-                                <small class="text-muted">este mes</small>
+                                <small class="text-muted">@L["Home_Billing_Month"]</small>
                             </div>
                             <div class="col-4">
                                 <p class="h5 text-info mb-0">@facturacionResumen.MontoAnio.ToString("C0")</p>
-                                <small class="text-muted">este año</small>
+                                <small class="text-muted">@L["Home_Billing_Year"]</small>
                             </div>
                         </div>
                     }
                 </div>
                 <div class="card-footer bg-transparent py-2">
-                    <a href="/invoices" class="btn btn-warning btn-sm">Ver Facturas</a>
+                    <a href="/invoices" class="btn btn-warning btn-sm">@L["Home_Billing_Go"]</a>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="card h-100 border-secondary">
                 <div class="card-body py-2">
-                    <h6 class="card-title fw-bold mb-1">Cuentas Corrientes</h6>
-                    <p class="card-text small mb-2">Saldos de clientes y movimientos.</p>
-                    <p class="h5 text-secondary mb-0">Disponible</p>
-                    <small class="text-muted">consultas y movimientos</small>
+                    <h6 class="card-title fw-bold mb-1">@L["Home_CurrentAccounts_Title"]</h6>
+                    <p class="card-text small mb-2">@L["Home_CurrentAccounts_Description"]</p>
+                    <p class="h5 text-secondary mb-0">@L["Home_CurrentAccounts_Available"]</p>
+                    <small class="text-muted">@L["Home_CurrentAccounts_Hint"]</small>
                 </div>
                 <div class="card-footer bg-transparent py-2">
-                    <a href="/current-account" class="btn btn-secondary btn-sm">Ir a Cuenta Corriente</a>
+                    <a href="/current-account" class="btn btn-secondary btn-sm">@L["Home_CurrentAccounts_Go"]</a>
                 </div>
             </div>
         </div>
@@ -118,25 +118,25 @@
             <div class="card bg-light">
                 <div class="card-body py-2">
                     <div class="d-flex align-items-center gap-4 flex-wrap">
-                        <span class="fw-bold">Estado:</span>
+                        <span class="fw-bold">@L["Home_Status"]</span>
                         <span>
                             API:
                             @if (apiStatus == true)
                             {
-                                <span class="badge bg-success ms-1">Conectado</span>
+                                <span class="badge bg-success ms-1">@L["Home_Connected"]</span>
                             }
                             else if (apiStatus == false)
                             {
-                                <span class="badge bg-danger ms-1">Desconectado</span>
+                                <span class="badge bg-danger ms-1">@L["Home_Disconnected"]</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary ms-1">Verificando...</span>
+                                <span class="badge bg-secondary ms-1">@L["Home_Checking"]</span>
                             }
                         </span>
-                        <span>BD: <span class="badge bg-info">SQL Server</span></span>
-                        <span>Version: <span class="text-muted">1.0.0-dev</span></span>
-                        <span>Fecha: <span class="text-muted">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span></span>
+                        <span>@L["Home_Database"] <span class="badge bg-info">SQL Server</span></span>
+                        <span>@L["Home_Version"] <span class="text-muted">1.0.0-dev</span></span>
+                        <span>@L["Home_Date"] <span class="text-muted">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span></span>
                     </div>
                 </div>
             </div>

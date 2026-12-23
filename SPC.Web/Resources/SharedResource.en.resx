@@ -4,10 +4,152 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Common_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Loading...</value></data>
+  <data name="Common_AreYouSure" xml:space="preserve"><value>Are you sure?</value></data>
+  <data name="Common_ShowHide" xml:space="preserve"><value>Show/hide</value></data>
+  <data name="Common_NoPermission" xml:space="preserve"><value>You do not have permission to view this page.</value></data>
   <data name="Account_Language_Title" xml:space="preserve"><value>Language</value></data>
   <data name="Account_Language_Label" xml:space="preserve"><value>Language</value></data>
-  <data name="Account_Language_Help" xml:space="preserve"><value>Saved on your user and used on all your devices.</value></data>
+  <data name="Account_Language_Help" xml:space="preserve"><value>Saved on your user. On your other devices it applies when you open or refresh a page, within a few minutes.</value></data>
   <data name="Account_Language_Save" xml:space="preserve"><value>Save language</value></data>
-  <data name="Language_SpanishArgentina" xml:space="preserve"><value>Español (Argentina)</value></data>
-  <data name="Language_English" xml:space="preserve"><value>English</value></data>
+  <data name="Language_es-AR" xml:space="preserve"><value>Español (Argentina)</value></data>
+  <data name="Language_en-US" xml:space="preserve"><value>English</value></data>
+  <data name="Language_SwitchTo" xml:space="preserve"><value>Switch language to</value></data>
+  <data name="Layout_AppTitle" xml:space="preserve"><value>SPC - Software v1.0.0-dev</value></data>
+  <data name="Layout_MyAccount" xml:space="preserve"><value>My account</value></data>
+  <data name="Layout_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Layout_UnexpectedError" xml:space="preserve"><value>An unexpected error has occurred.</value></data>
+  <data name="Layout_Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Reconnect_FirstAttempt" xml:space="preserve"><value>Rejoining the server...</value></data>
+  <data name="Reconnect_RepeatedAttemptBefore" xml:space="preserve"><value>Rejoin failed... trying again in</value></data>
+  <data name="Reconnect_RepeatedAttemptAfter" xml:space="preserve"><value>seconds.</value></data>
+  <data name="Reconnect_Failed" xml:space="preserve"><value>Failed to rejoin.</value></data>
+  <data name="Reconnect_RetryOrReload" xml:space="preserve"><value>Please retry or reload the page.</value></data>
+  <data name="Reconnect_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Reconnect_Paused" xml:space="preserve"><value>The session has been paused by the server.</value></data>
+  <data name="Reconnect_ResumeFailed" xml:space="preserve"><value>Failed to resume the session.</value></data>
+  <data name="Reconnect_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Nav_ToggleMenu" xml:space="preserve"><value>Navigation menu</value></data>
+  <data name="Nav_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav_Sales" xml:space="preserve"><value>Sales</value></data>
+  <data name="Nav_Inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="Nav_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Nav_Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Nav_Customers" xml:space="preserve"><value>Customers</value></data>
+  <data name="Nav_NewCustomer" xml:space="preserve"><value>New customer</value></data>
+  <data name="Nav_Products" xml:space="preserve"><value>Products</value></data>
+  <data name="Nav_NewProduct" xml:space="preserve"><value>New product</value></data>
+  <data name="Nav_Invoices" xml:space="preserve"><value>Invoices</value></data>
+  <data name="Nav_NewInvoice" xml:space="preserve"><value>New invoice</value></data>
+  <data name="Nav_DeliveryNotes" xml:space="preserve"><value>Delivery notes</value></data>
+  <data name="Nav_NewDeliveryNote" xml:space="preserve"><value>New delivery note</value></data>
+  <data name="Nav_Quotes" xml:space="preserve"><value>Quotes</value></data>
+  <data name="Nav_NewQuote" xml:space="preserve"><value>New quote</value></data>
+  <data name="Nav_Payments" xml:space="preserve"><value>Payments</value></data>
+  <data name="Nav_NewPayment" xml:space="preserve"><value>New payment</value></data>
+  <data name="Nav_CurrentAccount" xml:space="preserve"><value>Current account</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_UserName" xml:space="preserve"><value>Username</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_Submit" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_BackToSignIn" xml:space="preserve"><value>Back to sign in</value></data>
+  <data name="Validation_UserNameRequired" xml:space="preserve"><value>Enter the username</value></data>
+  <data name="Validation_PasswordRequired" xml:space="preserve"><value>Enter the password</value></data>
+  <data name="Validation_CodeRequired" xml:space="preserve"><value>Enter the code</value></data>
+  <data name="Validation_RecoveryCodeRequired" xml:space="preserve"><value>Enter the recovery code</value></data>
+  <data name="Validation_CurrentPasswordRequired" xml:space="preserve"><value>Enter the current password</value></data>
+  <data name="Validation_NewPasswordRequired" xml:space="preserve"><value>Enter the new password</value></data>
+  <data name="Validation_ConfirmPasswordRequired" xml:space="preserve"><value>Repeat the new password</value></data>
+  <data name="Validation_PasswordsDoNotMatch" xml:space="preserve"><value>The passwords do not match</value></data>
+  <data name="TwoFactor_Title" xml:space="preserve"><value>Two-step verification</value></data>
+  <data name="TwoFactor_Intro" xml:space="preserve"><value>Enter the 6-digit code from your authenticator app.</value></data>
+  <data name="TwoFactor_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="TwoFactor_RememberDevice" xml:space="preserve"><value>Remember this device for 30 days</value></data>
+  <data name="TwoFactor_Verify" xml:space="preserve"><value>Verify</value></data>
+  <data name="TwoFactor_UseRecoveryCode" xml:space="preserve"><value>Cannot access the app? Use a recovery code</value></data>
+  <data name="Recovery_Title" xml:space="preserve"><value>Recovery code</value></data>
+  <data name="Recovery_Intro" xml:space="preserve"><value>Enter one of the recovery codes you saved when you turned on two-step verification. Each code can be used only once.</value></data>
+  <data name="Recovery_BackToAppCode" xml:space="preserve"><value>Back to the app code</value></data>
+  <data name="AccessDenied_Title" xml:space="preserve"><value>Access denied</value></data>
+  <data name="AccessDenied_Message" xml:space="preserve"><value>You do not have permission to view this page or perform this action. If you think this is a mistake, contact an administrator.</value></data>
+  <data name="AccessDenied_Home" xml:space="preserve"><value>Go to home</value></data>
+  <data name="AccessDenied_OtherUser" xml:space="preserve"><value>Sign in as another user</value></data>
+  <data name="ChangePassword_Title" xml:space="preserve"><value>Change password</value></data>
+  <data name="ChangePassword_Required" xml:space="preserve"><value>You must change your password before continuing.</value></data>
+  <data name="ChangePassword_Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="ChangePassword_New" xml:space="preserve"><value>New password</value></data>
+  <data name="ChangePassword_Rules" xml:space="preserve"><value>At least 12 characters, with an uppercase letter, a lowercase letter and a number.</value></data>
+  <data name="ChangePassword_Repeat" xml:space="preserve"><value>Repeat new password</value></data>
+  <data name="ChangePassword_BackToAccount" xml:space="preserve"><value>Back to My account</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>My account</value></data>
+  <data name="Account_Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Account_UserName" xml:space="preserve"><value>Username:</value></data>
+  <data name="Account_Name" xml:space="preserve"><value>Name:</value></data>
+  <data name="Account_Role" xml:space="preserve"><value>Role:</value></data>
+  <data name="Account_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="TwoFactor_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="TwoFactor_Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="TwoFactor_SaveCodesTitle" xml:space="preserve"><value>Save these recovery codes in a safe place.</value></data>
+  <data name="TwoFactor_SaveCodesBody" xml:space="preserve"><value>They will not be shown again. Each code lets you sign in once if you cannot access the authenticator app.</value></data>
+  <data name="TwoFactor_CodesSaved" xml:space="preserve"><value>I have saved them</value></data>
+  <data name="TwoFactor_Step1" xml:space="preserve"><value>1. Scan this QR code with your authenticator app (Microsoft Authenticator, Google Authenticator or another compatible one).</value></data>
+  <data name="TwoFactor_QrAlt" xml:space="preserve"><value>QR code for the authenticator app</value></data>
+  <data name="TwoFactor_ManualKey" xml:space="preserve"><value>If you cannot scan it, enter this key manually:</value></data>
+  <data name="TwoFactor_Step2" xml:space="preserve"><value>2. Enter the 6-digit code shown by the app to confirm.</value></data>
+  <data name="TwoFactor_Intro_Disabled" xml:space="preserve"><value>Adds a code from your phone when you sign in. You can remember each device for 30 days so it is not always asked.</value></data>
+  <data name="TwoFactor_Activate" xml:space="preserve"><value>Turn on two-step verification</value></data>
+  <data name="TwoFactor_RegenerateTitle" xml:space="preserve"><value>Generate new recovery codes</value></data>
+  <data name="TwoFactor_RegenerateHelp" xml:space="preserve"><value>Previous codes stop working.</value></data>
+  <data name="TwoFactor_AppCodePlaceholder" xml:space="preserve"><value>App code</value></data>
+  <data name="TwoFactor_Generate" xml:space="preserve"><value>Generate</value></data>
+  <data name="TwoFactor_DisableTitle" xml:space="preserve"><value>Turn off two-step verification</value></data>
+  <data name="TwoFactor_DisableHelp" xml:space="preserve"><value>Confirm with an app code or your password. Remembered devices are forgotten.</value></data>
+  <data name="TwoFactor_OrPassword" xml:space="preserve"><value>or password</value></data>
+  <data name="TwoFactor_Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="TwoFactor_DisableConfirm" xml:space="preserve"><value>Your account will be protected by the password only. Do you want to continue?</value></data>
+  <data name="TwoFactor_TurnedOn" xml:space="preserve"><value>Two-step verification turned on.</value></data>
+  <data name="TwoFactor_CodesGenerated" xml:space="preserve"><value>New recovery codes were generated.</value></data>
+  <data name="TwoFactor_TurnedOff" xml:space="preserve"><value>Two-step verification turned off.</value></data>
+  <data name="Home_PageTitle" xml:space="preserve"><value>SPC - Management System</value></data>
+  <data name="Home_Welcome" xml:space="preserve"><value>Welcome to SPC - Software</value></data>
+  <data name="Home_Subtitle" xml:space="preserve"><value>Integrated Management System - ERP</value></data>
+  <data name="Home_Customers_Description" xml:space="preserve"><value>Customer management and commercial terms.</value></data>
+  <data name="Home_Customers_Active" xml:space="preserve"><value>active customers</value></data>
+  <data name="Home_Customers_Go" xml:space="preserve"><value>Go to Customers</value></data>
+  <data name="Home_Quotes_Description" xml:space="preserve"><value>Quote tracking and daily activity.</value></data>
+  <data name="Home_Quotes_Issued" xml:space="preserve"><value>quotes issued</value></data>
+  <data name="Home_Quotes_Go" xml:space="preserve"><value>Go to Quotes</value></data>
+  <data name="Home_Stock_Description" xml:space="preserve"><value>Inventory control and minimum stock alerts.</value></data>
+  <data name="Home_Stock_Value" xml:space="preserve"><value>total stock value</value></data>
+  <data name="Home_Stock_Go" xml:space="preserve"><value>Go to Stock</value></data>
+  <data name="Home_Billing_Title" xml:space="preserve"><value>Invoicing</value></data>
+  <data name="Home_Billing_Description" xml:space="preserve"><value>Lookup of issued invoices with AFIP integration.</value></data>
+  <data name="Home_Billing_Total" xml:space="preserve"><value>total invoices</value></data>
+  <data name="Home_Billing_Month" xml:space="preserve"><value>this month</value></data>
+  <data name="Home_Billing_Year" xml:space="preserve"><value>this year</value></data>
+  <data name="Home_Billing_Go" xml:space="preserve"><value>View Invoices</value></data>
+  <data name="Home_CurrentAccounts_Title" xml:space="preserve"><value>Current accounts</value></data>
+  <data name="Home_CurrentAccounts_Description" xml:space="preserve"><value>Customer balances and movements.</value></data>
+  <data name="Home_CurrentAccounts_Available" xml:space="preserve"><value>Available</value></data>
+  <data name="Home_CurrentAccounts_Hint" xml:space="preserve"><value>lookups and movements</value></data>
+  <data name="Home_CurrentAccounts_Go" xml:space="preserve"><value>Go to Current account</value></data>
+  <data name="Home_Status" xml:space="preserve"><value>Status:</value></data>
+  <data name="Home_Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Home_Disconnected" xml:space="preserve"><value>Disconnected</value></data>
+  <data name="Home_Checking" xml:space="preserve"><value>Checking...</value></data>
+  <data name="Home_Database" xml:space="preserve"><value>DB:</value></data>
+  <data name="Home_Version" xml:space="preserve"><value>Version:</value></data>
+  <data name="Home_Date" xml:space="preserve"><value>Date:</value></data>
+  <data name="Error_Title" xml:space="preserve"><value>Error.</value></data>
+  <data name="Error_Heading" xml:space="preserve"><value>An error occurred while processing your request.</value></data>
+  <data name="Error_RequestId" xml:space="preserve"><value>Request ID:</value></data>
+  <data name="Error_DevModeTitle" xml:space="preserve"><value>Development Mode</value></data>
+  <data name="Error_DevModeText1" xml:space="preserve"><value>Swapping to the Development environment will display more detailed information about the error that occurred.</value></data>
+  <data name="Error_DevModeText2" xml:space="preserve"><value>The Development environment must not be enabled for deployed applications: it can show sensitive exception information to end users. To debug locally, enable the Development environment with the ASPNETCORE_ENVIRONMENT variable and restart the app.</value></data>
+  <data name="NotFound_Title" xml:space="preserve"><value>Not Found</value></data>
+  <data name="NotFound_Message" xml:space="preserve"><value>Sorry, the content you are looking for does not exist.</value></data>
 </root>

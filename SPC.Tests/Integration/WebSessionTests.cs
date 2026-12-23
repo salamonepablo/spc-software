@@ -56,7 +56,7 @@ public sealed class WebSessionTests : IDisposable
     {
         using var browser = _factory.CreateBrowser();
 
-        var html = await browser.GetStringAsync("/login");
+        var html = WebUtility.HtmlDecode(await browser.GetStringAsync("/login"));
 
         html.Should().Contain("Usuario").And.Contain("Contraseña");
         HtmlForms.AntiforgeryToken(html).Should().NotBeNullOrWhiteSpace();
@@ -147,7 +147,7 @@ public sealed class WebSessionTests : IDisposable
         Location(first).Should().NotContain("challenge-1");
 
         var page = await browser.GetStringAsync("/login/2fa");
-        page.Should().Contain("Recordar este equipo por 30 días").And.Contain("/login/recovery");
+        WebUtility.HtmlDecode(page).Should().Contain("Recordar este equipo por 30 días").And.Contain("/login/recovery");
 
         var second = await browser.PostAsync("/login/2fa", Form(page, "twofactor", new()
         {

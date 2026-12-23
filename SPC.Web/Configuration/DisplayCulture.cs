@@ -14,7 +14,8 @@ public static class DisplayCulture
 
     public static CultureInfo English { get; } = CultureInfo.GetCultureInfo(SupportedLanguages.EnglishUnitedStates);
 
-    public static IReadOnlyList<CultureInfo> Supported { get; } = [Culture, English];
+    /// <summary>Every UI culture, built from <see cref="SupportedLanguages.All"/>.</summary>
+    public static IReadOnlyList<CultureInfo> Supported => SPC.Web.Localization.UiCultures.Supported;
 
     public static void Configure()
     {
@@ -25,15 +26,5 @@ public static class DisplayCulture
     /// <summary>
     /// Maps a language tag ("en-GB", "es", "EN-us") to the supported culture of the same language, or null.
     /// </summary>
-    public static CultureInfo? Match(string? tag)
-    {
-        if (string.IsNullOrWhiteSpace(tag))
-        {
-            return null;
-        }
-
-        var primary = tag.Trim().Split('-', '_')[0];
-        return Supported.FirstOrDefault(culture =>
-            string.Equals(culture.TwoLetterISOLanguageName, primary, StringComparison.OrdinalIgnoreCase));
-    }
+    public static CultureInfo? Match(string? tag) => SPC.Web.Localization.UiCultures.Match(tag);
 }

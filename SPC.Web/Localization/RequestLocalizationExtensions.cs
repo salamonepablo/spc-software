@@ -2,7 +2,6 @@ using System.Globalization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Localization;
 using SPC.Shared.Security;
-using SPC.Web.Configuration;
 using SPC.Web.Security;
 
 namespace SPC.Web.Localization;
@@ -18,9 +17,9 @@ public static class RequestLocalizationExtensions
         services.AddLocalization(options => options.ResourcesPath = "Resources");
         services.Configure<RequestLocalizationOptions>(options =>
         {
-            options.DefaultRequestCulture = new RequestCulture(DisplayCulture.Culture);
-            options.SupportedCultures = DisplayCulture.Supported.ToList();
-            options.SupportedUICultures = DisplayCulture.Supported.ToList();
+            options.DefaultRequestCulture = new RequestCulture(UiCultures.Default);
+            options.SupportedCultures = UiCultures.Supported.ToList();
+            options.SupportedUICultures = UiCultures.Supported.ToList();
             options.RequestCultureProviders =
             [
                 new UserLanguageClaimProvider(),
@@ -28,11 +27,17 @@ public static class RequestLocalizationExtensions
                 new BrowserLanguageProvider()
             ];
         });
+        services.AddMemoryCache();
+        services.AddSingleton<SessionLanguageChecks>();
         return services;
     }
 
-    public static IApplicationBuilder UseSpcLocalization(this IApplicationBuilder app) =>
-        app.UseRequestLocalization();
+    public static IApplicationBuilder UseSpcLocalization(this IApplicationBuilder app)
+    {
+        // Before request localization, so a refreshed language claim applies to the current request.
+        app.UseMiddleware<SessionLanguageRefreshMiddleware>();
+        return app.UseRequestLocalization();
+    }
 }
 
 /// <summary>
@@ -50,7 +55,8 @@ public sealed class UserLanguageClaimProvider : RequestCultureProvider
 }
 
 /// <summary>
-/// Accept-Language by language, highest quality first: "en-GB" and "es-ES" map to en-US and es-AR.
+/// Accept-Language by language prefix, highest quality first: "en-GB" and "es-ES" map to the supported culture of the
+/// same language (en-US, es-AR, and any language added to <see cref="SupportedLanguages.All"/>).
 /// </summary>
 public sealed class BrowserLanguageProvider : RequestCultureProvider
 {
@@ -60,7 +66,7 @@ public sealed class BrowserLanguageProvider : RequestCultureProvider
         var match = languages
             .Where(language => language.Quality is null or > 0)
             .OrderByDescending(language => language.Quality ?? 1)
-            .Select(language => DisplayCulture.Match(language.Value.Value))
+            .Select(language => UiCultures.Match(language.Value.Value))
             .FirstOrDefault(culture => culture is not null);
         return Task.FromResult(match is null ? null : new ProviderCultureResult(match.Name));
     }
@@ -84,6 +90,9 @@ public static class CultureCookie
             CookieRequestCultureProvider.MakeCookieValue(new RequestCulture(canonical!)),
             Options(secure));
     }
+
+    public static bool IsSecure(HttpContext http) =>
+        !http.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment() || http.Request.IsHttps;
 
     private static CookieOptions Options(bool secure) => new()
     {

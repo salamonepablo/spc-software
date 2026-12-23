@@ -1,0 +1,60 @@
+@* Like ValidationMessage, but the message set in the validation attribute is a resource name that is localized when
+   shown (attributes cannot call the localizer). Messages that are not resource names are shown as they are. *@
+@typeparam TValue
+@implements IDisposable
+
+@foreach (var message in CurrentMessages())
+{
+    <div class="validation-message">@Localize(message)</div>
+}
+
+@code {
+    private EditContext? _editContext;
+
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public System.Linq.Expressions.Expression<Func<TValue>>? For { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (CurrentEditContext is null)
+        {
+            throw new InvalidOperationException($"{nameof(LocalizedValidationMessage<TValue>)} requires a cascading EditContext.");
+        }
+
+        if (!ReferenceEquals(_editContext, CurrentEditContext))
+        {
+            if (_editContext is not null)
+            {
+                _editContext.OnValidationStateChanged -= HandleValidationStateChanged;
+            }
+
+            _editContext = CurrentEditContext;
+            _editContext.OnValidationStateChanged += HandleValidationStateChanged;
+        }
+    }
+
+    private IEnumerable<string> CurrentMessages() =>
+        _editContext is null || For is null
+            ? []
+            : _editContext.GetValidationMessages(FieldIdentifier.Create(For));
+
+    private string Localize(string message)
+    {
+        var localized = L[message];
+        return localized.ResourceNotFound ? message : localized.Value;
+    }
+
+    private void HandleValidationStateChanged(object? sender, ValidationStateChangedEventArgs args) =>
+        InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_editContext is not null)
+        {
+            _editContext.OnValidationStateChanged -= HandleValidationStateChanged;
+        }
+    }
+}
