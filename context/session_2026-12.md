@@ -48,3 +48,12 @@
 - **Validation:** Suite 939/0 with SQL Server; restricted-login cold start and authenticated flow on SPC TEST; native review approved with three advisories.
 - **Commits:** `aee567b`, `f683474`, plus this log commit; pushed to `main`.
 - **Follow-ups:** See `docs/backlog.md` (grants script hardening, scratch database cleanup on init failure, runtime proof of the remaining write grants, multi-language UI).
+
+### 2026-12-23/24 — Multi-language UI (T1-T6) and password field usability
+
+- **Scope:** Spanish (Argentina) default and English UI, per-user language, header selector, base and business screens, password field show/hide, strength and match feedback.
+- **Files changed:** see `odd/tasks/i18n.md` (Log L6-L15); main areas `SPC.Web/Localization`, `SPC.Web/Resources/*.resx`, `SPC.Web/Components/**`, `SPC.Web/wwwroot/js/password-fields.js`, `SPC.Shared/Security/{SupportedLanguages,AuthErrorCodes}.cs`, Identity migration `AddUserPreferredLanguage`.
+- **Architectural impact:** request localization with stored preference → culture cookie → Accept-Language → es-AR; per-group resource classes; additive `code` on auth/users API errors; printed documents stay Spanish.
+- **Tests added/updated:** localization, resource parity, password fields, API error codes; suite 1169 passed / 6 skipped / 0 failed.
+- **Validation:** native reviews approved for T1, T2, T3 (advisories folded into later tasks); browser checks for T1-T3 and T2b done; T4-T6 browser check pending.
+- **Follow-ups:** T7, T8, T9 in the tracker; Gentle Shell Agents panel bug reported on issue #1446 (comment added).

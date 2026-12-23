@@ -1,9 +1,16 @@
 # Current Session Context
 
-**Last Updated:** 2026-12-23
+**Last Updated:** 2026-12-24
 **Branch:** feature/security-baseline
 **Version:** 1.0.0
 **Latest feature:** Security baseline T8 verified on SPC TEST (browser + restricted SQL login) with four security fixes; T7/T9 native review still blocked by provider preparation failure. See `odd/tasks/security-baseline.md` and `context/session_2026-12.md`.
+
+## Multi-language UI (i18n) — 2026-12-23/24 (in progress)
+
+- Tracker `odd/tasks/i18n.md` (S1-S7, T1-T9). Done: T1 per-user language (additive `auth` migration `20261223175054_AddUserPreferredLanguage`, applied to SPC TEST), T2 base screens + top-right selector, T2b password fields (eye, strength bar, match borders), T3 stable auth/users error codes, T4 customers/products, T5 invoices/credit/debit notes, T6 delivery notes/quotes. Suite 1169 passed / 6 skipped / 0 failed.
+- Printed documents stay in Spanish with es-AR formats (Ley 24.240 art. 10, CCyC art. 325, RG 1415; see L5).
+- Next: browser check of T4-T6 in both languages, then T7 (payments, current account, stock, users + business API error codes), T8 (PDF culture pinned to es-AR), T9 (verify, readability advisories, DTO validation resource keys, docs).
+- Local run: `dotnet user-secrets --id SPC.API` holds the restricted connection string and JWT key; `dotnet run` in SPC.API and SPC.Web.
 
 ## Security follow-ups T11/T12 — 2026-12-23
 
