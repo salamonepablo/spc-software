@@ -62,6 +62,10 @@ public class AuthService : IAuthService
     private readonly IRememberedDeviceStore _devices;
     private readonly ITwoFactorChallengeStore _challenges;
 
+    // Hash of a random secret, computed once with the configured hasher, used to spend comparable hashing work
+    // when the user does not exist or is inactive (S2: login must not reveal account existence).
+    private static string? s_dummyPasswordHash;
+
     public AuthService(
         UserManager<ApplicationUser> userManager,
         ITokenService tokens,
@@ -83,20 +87,27 @@ public class AuthService : IAuthService
             return AuthResult.Fail(AuthFailure.InvalidCredentials);
         }
 
+        // Unknown, inactive, locked and wrong-password attempts all answer InvalidCredentials after one password
+        // hash verification, so neither the response nor the work done reveals whether the account exists or is locked.
         var user = await _userManager.FindByNameAsync(request.UserName.Trim());
         if (user is null || !user.IsActive)
         {
+            VerifyDummyPassword(request.Password);
             return AuthResult.Fail(AuthFailure.InvalidCredentials);
         }
 
         if (await _userManager.IsLockedOutAsync(user))
         {
-            return AuthResult.Fail(AuthFailure.LockedOut);
+            // Even the correct password issues nothing while locked; the attempt does not extend the lockout.
+            await _userManager.CheckPasswordAsync(user, request.Password);
+            return AuthResult.Fail(AuthFailure.InvalidCredentials);
         }
 
         if (!await _userManager.CheckPasswordAsync(user, request.Password))
         {
-            return AuthResult.Fail(await RegisterFailureAsync(user, AuthFailure.InvalidCredentials));
+            // Counts toward lockout (S2: 5 attempts / 15 minutes); the attempt that locks still answers generically.
+            await _userManager.AccessFailedAsync(user);
+            return AuthResult.Fail(AuthFailure.InvalidCredentials);
         }
 
         if (await _userManager.GetTwoFactorEnabledAsync(user)
@@ -238,6 +249,14 @@ public class AuthService : IAuthService
 
         var deviceToken = rememberDevice ? await _devices.CreateAsync(user.Id, cancellationToken) : null;
         return new AuthResult(await IssueTokensAsync(user, clientIp, deviceToken, cancellationToken));
+    }
+
+    private void VerifyDummyPassword(string password)
+    {
+        var hasher = _userManager.PasswordHasher;
+        var probe = new ApplicationUser();
+        var hash = s_dummyPasswordHash ??= hasher.HashPassword(probe, OpaqueToken.Create());
+        hasher.VerifyHashedPassword(probe, hash, password);
     }
 
     private async Task<AuthFailure> RegisterFailureAsync(ApplicationUser user, AuthFailure failure)

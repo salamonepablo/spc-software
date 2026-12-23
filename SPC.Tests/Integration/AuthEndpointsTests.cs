@@ -31,7 +31,6 @@ public class AuthEndpointsTests : IClassFixture<AuthEndpointsTests.AuthApiFactor
     private const string Password = "Compliant1234";
     private const string NewPassword = "Renewed567890";
     private const string GenericLoginError = "Usuario o contraseña incorrectos";
-    private const string LockoutError = "Cuenta bloqueada temporalmente. Intente más tarde.";
 
     private readonly AuthApiFactory _factory;
     private readonly HttpClient _client;
@@ -241,7 +240,7 @@ public class AuthEndpointsTests : IClassFixture<AuthEndpointsTests.AuthApiFactor
     }
 
     [Fact]
-    public async Task Login_AfterFiveWrongPasswords_ReturnsLockoutMessage_AndRejectsCorrectPassword()
+    public async Task Login_AfterFiveWrongPasswords_LocksOut_WithGenericMessage_AndRejectsCorrectPassword()
     {
         await CreateUserAsync("login.lock");
 
@@ -254,11 +253,11 @@ public class AuthEndpointsTests : IClassFixture<AuthEndpointsTests.AuthApiFactor
 
         var fifth = await LoginAsync("login.lock", "WrongPassword99");
         fifth.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await ErrorOf(fifth)).Should().Be(LockoutError);
+        (await ErrorOf(fifth)).Should().Be(GenericLoginError);
 
         var correct = await LoginAsync("login.lock", Password);
         correct.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        (await ErrorOf(correct)).Should().Be(LockoutError);
+        (await ErrorOf(correct)).Should().Be(GenericLoginError);
         (await correct.Content.ReadAsStringAsync()).Should().NotContain("accessToken\":\"ey");
     }
 
