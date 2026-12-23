@@ -1,7 +1,12 @@
+extern alias SPCWEB;
+
 using System.Net;
 using System.Text.RegularExpressions;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using SPC.Tests.Infrastructure;
+using CspNonce = SPCWEB::SPC.Web.Security.CspNonce;
 
 namespace SPC.Tests.Unit.WebSecurity;
 
@@ -52,8 +57,41 @@ public sealed partial class WebContentSecurityPolicyTests
         scripts.Should().Contain(tag => tag.Contains("type=\"importmap\""));
         foreach (var inline in scripts.Where(tag => !tag.Contains(" src=")))
         {
-            inline.Should().Contain($"nonce=\"{nonce}\"");
+            // The attribute is HTML-encoded ('+' renders as &#x2B;); browsers decode it before matching.
+            WebUtility.HtmlDecode(inline).Should().Contain($"nonce=\"{nonce}\"");
         }
+    }
+
+    [Fact]
+    public void Nonce_IsSharedAcrossServiceScopesOfTheSameRequest()
+    {
+        // Status-code and exception re-execution create a new service scope for the same request; the page they
+        // render must carry the nonce already sent in the header.
+        var services = new ServiceCollection();
+        services.AddHttpContextAccessor();
+        services.AddScoped<CspNonce>();
+        using var provider = services.BuildServiceProvider();
+        provider.GetRequiredService<IHttpContextAccessor>().HttpContext = new DefaultHttpContext();
+
+        using var original = provider.CreateScope();
+        using var reExecuted = provider.CreateScope();
+
+        reExecuted.ServiceProvider.GetRequiredService<CspNonce>().Value
+            .Should().Be(original.ServiceProvider.GetRequiredService<CspNonce>().Value);
+    }
+
+    [Fact]
+    public void Components_HaveNoInlineEventHandlerAttributes()
+    {
+        // A nonce does not cover inline event attributes (onclick="..."); the CSP blocks them. Blazor's @onclick is fine.
+        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "SPC.Web", "Components"));
+        var offenders = Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories)
+            .SelectMany(file => File.ReadLines(file).Select((line, index) => (file, line, number: index + 1)))
+            .Where(entry => InlineHandler().IsMatch(entry.line))
+            .Select(entry => $"{Path.GetRelativePath(root, entry.file)}:{entry.number}")
+            .ToList();
+
+        offenders.Should().BeEmpty();
     }
 
     [Fact]
@@ -79,6 +117,10 @@ public sealed partial class WebContentSecurityPolicyTests
 
     [GeneratedRegex("<script\\b[^>]*>", RegexOptions.IgnoreCase)]
     private static partial Regex ScriptTag();
+
+    // Case-sensitive: HTML event attributes are lowercase; component parameters such as OnValidSubmit are not.
+    [GeneratedRegex("(?<![@\\w])on[a-z]+\\s*=\\s*\"")]
+    private static partial Regex InlineHandler();
 
     [GeneratedRegex("'nonce-(?<nonce>[^']+)'")]
     private static partial Regex NonceSource();

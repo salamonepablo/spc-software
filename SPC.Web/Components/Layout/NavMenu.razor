@@ -12,7 +12,8 @@
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+@* Clicks close the mobile menu through js/nav-menu.js; inline handlers are blocked by the CSP. *@
+<div class="nav-scrollable">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
@@ -34,7 +35,7 @@
                             <span class="bi @branch.IconCss" aria-hidden="true"></span> @branch.Title
                         </NavLink>
                         @* Toggling the branch must not close the mobile menu. *@
-                        <span class="nav-branch-chevron" title="Mostrar/ocultar" onclick="event.stopPropagation()"></span>
+                        <span class="nav-branch-chevron" title="Mostrar/ocultar"></span>
                     </summary>
                     @foreach (var child in branch.Children)
                     {

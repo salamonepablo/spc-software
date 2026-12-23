@@ -66,6 +66,7 @@ public static class WebSecurityExtensions
         services.AddSingleton<ICurrentSessionAccessor, CurrentSessionAccessor>();
         services.AddSingleton<ISessionExpiredNotifier, CircuitSessionExpiredNotifier>();
         services.AddScoped<WebLoginService>();
+        services.AddHttpContextAccessor();
         services.AddScoped<CspNonce>();
         services.AddTransient<BearerTokenHandler>();
 
