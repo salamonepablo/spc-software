@@ -152,4 +152,19 @@
   <data name="Error_DevModeText2" xml:space="preserve"><value>The Development environment must not be enabled for deployed applications: it can show sensitive exception information to end users. To debug locally, enable the Development environment with the ASPNETCORE_ENVIRONMENT variable and restart the app.</value></data>
   <data name="NotFound_Title" xml:space="preserve"><value>Not Found</value></data>
   <data name="NotFound_Message" xml:space="preserve"><value>Sorry, the content you are looking for does not exist.</value></data>
+  <data name="PasswordToggle_Show" xml:space="preserve"><value>Show password</value></data>
+  <data name="PasswordToggle_Hide" xml:space="preserve"><value>Hide password</value></data>
+  <data name="PasswordStrength_Title" xml:space="preserve"><value>Password strength</value></data>
+  <data name="PasswordStrength_Weak" xml:space="preserve"><value>Weak</value></data>
+  <data name="PasswordStrength_Fair" xml:space="preserve"><value>Fair</value></data>
+  <data name="PasswordStrength_Good" xml:space="preserve"><value>Good</value></data>
+  <data name="PasswordStrength_Strong" xml:space="preserve"><value>Strong</value></data>
+  <data name="PasswordRule_Length" xml:space="preserve"><value>{0} characters or more</value></data>
+  <data name="PasswordRule_Uppercase" xml:space="preserve"><value>An uppercase letter</value></data>
+  <data name="PasswordRule_Lowercase" xml:space="preserve"><value>A lowercase letter</value></data>
+  <data name="PasswordRule_Digit" xml:space="preserve"><value>A number</value></data>
+  <data name="PasswordRule_Met" xml:space="preserve"><value>Met: </value></data>
+  <data name="PasswordRule_Missing" xml:space="preserve"><value>Missing: </value></data>
+  <data name="PasswordMatch_Match" xml:space="preserve"><value>Passwords match</value></data>
+  <data name="PasswordMatch_Mismatch" xml:space="preserve"><value>Passwords do not match</value></data>
 </root>

@@ -152,4 +152,19 @@
   <data name="Error_DevModeText2" xml:space="preserve"><value>El entorno Development no debe habilitarse en aplicaciones desplegadas: puede mostrar a los usuarios información sensible de las excepciones. Para depurar localmente, habilite el entorno Development con la variable ASPNETCORE_ENVIRONMENT y reinicie la aplicación.</value></data>
   <data name="NotFound_Title" xml:space="preserve"><value>No encontrado</value></data>
   <data name="NotFound_Message" xml:space="preserve"><value>Lo sentimos, el contenido que busca no existe.</value></data>
+  <data name="PasswordToggle_Show" xml:space="preserve"><value>Mostrar contraseña</value></data>
+  <data name="PasswordToggle_Hide" xml:space="preserve"><value>Ocultar contraseña</value></data>
+  <data name="PasswordStrength_Title" xml:space="preserve"><value>Seguridad de la contraseña</value></data>
+  <data name="PasswordStrength_Weak" xml:space="preserve"><value>Débil</value></data>
+  <data name="PasswordStrength_Fair" xml:space="preserve"><value>Regular</value></data>
+  <data name="PasswordStrength_Good" xml:space="preserve"><value>Buena</value></data>
+  <data name="PasswordStrength_Strong" xml:space="preserve"><value>Fuerte</value></data>
+  <data name="PasswordRule_Length" xml:space="preserve"><value>{0} caracteres o más</value></data>
+  <data name="PasswordRule_Uppercase" xml:space="preserve"><value>Una mayúscula</value></data>
+  <data name="PasswordRule_Lowercase" xml:space="preserve"><value>Una minúscula</value></data>
+  <data name="PasswordRule_Digit" xml:space="preserve"><value>Un número</value></data>
+  <data name="PasswordRule_Met" xml:space="preserve"><value>Cumplido: </value></data>
+  <data name="PasswordRule_Missing" xml:space="preserve"><value>Falta: </value></data>
+  <data name="PasswordMatch_Match" xml:space="preserve"><value>Las contraseñas coinciden</value></data>
+  <data name="PasswordMatch_Mismatch" xml:space="preserve"><value>Las contraseñas no coinciden</value></data>
 </root>

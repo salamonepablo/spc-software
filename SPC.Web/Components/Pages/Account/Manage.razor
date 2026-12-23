@@ -118,7 +118,10 @@
                             <h6>@L["TwoFactor_DisableTitle"]</h6>
                             <p class="small text-muted">@L["TwoFactor_DisableHelp"]</p>
                             <input class="form-control mb-2" @bind="disableCode" autocomplete="one-time-code" inputmode="numeric" placeholder="@L["TwoFactor_AppCodePlaceholder"]" />
-                            <input class="form-control mb-2" type="password" @bind="disablePassword" autocomplete="current-password" placeholder="@L["TwoFactor_OrPassword"]" />
+                            <div class="input-group mb-2">
+                                <input id="disable-two-factor-password" class="form-control" type="password" @bind="disablePassword" autocomplete="current-password" placeholder="@L["TwoFactor_OrPassword"]" />
+                                <PasswordToggle TargetId="disable-two-factor-password" />
+                            </div>
                             <button class="btn btn-outline-danger" @onclick="() => confirmDisable = true" disabled="@busy">@L["TwoFactor_Disable"]</button>
                         </div>
                     </div>

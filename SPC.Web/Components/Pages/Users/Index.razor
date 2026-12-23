@@ -43,7 +43,11 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="new-user-password">Contraseña inicial</label>
-                    <input id="new-user-password" type="password" class="form-control" @bind="createForm.InitialPassword" autocomplete="new-password" />
+                    <div class="input-group">
+                        <input id="new-user-password" type="password" class="form-control" @bind="createForm.InitialPassword" autocomplete="new-password" />
+                        <PasswordToggle TargetId="new-user-password" />
+                    </div>
+                    <PasswordStrength InputId="new-user-password" />
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="new-user-salesrep">Vendedor (opcional)</label>
@@ -194,7 +198,11 @@
                 </div>
                 <div class="modal-body">
                     <label class="form-label" for="reset-password">Nueva contraseña</label>
-                    <input id="reset-password" type="password" class="form-control" @bind="resetPasswordValue" autocomplete="new-password" />
+                    <div class="input-group">
+                        <input id="reset-password" type="password" class="form-control" @bind="resetPasswordValue" autocomplete="new-password" />
+                        <PasswordToggle TargetId="reset-password" />
+                    </div>
+                    <PasswordStrength InputId="reset-password" />
                     <div class="form-text">El usuario deberá cambiarla al ingresar. Se cierran sus sesiones abiertas.</div>
                 </div>
                 <div class="modal-footer">
