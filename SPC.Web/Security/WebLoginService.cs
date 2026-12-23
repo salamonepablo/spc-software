@@ -44,6 +44,11 @@ public sealed class WebLoginService(
 
     private static readonly TimeSpan ChallengeLifetime = TimeSpan.FromMinutes(5);
 
+    /// <summary>
+    /// Upper bound of the API revoke during logout; the cookie is cleared even when it elapses.
+    /// </summary>
+    public static readonly TimeSpan ApiRevokeTimeout = TimeSpan.FromSeconds(8);
+
     public async Task<LoginOutcome> PasswordSignInAsync(
         HttpContext http, string userName, string password, string? returnUrl, CancellationToken cancellationToken)
     {
@@ -93,12 +98,21 @@ public sealed class WebLoginService(
         return await CompleteSignInAsync(http, tokens, LocalReturnUrl.Default);
     }
 
-    public async Task SignOutAsync(HttpContext http, CancellationToken cancellationToken)
+    /// <summary>
+    /// Revokes the API session, ends the server-side session and clears the cookie. Deliberately ignores the
+    /// request-abort token: a browser that aborts the POST (double click, navigation) must not leave the refresh
+    /// token active. The API call is bounded by <see cref="ApiRevokeTimeout"/> instead.
+    /// </summary>
+    public async Task SignOutAsync(HttpContext http, CancellationToken requestAborted)
     {
         if (CurrentSessionAccessor.SessionId(http.User) is { } sessionId)
         {
-            await RevokeApiSessionAsync(sessionId, cancellationToken);
-            await sessionTokens.InvalidateAsync(sessionId, cancellationToken);
+            using (var revokeTimeout = new CancellationTokenSource(ApiRevokeTimeout))
+            {
+                await RevokeApiSessionAsync(sessionId, revokeTimeout.Token);
+            }
+
+            await sessionTokens.InvalidateAsync(sessionId, CancellationToken.None);
         }
 
         DeleteChallenge(http);
@@ -159,7 +173,7 @@ public sealed class WebLoginService(
                 await authApi.LogoutAsync(accessToken, tokens.RefreshToken, cancellationToken);
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException)
         {
             logger.LogWarning(ex, "Could not revoke the API session during logout");
         }

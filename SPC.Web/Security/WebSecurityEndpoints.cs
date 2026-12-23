@@ -1,5 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 namespace SPC.Web.Security;
 
@@ -15,6 +17,14 @@ public static class WebSecurityEndpoints
             {
                 if (!await antiforgery.IsRequestValidAsync(http))
                 {
+                    // A repeated click after the session already ended carries a token bound to the old user.
+                    // Nothing is left to log out, so land on the login page instead of a 400 re-executed as /not-found.
+                    if (http.User.Identity?.IsAuthenticated != true)
+                    {
+                        await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return Results.Redirect(WebLoginService.LoginPath);
+                    }
+
                     return Results.BadRequest();
                 }
 

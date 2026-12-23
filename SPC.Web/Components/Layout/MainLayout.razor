@@ -12,7 +12,7 @@
                 <Authorized>
                     <span class="user-name fw-semibold ms-3">@UserCapabilities.From(authState.User).DisplayName</span>
                     <a href="/account">Mi cuenta</a>
-                    <form method="post" action="/logout" class="d-inline">
+                    <form method="post" action="/logout" data-enhance="false" class="d-inline">
                         <AntiforgeryToken />
                         <button type="submit" class="btn btn-link">Cerrar sesión</button>
                     </form>
