@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="List_Title" xml:space="preserve"><value>Facturas</value></data>
+  <data name="List_Count" xml:space="preserve"><value>{0} facturas en el sistema</value></data>
+  <data name="Summary_Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="Summary_Month" xml:space="preserve"><value>Este mes</value></data>
+  <data name="Summary_Year" xml:space="preserve"><value>Este año</value></data>
+  <data name="Summary_Historic" xml:space="preserve"><value>Total histórico</value></data>
+  <data name="Summary_InvoicesCount" xml:space="preserve"><value>{0} facturas</value></data>
+  <data name="Summary_Accumulated" xml:space="preserve"><value>total acumulado</value></data>
+  <data name="Summary_Issued" xml:space="preserve"><value>facturas emitidas</value></data>
+  <data name="Filter_SearchPlaceholder" xml:space="preserve"><value>Buscar por número, cliente o CUIT...</value></data>
+  <data name="Filter_Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Filter_From" xml:space="preserve"><value>Desde</value></data>
+  <data name="Filter_To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="Filter_Apply" xml:space="preserve"><value>Filtrar</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Cargando facturas...</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No se encontraron facturas con los criterios seleccionados.</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>Número</value></data>
+  <data name="Col_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Col_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Col_CUIT" xml:space="preserve"><value>CUIT</value></data>
+  <data name="Col_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Col_CAE" xml:space="preserve"><value>CAE</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Col_Actions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Col_Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Col_Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Col_Qty" xml:space="preserve"><value>Cant.</value></data>
+  <data name="Col_Quantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="Col_Price" xml:space="preserve"><value>Precio</value></data>
+  <data name="Col_UnitPrice" xml:space="preserve"><value>Precio unitario</value></data>
+  <data name="Col_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Col_Product" xml:space="preserve"><value>Producto</value></data>
+  <data name="Col_DiscountPct" xml:space="preserve"><value>Dto %</value></data>
+  <data name="Status_Voided" xml:space="preserve"><value>Anulada</value></data>
+  <data name="Status_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Action_View" xml:space="preserve"><value>Ver</value></data>
+  <data name="Action_ViewDetail" xml:space="preserve"><value>Ver detalle</value></data>
+  <data name="List_Showing" xml:space="preserve"><value>Mostrando {0} facturas</value></data>
+  <data name="List_LoadMore" xml:space="preserve"><value>Cargar más...</value></data>
+  <data name="Detail_Title" xml:space="preserve"><value>Factura {0}</value></data>
+  <data name="Label_Customer" xml:space="preserve"><value>Cliente:</value></data>
+  <data name="Label_CUIT" xml:space="preserve"><value>CUIT:</value></data>
+  <data name="Label_Date" xml:space="preserve"><value>Fecha:</value></data>
+  <data name="Label_CAE" xml:space="preserve"><value>CAE:</value></data>
+  <data name="Label_Subtotal" xml:space="preserve"><value>Subtotal:</value></data>
+  <data name="Label_VatItemized" xml:space="preserve"><value>IVA discriminado:</value></data>
+  <data name="Label_VatIncluded" xml:space="preserve"><value>IVA incluido:</value></data>
+  <data name="Label_Vat" xml:space="preserve"><value>IVA:</value></data>
+  <data name="Label_Iibb" xml:space="preserve"><value>Percepción IIBB:</value></data>
+  <data name="Label_Discount" xml:space="preserve"><value>Descuento:</value></data>
+  <data name="Label_Total" xml:space="preserve"><value>TOTAL:</value></data>
+  <data name="Detail_CreateDeliveryNote" xml:space="preserve"><value>Crear remito</value></data>
+  <data name="NewInvoice_Title" xml:space="preserve"><value>Nueva factura</value></data>
+  <data name="NewInvoice_Loading" xml:space="preserve"><value>Cargando datos...</value></data>
+  <data name="NewInvoice_DataHeading" xml:space="preserve"><value>Datos de la factura</value></data>
+  <data name="NewInvoice_Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="NewInvoice_TypeA" xml:space="preserve"><value>A - Responsable Inscripto</value></data>
+  <data name="NewInvoice_TypeB" xml:space="preserve"><value>B - Consumidor Final</value></data>
+  <data name="NewInvoice_Branch" xml:space="preserve"><value>Sucursal</value></data>
+  <data name="NewInvoice_BranchOption" xml:space="preserve"><value>{0} (PtoVta: {1})</value></data>
+  <data name="NewInvoice_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="NewInvoice_CustomerPlaceholder" xml:space="preserve"><value>Buscar cliente...</value></data>
+  <data name="NewInvoice_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="NewInvoice_NoSalesRep" xml:space="preserve"><value>Sin vendedor</value></data>
+  <data name="NewInvoice_SalesCondition" xml:space="preserve"><value>Condición de venta</value></data>
+  <data name="NewInvoice_ConditionCash" xml:space="preserve"><value>Contado</value></data>
+  <data name="NewInvoice_ConditionAccount" xml:space="preserve"><value>Cuenta corriente</value></data>
+  <data name="NewInvoice_ConditionCard" xml:space="preserve"><value>Tarjeta</value></data>
+  <data name="NewInvoice_ConditionCheck" xml:space="preserve"><value>Cheque</value></data>
+  <data name="NewInvoice_Discount" xml:space="preserve"><value>Descuento (%)</value></data>
+  <data name="NewInvoice_DiscountHelp" xml:space="preserve"><value>Descuento general</value></data>
+  <data name="NewInvoice_Items" xml:space="preserve"><value>Ítems</value></data>
+  <data name="NewInvoice_AddItem" xml:space="preserve"><value>+ Agregar ítem</value></data>
+  <data name="NewInvoice_NoItems" xml:space="preserve"><value>No hay ítems agregados. Haga clic en "Agregar ítem" para comenzar.</value></data>
+  <data name="NewInvoice_ProductPlaceholder" xml:space="preserve"><value>Buscar producto...</value></data>
+  <data name="NewInvoice_Remove" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="NewInvoice_Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="NewInvoice_NotesPlaceholder" xml:space="preserve"><value>Notas adicionales (opcional)</value></data>
+  <data name="NewInvoice_Totals" xml:space="preserve"><value>Totales</value></data>
+  <data name="NewInvoice_DiscountPct" xml:space="preserve"><value>Descuento ({0}%):</value></data>
+  <data name="NewInvoice_NetSubtotal" xml:space="preserve"><value>Subtotal neto:</value></data>
+  <data name="NewInvoice_VatPct" xml:space="preserve"><value>IVA ({0}%):</value></data>
+  <data name="NewInvoice_IibbPct" xml:space="preserve"><value>IIBB ({0}%):</value></data>
+  <data name="NewInvoice_IncludedVat" xml:space="preserve"><value>IVA contenido:</value></data>
+  <data name="NewInvoice_NoteALabel" xml:space="preserve"><value>Factura A:</value></data>
+  <data name="NewInvoice_NoteAText" xml:space="preserve"><value>Precio neto + IVA discriminado</value></data>
+  <data name="NewInvoice_NoteBLabel" xml:space="preserve"><value>Factura B:</value></data>
+  <data name="NewInvoice_NoteBText" xml:space="preserve"><value>Precio final (IVA incluido)</value></data>
+  <data name="NewInvoice_SelectedCustomer" xml:space="preserve"><value>Cliente seleccionado</value></data>
+  <data name="NewInvoice_CuitLine" xml:space="preserve"><value>CUIT: {0}</value></data>
+  <data name="NewInvoice_VatCondition" xml:space="preserve"><value>Cond. IVA: {0}</value></data>
+  <data name="NewInvoice_CustomerDiscount" xml:space="preserve"><value>Descuento del cliente: {0}%</value></data>
+  <data name="NewInvoice_Save" xml:space="preserve"><value>Guardar factura</value></data>
+  <data name="NewInvoice_Saving" xml:space="preserve"><value>Guardando...</value></data>
+  <data name="NewInvoice_Saved" xml:space="preserve"><value>Factura guardada correctamente. ¿Querés registrar el cobro ahora?</value></data>
+  <data name="NewInvoice_RegisterPayment" xml:space="preserve"><value>Registrar cobro / pago</value></data>
+  <data name="NewInvoice_BackToInvoices" xml:space="preserve"><value>No, volver a facturas</value></data>
+  <data name="NewInvoice_ErrNoProduct" xml:space="preserve"><value>Debe agregar al menos un producto</value></data>
+  <data name="NewInvoice_ErrSave" xml:space="preserve"><value>Error al guardar la factura</value></data>
+  <data name="NewInvoice_ErrGeneric" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Note_Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="Note_Voucher" xml:space="preserve"><value>Comprobante:</value></data>
+  <data name="Note_Items" xml:space="preserve"><value>Ítems</value></data>
+  <data name="CreditNote_PageTitle" xml:space="preserve"><value>Detalle de nota de crédito</value></data>
+  <data name="CreditNote_Heading" xml:space="preserve"><value>Nota de crédito {0}</value></data>
+  <data name="CreditNote_Loading" xml:space="preserve"><value>Cargando detalle de nota de crédito...</value></data>
+  <data name="CreditNote_NotFound" xml:space="preserve"><value>No se encontró la nota de crédito solicitada.</value></data>
+  <data name="CreditNote_Abbreviation" xml:space="preserve"><value>NC</value></data>
+  <data name="DebitNote_PageTitle" xml:space="preserve"><value>Detalle de nota de débito</value></data>
+  <data name="DebitNote_Heading" xml:space="preserve"><value>Nota de débito {0}</value></data>
+  <data name="DebitNote_Loading" xml:space="preserve"><value>Cargando detalle de nota de débito...</value></data>
+  <data name="DebitNote_NotFound" xml:space="preserve"><value>No se encontró la nota de débito solicitada.</value></data>
+  <data name="DebitNote_Abbreviation" xml:space="preserve"><value>ND</value></data>
+</root>

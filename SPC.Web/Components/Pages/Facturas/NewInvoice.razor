@@ -4,25 +4,26 @@
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @inject IApiService Api
+@inject IStringLocalizer<InvoicesResource> T
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 @attribute [Authorize(Policy = Policies.WriteAccess)]
 
-<PageTitle>Nueva Invoice - SPC</PageTitle>
+<PageTitle>@T["NewInvoice_Title"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <div class="row mb-3">
         <div class="col">
-            <h3>Nueva Invoice</h3>
+            <h3>@T["NewInvoice_Title"]</h3>
         </div>
         <div class="col-auto">
-            <button class="btn btn-outline-secondary" @onclick="Cancelar">Cancelar</button>
+            <button class="btn btn-outline-secondary" @onclick="Cancelar">@L["Common_Cancel"]</button>
         </div>
     </div>
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando datos..." />
+        <LoadingSpinner Message="@T["NewInvoice_Loading"]" />
     }
     else
     {
@@ -30,32 +31,32 @@
             <div class="col-md-8">
                 <div class="card mb-3">
                     <div class="card-header">
-                        <h5 class="mb-0">Datos de la Invoice</h5>
+                        <h5 class="mb-0">@T["NewInvoice_DataHeading"]</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <label class="form-label">Tipo</label>
+                                <label class="form-label">@T["NewInvoice_Type"]</label>
                                 <select class="form-select" @bind="factura.InvoiceType" @bind:after="OnTipoInvoiceChanged">
-                                    <option value="A">A - Responsable Inscripto</option>
-                                    <option value="B">B - Consumidor Final</option>
+                                    <option value="A">@T["NewInvoice_TypeA"]</option>
+                                    <option value="B">@T["NewInvoice_TypeB"]</option>
                                 </select>
                             </div>
                             
                             <div class="col-md-4">
-                                <label class="form-label">Sucursal</label>
+                                <label class="form-label">@T["NewInvoice_Branch"]</label>
                                 <select class="form-select" @bind="factura.BranchId">
                                     @foreach (var s in sucursales)
                                     {
-                                        <option value="@s.Id">@s.Name (PtoVta: @s.PointOfSale)</option>
+                                        <option value="@s.Id">@T["NewInvoice_BranchOption", s.Name, s.PointOfSale]</option>
                                     }
                                 </select>
                             </div>
                             
                             <div class="col-md-5">
-                                <label class="form-label">Customer</label>
+                                <label class="form-label">@T["NewInvoice_Customer"]</label>
                                 <TypeaheadInput TItem="CustomerDto"
-                                                Placeholder="Buscar cliente..."
+                                                Placeholder="@T["NewInvoice_CustomerPlaceholder"]"
                                                 SearchAsync="Api.SearchCustomersAsync"
                                                 DisplaySelector="FormatCustomerDisplay"
                                                 OnSelected="OnCustomerSelected"
@@ -64,9 +65,9 @@
                             </div>
                             
                             <div class="col-md-4">
-                                <label class="form-label">SalesRep</label>
+                                <label class="form-label">@T["NewInvoice_SalesRep"]</label>
                                 <select class="form-select" @bind="factura.SalesRepId">
-                                    <option value="">Sin vendedor</option>
+                                    <option value="">@T["NewInvoice_NoSalesRep"]</option>
                                     @foreach (var v in vendedores)
                                     {
                                         <option value="@v.Id">@v.Name</option>
@@ -75,20 +76,20 @@
                             </div>
                             
                             <div class="col-md-4">
-                                <label class="form-label">Condición de Venta</label>
+                                <label class="form-label">@T["NewInvoice_SalesCondition"]</label>
                                 <select class="form-select" @bind="factura.SalesCondition">
-                                    <option value="Contado">Contado</option>
-                                    <option value="Cuenta Corriente">Cuenta Corriente</option>
-                                    <option value="Tarjeta">Tarjeta</option>
-                                    <option value="Cheque">Cheque</option>
+                                    <option value="Contado">@T["NewInvoice_ConditionCash"]</option>
+                                    <option value="Cuenta Corriente">@T["NewInvoice_ConditionAccount"]</option>
+                                    <option value="Tarjeta">@T["NewInvoice_ConditionCard"]</option>
+                                    <option value="Cheque">@T["NewInvoice_ConditionCheck"]</option>
                                 </select>
                             </div>
                             
                             <div class="col-md-4">
-                                <label class="form-label">Descuento (%)</label>
+                                <label class="form-label">@T["NewInvoice_Discount"]</label>
                                 <input type="number" class="form-control" step="0.01" min="0" max="100" 
                                        @bind="factura.DiscountPercent">
-                                <small class="text-muted">Descuento general</small>
+                                <small class="text-muted">@T["NewInvoice_DiscountHelp"]</small>
                             </div>
                         </div>
                     </div>
@@ -96,14 +97,14 @@
 
                 <div class="card mb-3">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Items</h5>
-                        <button class="btn btn-primary btn-sm" @onclick="AgregarItem">+ Agregar Item</button>
+                        <h5 class="mb-0">@T["NewInvoice_Items"]</h5>
+                        <button class="btn btn-primary btn-sm" @onclick="AgregarItem">@T["NewInvoice_AddItem"]</button>
                     </div>
                     <div class="card-body p-0">
                         @if (factura.Details.Count == 0)
                         {
                             <div class="text-center text-muted p-4">
-                                No hay items agregados. Haga clic en "Agregar Item" para comenzar.
+                                @T["NewInvoice_NoItems"]
                             </div>
                         }
                         else
@@ -111,11 +112,11 @@
                             <table class="table table-sm mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 40%;">Product</th>
-                                        <th class="text-end">Cant.</th>
-                                        <th class="text-end">Precio</th>
-                                        <th class="text-end">Dto %</th>
-                                        <th class="text-end">Subtotal</th>
+                                        <th style="width: 40%;">@T["Col_Product"]</th>
+                                        <th class="text-end">@T["Col_Qty"]</th>
+                                        <th class="text-end">@T["Col_Price"]</th>
+                                        <th class="text-end">@T["Col_DiscountPct"]</th>
+                                        <th class="text-end">@T["Col_Subtotal"]</th>
                                         <th style="width: 40px;"></th>
                                     </tr>
                                 </thead>
@@ -126,7 +127,7 @@
                                         <tr>
                                             <td>
                                                 <TypeaheadInput TItem="ProductDto"
-                                                                Placeholder="Buscar producto..."
+                                                                Placeholder="@T["NewInvoice_ProductPlaceholder"]"
                                                                 SearchAsync="Api.SearchProductsAsync"
                                                                 DisplaySelector="FormatProductDisplay"
                                                                 OnSelected="@(product => OnProductSelected(index, product))"
@@ -160,7 +161,7 @@
                                             <td>
                                                 <button class="btn btn-outline-danger btn-sm" 
                                                         @onclick="EventCallback.Factory.Create(this, () => EliminarItem(index))"
-                                                        title="Eliminar">
+                                                        title="@T["NewInvoice_Remove"]" aria-label="@T["NewInvoice_Remove"]">
                                                     &times;
                                                 </button>
                                             </td>
@@ -174,10 +175,10 @@
 
                 <div class="card">
                     <div class="card-body">
-                        <label class="form-label">Notes</label>
+                        <label class="form-label">@T["NewInvoice_Notes"]</label>
                         <textarea class="form-control" rows="2" 
                                   @bind="factura.Notes"
-                                  placeholder="Notes adicionales (opcional)"></textarea>
+                                  placeholder="@T["NewInvoice_NotesPlaceholder"]"></textarea>
                     </div>
                 </div>
             </div>
@@ -185,38 +186,38 @@
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">Totales</h5>
+                        <h5 class="mb-0">@T["NewInvoice_Totals"]</h5>
                     </div>
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal:</span>
+                            <span>@T["Label_Subtotal"]</span>
                             <span class="text-nowrap">@subtotal.ToString("C2")</span>
                         </div>
                         
                         @if (factura.DiscountPercent > 0)
                         {
                             <div class="d-flex justify-content-between mb-2 text-danger">
-                                <span>Descuento (@factura.DiscountPercent%):</span>
+                                <span>@T["NewInvoice_DiscountPct", factura.DiscountPercent]</span>
                                 <span class="text-nowrap">-@descuento.ToString("C2")</span>
                             </div>
                         }
                         
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal Neto:</span>
+                            <span>@T["NewInvoice_NetSubtotal"]</span>
                             <span class="text-nowrap">@subtotalNeto.ToString("C2")</span>
                         </div>
                         
                         @if (factura.InvoiceType == "A")
                         {
                             <div class="d-flex justify-content-between mb-2">
-                                <span>IVA (@ivaPorcentaje%):</span>
+                                <span>@T["NewInvoice_VatPct", ivaPorcentaje]</span>
                                 <span class="text-nowrap">@iva.ToString("C2")</span>
                             </div>
                             
                             @if (iibb > 0)
                             {
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>IIBB (@iibbDefaultPorcentaje%):</span>
+                                    <span>@T["NewInvoice_IibbPct", iibbDefaultPorcentaje]</span>
                                     <span class="text-nowrap">@iibb.ToString("C2")</span>
                                 </div>
                             }
@@ -224,14 +225,14 @@
                         else
                         {
                             <div class="d-flex justify-content-between mb-2 text-muted">
-                                <span>IVA Contenido:</span>
+                                <span>@T["NewInvoice_IncludedVat"]</span>
                                 <span class="text-nowrap">@IncludedVAT.ToString("C2")</span>
                             </div>
                         }
                         
                         <hr />
                         <div class="d-flex justify-content-between">
-                            <h5>TOTAL:</h5>
+                            <h5>@T["Label_Total"]</h5>
                             <h5 class="text-primary text-nowrap">@total.ToString("C2")</h5>
                         </div>
                         
@@ -239,14 +240,14 @@
                         {
                             <hr />
                             <small class="text-muted">
-                                <strong>Invoice A:</strong> Precio neto + IVA discriminado
+                                <strong>@T["NewInvoice_NoteALabel"]</strong> @T["NewInvoice_NoteAText"]
                             </small>
                         }
                         else
                         {
                             <hr />
                             <small class="text-muted">
-                                <strong>Invoice B:</strong> Precio final (IVA incluido)
+                                <strong>@T["NewInvoice_NoteBLabel"]</strong> @T["NewInvoice_NoteBText"]
                             </small>
                         }
                     </div>
@@ -256,15 +257,15 @@
                 {
                     <div class="card mt-3">
                         <div class="card-header">
-                            <h6 class="mb-0">Customer Seleccionado</h6>
+                            <h6 class="mb-0">@T["NewInvoice_SelectedCustomer"]</h6>
                         </div>
                         <div class="card-body">
                             <p class="mb-1"><strong>@clienteSeleccionado.CompanyName</strong></p>
-                            <p class="mb-1"><small>CUIT: @clienteSeleccionado.CUIT</small></p>
-                            <p class="mb-1"><small>Cond. IVA: @clienteSeleccionado.TaxConditionCode</small></p>
+                            <p class="mb-1"><small>@T["NewInvoice_CuitLine", clienteSeleccionado.CUIT ?? ""]</small></p>
+                            <p class="mb-1"><small>@T["NewInvoice_VatCondition", clienteSeleccionado.TaxConditionCode ?? ""]</small></p>
                             @if (clienteSeleccionado.DiscountPercent > 0)
                             {
-                                <p class="mb-0"><small class="text-success">Descuento cliente: @clienteSeleccionado.DiscountPercent%</small></p>
+                                <p class="mb-0"><small class="text-success">@T["NewInvoice_CustomerDiscount", clienteSeleccionado.DiscountPercent]</small></p>
                             }
                         </div>
                     </div>
@@ -274,7 +275,7 @@
                     <button class="btn btn-success btn-lg" 
                             disabled="@(!puedeGuardar)"
                             @onclick="Guardar">
-                        @(guardando ? "Guardando..." : "Guardar Invoice")
+                        @(guardando ? T["NewInvoice_Saving"] : T["NewInvoice_Save"])
                     </button>
                 </div>
                 
@@ -286,10 +287,10 @@
                     @if (!string.IsNullOrWhiteSpace(paymentPreloadUrl))
                     {
                         <div class="alert alert-success mt-3">
-                            Factura guardada correctamente. ¿Querés registrar el cobro ahora?
+                            @T["NewInvoice_Saved"]
                             <div class="mt-2 d-flex gap-2">
-                                <button class="btn btn-success btn-sm" @onclick="RegisterPayment">Registrar cobro / pago</button>
-                                <button class="btn btn-outline-secondary btn-sm" @onclick="GoToInvoices">No, volver a facturas</button>
+                                <button class="btn btn-success btn-sm" @onclick="RegisterPayment">@T["NewInvoice_RegisterPayment"]</button>
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="GoToInvoices">@T["NewInvoice_BackToInvoices"]</button>
                             </div>
                         </div>
                 }
@@ -494,7 +495,7 @@
             
             if (!itemsValidos.Any())
             {
-                mensajeError = "Debe agregar al menos un producto";
+                mensajeError = T["NewInvoice_ErrNoProduct"];
                 guardando = false;
                 return;
             }
@@ -515,12 +516,12 @@
             }
             else
             {
-                mensajeError = "Error al guardar la factura";
+                mensajeError = T["NewInvoice_ErrSave"];
             }
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error: {ex.Message}";
+            mensajeError = T["NewInvoice_ErrGeneric", ex.Message];
         }
         finally
         {

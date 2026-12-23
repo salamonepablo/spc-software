@@ -7,18 +7,19 @@
 @using SPC.Web.Components.Shared
 @using SPC.Web.Components.Payments
 @inject IApiService Api
+@inject IStringLocalizer<InvoicesResource> T
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PageTitle>Invoices - SPC</PageTitle>
+<PageTitle>@T["List_Title"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Invoices</h3>
+        <h3 class="mb-0">@T["List_Title"]</h3>
         <div class="text-muted">
             @if (totalInvoices > 0)
             {
-                <span>@totalInvoices facturas en el sistema</span>
+                <span>@T["List_Count", totalInvoices]</span>
             }
         </div>
     </div>
@@ -30,36 +31,36 @@
             <div class="col-md-3">
                 <div class="card bg-primary text-white">
                     <div class="card-body">
-                        <h6 class="card-title opacity-75">Hoy</h6>
+                        <h6 class="card-title opacity-75">@T["Summary_Today"]</h6>
                         <h3 class="mb-0 text-nowrap">@resumen.MontoHoy.ToString("C0")</h3>
-                        <small>@resumen.InvoicesHoy facturas</small>
+                        <small>@T["Summary_InvoicesCount", resumen.InvoicesHoy]</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card bg-success text-white">
                     <div class="card-body">
-                        <h6 class="card-title opacity-75">Este Mes</h6>
+                        <h6 class="card-title opacity-75">@T["Summary_Month"]</h6>
                         <h3 class="mb-0 text-nowrap">@resumen.MontoMes.ToString("C0")</h3>
-                        <small>@resumen.InvoicesMes facturas</small>
+                        <small>@T["Summary_InvoicesCount", resumen.InvoicesMes]</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card bg-info text-white">
                     <div class="card-body">
-                        <h6 class="card-title opacity-75">Este Año</h6>
+                        <h6 class="card-title opacity-75">@T["Summary_Year"]</h6>
                         <h3 class="mb-0 text-nowrap">@resumen.MontoAnio.ToString("C0")</h3>
-                        <small>total acumulado</small>
+                        <small>@T["Summary_Accumulated"]</small>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="card bg-secondary text-white">
                     <div class="card-body">
-                        <h6 class="card-title opacity-75">Total Historico</h6>
+                        <h6 class="card-title opacity-75">@T["Summary_Historic"]</h6>
                         <h3 class="mb-0 text-nowrap">@resumen.TotalInvoices.ToString("N0")</h3>
-                        <small>facturas emitidas</small>
+                        <small>@T["Summary_Issued"]</small>
                     </div>
                 </div>
             </div>
@@ -73,30 +74,30 @@
                     <div class="input-group">
                         <input type="text" 
                                class="form-control" 
-                               placeholder="Buscar por numero, cliente o CUIT..."
+                               placeholder="@T["Filter_SearchPlaceholder"]"
                                @bind="searchTerm"
                                @bind:event="oninput"
                                @onkeyup="HandleSearchKeyUp" />
                         <button class="btn btn-outline-secondary" type="button" @onclick="Search">
-                            Buscar
+                            @T["Filter_Search"]
                         </button>
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="input-group">
-                        <span class="input-group-text">Desde</span>
+                        <span class="input-group-text">@T["Filter_From"]</span>
                         <input type="date" class="form-control" @bind="fechaDesde" />
                     </div>
                 </div>
                 <div class="col-md-3">
                     <div class="input-group">
-                        <span class="input-group-text">Hasta</span>
+                        <span class="input-group-text">@T["Filter_To"]</span>
                         <input type="date" class="form-control" @bind="fechaHasta" />
                     </div>
                 </div>
                 <div class="col-md-2">
                     <button class="btn btn-primary w-100" @onclick="FilterByDate">
-                        Filtrar
+                        @T["Filter_Apply"]
                     </button>
                 </div>
             </div>
@@ -105,12 +106,12 @@
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando facturas..." />
+        <LoadingSpinner Message="@T["List_Loading"]" />
     }
     else if (facturas == null || facturas.Count == 0)
     {
         <div class="alert alert-info">
-            No se encontraron facturas con los criterios seleccionados.
+            @T["List_Empty"]
         </div>
     }
     else
@@ -121,14 +122,14 @@
                     <table class="table table-striped table-hover mb-0">
                         <thead class="table-dark">
                             <tr>
-                                <th>Numero</th>
-                                <th>Fecha</th>
-                                <th>Customer</th>
-                                <th>CUIT</th>
-                                <th class="text-end">Total</th>
-                                <th>CAE</th>
-                                <th>Estado</th>
-                                <th style="width: 100px;">Acciones</th>
+                                <th>@T["Col_Number"]</th>
+                                <th>@T["Col_Date"]</th>
+                                <th>@T["Col_Customer"]</th>
+                                <th>@T["Col_CUIT"]</th>
+                                <th class="text-end">@T["Col_Total"]</th>
+                                <th>@T["Col_CAE"]</th>
+                                <th>@T["Col_Status"]</th>
+                                <th style="width: 100px;">@T["Col_Actions"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -138,7 +139,7 @@
                                     <td>
                                         <strong>@factura.NumeroCompleto</strong>
                                     </td>
-                                    <td>@factura.InvoiceDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@factura.InvoiceDate.ToString("d")</td>
                                     <td>
                                         @factura.CustomerCompanyName
                                     </td>
@@ -159,18 +160,18 @@
                                     <td>
                                         @if (factura.IsVoided)
                                         {
-                                            <span class="badge bg-danger">IsVoided</span>
+                                            <span class="badge bg-danger">@T["Status_Voided"]</span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-success">OK</span>
+                                            <span class="badge bg-success">@T["Status_Ok"]</span>
                                         }
                                     </td>
                                     <td>
                                         <button class="btn btn-sm btn-outline-primary" 
                                                 @onclick="() => VerDetalle(factura.Id)"
-                                                title="Ver detalle">
-                                            Ver
+                                                title="@T["Action_ViewDetail"]">
+                                            @T["Action_View"]
                                         </button>
                                     </td>
                                 </tr>
@@ -183,9 +184,9 @@
             {
                 <div class="card-footer">
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="text-muted">Mostrando @facturas.Count facturas</span>
+                        <span class="text-muted">@T["List_Showing", facturas.Count]</span>
                         <button class="btn btn-outline-primary" @onclick="LoadMore">
-                            Cargar mas...
+                            @T["List_LoadMore"]
                         </button>
                     </div>
                 </div>
@@ -201,20 +202,20 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Invoice @facturaSeleccionada.NumeroCompleto</h5>
-                    <button type="button" class="btn-close" @onclick="CerrarDetalle"></button>
+                    <h5 class="modal-title">@T["Detail_Title", facturaSeleccionada.NumeroCompleto]</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarDetalle" aria-label="@L["Common_Close"]"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <p><strong>Customer:</strong> @facturaSeleccionada.CustomerCompanyName</p>
-                            <p><strong>CUIT:</strong> @(facturaSeleccionada.CustomerCUIT ?? "-")</p>
+                            <p><strong>@T["Label_Customer"]</strong> @facturaSeleccionada.CustomerCompanyName</p>
+                            <p><strong>@T["Label_CUIT"]</strong> @(facturaSeleccionada.CustomerCUIT ?? "-")</p>
                         </div>
                         <div class="col-md-6 text-end">
-                            <p><strong>Fecha:</strong> @facturaSeleccionada.InvoiceDate.ToString("dd/MM/yyyy")</p>
+                            <p><strong>@T["Label_Date"]</strong> @facturaSeleccionada.InvoiceDate.ToString("d")</p>
                             @if (facturaSeleccionada.TieneCAE)
                             {
-                                <p><strong>CAE:</strong> @facturaSeleccionada.CAE</p>
+                                <p><strong>@T["Label_CAE"]</strong> @facturaSeleccionada.CAE</p>
                             }
                         </div>
                     </div>
@@ -224,11 +225,11 @@
                     <table class="table table-sm">
                         <thead class="table-light">
                             <tr>
-                                <th>Code</th>
-                                <th>Description</th>
-                                <th class="text-end">Cant.</th>
-                                <th class="text-end">Precio</th>
-                                <th class="text-end">Subtotal</th>
+                                <th>@T["Col_Code"]</th>
+                                <th>@T["Col_Description"]</th>
+                                <th class="text-end">@T["Col_Qty"]</th>
+                                <th class="text-end">@T["Col_Price"]</th>
+                                <th class="text-end">@T["Col_Subtotal"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -245,39 +246,39 @@
                         </tbody>
                         <tfoot class="table-light">
                             <tr>
-                                <td colspan="4" class="text-end"><strong>Subtotal:</strong></td>
+                                <td colspan="4" class="text-end"><strong>@T["Label_Subtotal"]</strong></td>
                                 <td class="text-end text-nowrap">@facturaSeleccionada.Subtotal.ToString("C2")</td>
                             </tr>
                             @if (facturaSeleccionada.VATAmount > 0)
                             {
                                 <tr>
-                                    <td colspan="4" class="text-end">IVA discriminado:</td>
+                                    <td colspan="4" class="text-end">@T["Label_VatItemized"]</td>
                                     <td class="text-end text-nowrap">@facturaSeleccionada.VATAmount.ToString("C2")</td>
                                 </tr>
                             }
                             @if (facturaSeleccionada.IncludedVAT > 0)
                             {
                                 <tr>
-                                    <td colspan="4" class="text-end">IVA incluido:</td>
+                                    <td colspan="4" class="text-end">@T["Label_VatIncluded"]</td>
                                     <td class="text-end text-nowrap">@facturaSeleccionada.IncludedVAT.ToString("C2")</td>
                                 </tr>
                             }
                             @if (facturaSeleccionada.IIBBPerceptionAmount > 0)
                             {
                                 <tr>
-                                    <td colspan="4" class="text-end">Percepción IIBB:</td>
+                                    <td colspan="4" class="text-end">@T["Label_Iibb"]</td>
                                     <td class="text-end text-nowrap">@facturaSeleccionada.IIBBPerceptionAmount.ToString("C2")</td>
                                 </tr>
                             }
                             @if (facturaSeleccionada.DiscountAmount > 0)
                             {
                                 <tr>
-                                <td colspan="4" class="text-end">Descuento:</td>
+                                <td colspan="4" class="text-end">@T["Label_Discount"]</td>
                                 <td class="text-end text-danger text-nowrap">-@facturaSeleccionada.DiscountAmount.ToString("C2")</td>
                                 </tr>
                             }
                             <tr class="table-primary">
-                                <td colspan="4" class="text-end"><strong>TOTAL:</strong></td>
+                                <td colspan="4" class="text-end"><strong>@T["Label_Total"]</strong></td>
                                 <td class="text-end text-nowrap"><strong>@facturaSeleccionada.Total.ToString("C2")</strong></td>
                             </tr>
                         </tfoot>
@@ -288,11 +289,11 @@
                     {
                         <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
                             <Authorized>
-                                <button type="button" class="btn btn-outline-primary" @onclick="CrearRemito">Crear remito</button>
+                                <button type="button" class="btn btn-outline-primary" @onclick="CrearRemito">@T["Detail_CreateDeliveryNote"]</button>
                             </Authorized>
                         </AuthorizeView>
                     }
-                    <button type="button" class="btn btn-secondary" @onclick="CerrarDetalle">Cerrar</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CerrarDetalle">@L["Common_Close"]</button>
                 </div>
             </div>
         </div>
