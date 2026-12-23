@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,7 +15,8 @@ namespace SPC.Tests.Infrastructure;
 
 /// <summary>
 /// Custom WebApplicationFactory for integration tests.
-/// Uses InMemory database instead of SQL Server.
+/// Uses InMemory database instead of SQL Server for business data; the Identity store uses a shared-cache SQLite
+/// in-memory database because it relies on relational conditional updates (ExecuteUpdate).
 /// Each test class gets a fresh database instance.
 /// </summary>
 public class SPCWebApplicationFactory : WebApplicationFactory<Program>
@@ -25,6 +27,36 @@ public class SPCWebApplicationFactory : WebApplicationFactory<Program>
     public const string TestJwtSigningKey = "spc-tests-only-jwt-signing-key-0123456789abcdef";
 
     private readonly string _databaseName = $"SPCTestDb_{Guid.NewGuid()}";
+    private SqliteConnection? _identityKeepAlive;
+
+    private string IdentityConnectionString => $"Data Source={_databaseName}_Identity;Mode=Memory;Cache=Shared";
+
+    /// <summary>
+    /// Opens the connection that keeps the shared in-memory Identity database alive and creates its schema.
+    /// </summary>
+    private void EnsureIdentityDatabase()
+    {
+        if (_identityKeepAlive is not null)
+        {
+            return;
+        }
+
+        _identityKeepAlive = new SqliteConnection(IdentityConnectionString);
+        _identityKeepAlive.Open();
+        using var identityDb = new SPCIdentityDbContext(
+            new DbContextOptionsBuilder<SPCIdentityDbContext>().UseSqlite(IdentityConnectionString).Options);
+        identityDb.Database.EnsureCreated();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing)
+        {
+            _identityKeepAlive?.Dispose();
+            _identityKeepAlive = null;
+        }
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -60,10 +92,11 @@ public class SPCWebApplicationFactory : WebApplicationFactory<Program>
                 options.UseInMemoryDatabase(_databaseName);
             });
 
-            // Identity store gets its own InMemory database (separate context, like production)
+            // Identity store gets its own relational database (separate context, like production)
+            EnsureIdentityDatabase();
             services.AddDbContext<SPCIdentityDbContext>(options =>
             {
-                options.UseInMemoryDatabase($"{_databaseName}_Identity");
+                options.UseSqlite(IdentityConnectionString);
             });
 
             // Test-only authentication: Admin by default from headers, real JWT for bearer tokens and /api/auth
