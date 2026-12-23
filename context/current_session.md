@@ -5,6 +5,12 @@
 **Version:** 1.0.0
 **Latest feature:** Security baseline T8 verified on SPC TEST (browser + restricted SQL login) with four security fixes; T7/T9 native review still blocked by provider preparation failure. See `odd/tasks/security-baseline.md` and `context/session_2026-12.md`.
 
+## Security follow-ups T11/T12 — 2026-12-23
+
+- T11 `aee567b`: SQL Server integration test for concurrent refresh rotation (scratch database per run, 20 iterations, proven RED without the claim predicate). Suite 939/0 with `SPC_REMITO_TEST_CONNECTION`, 933 passed / 6 skipped without it.
+- T12 `f683474`: `scripts/sql/runtime-grants.sql` with object-level grants for `spc_runtime_role`; applied on SPC TEST; cold start and an authenticated Ventas flow (read, customer create/update/soft-delete, 2FA setup, refresh, logout) without SQL permission errors. `spc_runtime_t8` password was reset (not stored in the repo).
+- Native review approved (lineage `review-2dd876ce4a506be3`); three advisories in `docs/backlog.md`. Remaining runtime proof: invoice/payment/delivery-note/stock writes under the restricted login.
+
 ## Security Baseline T8 — verification and fixes — 2026-12-23
 
 - Runtime on Docker `SPC TEST` (server `09b5ac392dbd`): restricted login `spc_runtime_t8` (schema-level CRUD on `dbo`/`auth`, no DDL, not sysadmin) cold-started the API with migrations current; roles seeded; bootstrap admin `pablo` created (forced password change verified). Browser checks in Gentle Shell: circuit data, PDF proxy, mid-circuit 401 redirect, `/account` QR, users page; API script: 401/403 matrix, refresh rotation/reuse, 2FA and remembered device. Evidence in `odd/tasks/security-baseline.md` L25.

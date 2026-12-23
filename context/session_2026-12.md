@@ -38,3 +38,13 @@
 - **Validation:** Restricted-login cold start OK; browser checks (circuit, PDF proxy, 401 redirect, QR, CSP without violations, 404 nonce, logout revocation) OK; independent verify approved T8a/T8c/T8d and the T8b follow-up fix.
 - **Commits:** `701aca0`, `2685976`, `80acb13`, `5907fc4`, `cba42c3` on `feature/security-baseline`; not pushed.
 - **Follow-ups:** T7/T9 native review still blocked by the provider; Ventas may create vendedores (scope decision); Customers page English labels; per-object runtime grants; real SQL Server concurrency test for refresh rotation. Test data in `SPC TEST`: user `consulta.t8`, login `spc_runtime_t8`.
+
+### 2026-12-23 — Security follow-ups T11/T12
+
+- **Scope:** Real SQL Server regression test for refresh-token rotation; per-object runtime grants for the serving API.
+- **Files changed:** `SPC.Tests/Integration/RefreshTokenRotationSqlServerTests.cs`, `scripts/sql/runtime-grants.sql`, `docs/deployment-security.md`, `docs/backlog.md`.
+- **Architectural impact:** No application code change. Deployment guidance now ships a grants script; the runtime role holds object-level permissions only.
+- **Tests added/updated:** One SQL Server integration test (skipped without `SPC_REMITO_TEST_CONNECTION`), RED proven with the claim predicate removed.
+- **Validation:** Suite 939/0 with SQL Server; restricted-login cold start and authenticated flow on SPC TEST; native review approved with three advisories.
+- **Commits:** `aee567b`, `f683474`, plus this log commit; pushed to `main`.
+- **Follow-ups:** See `docs/backlog.md` (grants script hardening, scratch database cleanup on init failure, runtime proof of the remaining write grants, multi-language UI).
