@@ -7,15 +7,17 @@ internal sealed class PublicWebAsset;
 
 internal sealed class WebResponseHardening(RequestDelegate next)
 {
-    // Blazor emits an inline import map and the existing pages use inline styles.
-    private const string HtmlPolicy =
+    // Inline scripts (Blazor's import map) are allowed only with the per-request nonce; the existing pages
+    // still use inline styles.
+    internal static string HtmlPolicy(string nonce) =>
         "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; " +
-        "form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+        $"form-action 'self'; script-src 'self' 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; " +
         "img-src 'self' data:; connect-src 'self'";
 
     public Task InvokeAsync(HttpContext context)
     {
         var publicAsset = context.GetEndpoint()?.Metadata.GetMetadata<PublicWebAsset>() is not null;
+        var nonce = context.RequestServices.GetRequiredService<CspNonce>().Value;
         context.Response.OnStarting(() =>
         {
             var response = context.Response;
@@ -25,7 +27,9 @@ internal sealed class WebResponseHardening(RequestDelegate next)
                 && contentType.Split(';', 2)[0].Trim().Equals("text/html", StringComparison.OrdinalIgnoreCase))
             {
                 response.Headers[HeaderNames.XFrameOptions] = "DENY";
-                response.Headers.Append(HeaderNames.ContentSecurityPolicy, HtmlPolicy);
+                // Replace, not append: interactive server rendering adds its own "frame-ancestors 'self'" policy
+                // and browsers enforce every CSP header, so the response must carry exactly this one.
+                response.Headers[HeaderNames.ContentSecurityPolicy] = HtmlPolicy(nonce);
             }
 
             if (!publicAsset || response.Headers.ContainsKey(HeaderNames.SetCookie))
