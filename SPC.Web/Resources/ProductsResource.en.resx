@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Products</value></data>
+  <data name="New" xml:space="preserve"><value>New product</value></data>
+  <data name="NewShort" xml:space="preserve"><value>New</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditTitle" xml:space="preserve"><value>Edit product</value></data>
+  <data name="EditHeading" xml:space="preserve"><value>Edit product: {0}</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search by code or description...</value></data>
+  <data name="Found" xml:space="preserve"><value>{0} product(s) found</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading products...</value></data>
+  <data name="LoadingOne" xml:space="preserve"><value>Loading product...</value></data>
+  <data name="Empty" xml:space="preserve"><value>No products registered.</value></data>
+  <data name="CreateFirst" xml:space="preserve"><value>Create the first one</value></data>
+  <data name="NoMatches" xml:space="preserve"><value>No products found matching "{0}"</value></data>
+  <data name="Column_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Column_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Column_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Column_SalePrice" xml:space="preserve"><value>Sale price</value></data>
+  <data name="Column_Vat" xml:space="preserve"><value>VAT %</value></data>
+  <data name="Column_Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Supplier" xml:space="preserve"><value>Supp.: {0}</value></data>
+  <data name="DeleteTitle" xml:space="preserve"><value>Delete product</value></data>
+  <data name="DeleteMessage" xml:space="preserve"><value>Are you sure you want to delete product "{0} - {1}"? This action cannot be undone.</value></data>
+  <data name="Deleted" xml:space="preserve"><value>Product "{0}" deleted successfully.</value></data>
+  <data name="DeleteFailed" xml:space="preserve"><value>Could not delete the product. Please try again.</value></data>
+  <data name="NotFoundTitle" xml:space="preserve"><value>Product not found</value></data>
+  <data name="NotFoundText" xml:space="preserve"><value>The requested product does not exist or was deleted.</value></data>
+  <data name="BackToList" xml:space="preserve"><value>Back to Products</value></data>
+  <data name="Section_Details" xml:space="preserve"><value>Product details</value></data>
+  <data name="Section_PricesStock" xml:space="preserve"><value>Prices and stock</value></data>
+  <data name="Field_Code" xml:space="preserve"><value>Code *</value></data>
+  <data name="Field_SupplierCode" xml:space="preserve"><value>Supplier code</value></data>
+  <data name="Field_Description" xml:space="preserve"><value>Description *</value></data>
+  <data name="Field_Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Field_UnitOfMeasure" xml:space="preserve"><value>Unit of measure</value></data>
+  <data name="Field_CostPrice" xml:space="preserve"><value>Cost price</value></data>
+  <data name="Field_SalePrice" xml:space="preserve"><value>Sale price</value></data>
+  <data name="Field_Vat" xml:space="preserve"><value>VAT %</value></data>
+  <data name="Field_MinimumStock" xml:space="preserve"><value>Minimum stock</value></data>
+  <data name="Field_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Select" xml:space="preserve"><value>-- Select --</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="CreateFailed" xml:space="preserve"><value>Could not create the product. Check the data and try again.</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Could not update the product. Check the data and try again.</value></data>
+  <data name="Updated" xml:space="preserve"><value>Product updated successfully.</value></data>
+  <data name="Error" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Validation_CodeRequired" xml:space="preserve"><value>Code is required</value></data>
+  <data name="Validation_DescriptionRequired" xml:space="preserve"><value>Description is required</value></data>
+  <data name="Validation_MaxLength" xml:space="preserve"><value>Maximum {0} characters</value></data>
+  <data name="Validation_NonNegative" xml:space="preserve"><value>Must be greater than or equal to 0</value></data>
+  <data name="Validation_Percent" xml:space="preserve"><value>Must be between 0 and 100</value></data>
+  <data name="Validation_Email" xml:space="preserve"><value>Invalid email</value></data>
+</root>

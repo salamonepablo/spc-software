@@ -3,35 +3,36 @@
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @inject IApiService Api
+@inject IStringLocalizer<ProductsResource> T
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 @attribute [Authorize(Policy = Policies.WriteAccess)]
 
-<PageTitle>Editar Product - SPC</PageTitle>
+<PageTitle>@T["EditTitle"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/productos">Products</a></li>
-            <li class="breadcrumb-item active">Editar</li>
+            <li class="breadcrumb-item"><a href="/productos">@T["Title"]</a></li>
+            <li class="breadcrumb-item active">@T["Edit"]</li>
         </ol>
     </nav>
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando producto..." />
+        <LoadingSpinner Message="@T["LoadingOne"]" />
     }
     else if (notFound)
     {
         <div class="alert alert-warning">
-            <h4>Product no encontrado</h4>
-            <p>El producto solicitado no existe o fue eliminado.</p>
-            <a href="/productos" class="btn btn-primary">Volver a Products</a>
+            <h4>@T["NotFoundTitle"]</h4>
+            <p>@T["NotFoundText"]</p>
+            <a href="/productos" class="btn btn-primary">@T["BackToList"]</a>
         </div>
     }
     else
     {
-        <h4 class="fw-bold mb-4">Editar Product: @originalCodigo</h4>
+        <h4 class="fw-bold mb-4">@T["EditHeading", originalCodigo]</h4>
 
         @if (errorMessage != null)
         {
@@ -54,31 +55,31 @@
                     
                     <div class="row">
                         <div class="col-md-6">
-                            <h5 class="mb-3">Datos del Product</h5>
+                            <h5 class="mb-3">@T["Section_Details"]</h5>
                             
                             <div class="row">
                                 <div class="col-md-4 mb-3">
-                                    <label for="Code" class="form-label">Código *</label>
+                                    <label for="Code" class="form-label">@T["Field_Code"]</label>
                                     <InputText id="Code" class="form-control" @bind-Value="producto.Code" />
-                                    <ValidationMessage For="() => producto.Code" class="text-danger" />
+                                    <ProductFieldMessage For="() => producto.Code" />
                                 </div>
                                 <div class="col-md-8 mb-3">
-                                    <label for="SupplierCode" class="form-label">Código Proveedor</label>
+                                    <label for="SupplierCode" class="form-label">@T["Field_SupplierCode"]</label>
                                     <InputText id="SupplierCode" class="form-control" @bind-Value="producto.SupplierCode" />
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="Description" class="form-label">Descripción *</label>
+                                <label for="Description" class="form-label">@T["Field_Description"]</label>
                                 <InputText id="Description" class="form-control" @bind-Value="producto.Description" />
-                                <ValidationMessage For="() => producto.Description" class="text-danger" />
+                                <ProductFieldMessage For="() => producto.Description" />
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="rubro" class="form-label">Category</label>
+                                    <label for="rubro" class="form-label">@T["Field_Category"]</label>
                                     <InputSelect id="rubro" class="form-select" @bind-Value="producto.CategoryId">
-                                        <option value="">-- Seleccionar --</option>
+                                        <option value="">@T["Select"]</option>
                                         @foreach (var rubro in rubros)
                                         {
                                             <option value="@rubro.Id">@rubro.Name</option>
@@ -86,9 +87,9 @@
                                     </InputSelect>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="unidadMedida" class="form-label">Unidad de Medida</label>
+                                    <label for="unidadMedida" class="form-label">@T["Field_UnitOfMeasure"]</label>
                                     <InputSelect id="unidadMedida" class="form-select" @bind-Value="producto.UnitOfMeasureId">
-                                        <option value="">-- Seleccionar --</option>
+                                        <option value="">@T["Select"]</option>
                                         @foreach (var um in UnitsOfMeasure)
                                         {
                                             <option value="@um.Id">@um.Name (@um.Code)</option>
@@ -99,47 +100,47 @@
                         </div>
 
                         <div class="col-md-6">
-                            <h5 class="mb-3">Precios y Stock</h5>
+                            <h5 class="mb-3">@T["Section_PricesStock"]</h5>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="CostPrice" class="form-label">Precio Costo</label>
+                                    <label for="CostPrice" class="form-label">@T["Field_CostPrice"]</label>
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <InputNumber id="CostPrice" class="form-control" @bind-Value="producto.CostPrice" />
                                     </div>
-                                    <ValidationMessage For="() => producto.CostPrice" class="text-danger" />
+                                    <ProductFieldMessage For="() => producto.CostPrice" />
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="SalePrice" class="form-label">Precio Venta</label>
+                                    <label for="SalePrice" class="form-label">@T["Field_SalePrice"]</label>
                                     <div class="input-group">
                                         <span class="input-group-text">$</span>
                                         <InputNumber id="SalePrice" class="form-control" @bind-Value="producto.SalePrice" />
                                     </div>
-                                    <ValidationMessage For="() => producto.SalePrice" class="text-danger" />
+                                    <ProductFieldMessage For="() => producto.SalePrice" />
                                 </div>
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="VATPercent" class="form-label">% IVA</label>
+                                    <label for="VATPercent" class="form-label">@T["Field_Vat"]</label>
                                     <div class="input-group">
                                         <InputNumber id="VATPercent" class="form-control" @bind-Value="producto.VATPercent" />
                                         <span class="input-group-text">%</span>
                                     </div>
-                                    <ValidationMessage For="() => producto.VATPercent" class="text-danger" />
+                                    <ProductFieldMessage For="() => producto.VATPercent" />
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="MinimumStock" class="form-label">Stock Mínimo</label>
+                                    <label for="MinimumStock" class="form-label">@T["Field_MinimumStock"]</label>
                                     <InputNumber id="MinimumStock" class="form-control" @bind-Value="producto.MinimumStock" />
-                                    <ValidationMessage For="() => producto.MinimumStock" class="text-danger" />
+                                    <ProductFieldMessage For="() => producto.MinimumStock" />
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="Notes" class="form-label">Notes</label>
+                                <label for="Notes" class="form-label">@T["Field_Notes"]</label>
                                 <InputTextArea id="Notes" class="form-control" rows="3" @bind-Value="producto.Notes" />
-                                <ValidationMessage For="() => producto.Notes" class="text-danger" />
+                                <ProductFieldMessage For="() => producto.Notes" />
                             </div>
                         </div>
                     </div>
@@ -147,13 +148,13 @@
                     <hr />
 
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="/productos" class="btn btn-secondary">Cancelar</a>
+                        <a href="/productos" class="btn btn-secondary">@L["Common_Cancel"]</a>
                         <button type="submit" class="btn btn-primary" disabled="@saving">
                             @if (saving)
                             {
                                 <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                             }
-                            Guardar Cambios
+                            @T["SaveChanges"]
                         </button>
                     </div>
                 </EditForm>
@@ -233,17 +234,17 @@
 
             if (success)
             {
-                successMessage = "Product actualizado correctamente.";
+                successMessage = T["Updated"];
                 originalCodigo = producto.Code;
             }
             else
             {
-                errorMessage = "Error al actualizar el producto. Verifique los datos e intente nuevamente.";
+                errorMessage = T["UpdateFailed"];
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error: {ex.Message}";
+            errorMessage = T["Error", ex.Message];
         }
         finally
         {

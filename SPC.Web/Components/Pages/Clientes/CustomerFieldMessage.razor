@@ -1,0 +1,55 @@
+@* Like ValidationMessage, but the request DTOs carry Spanish messages in their attributes: the known ones are shown
+   in the request language (DtoValidationTexts); any other message is shown as it is. *@
+@typeparam TValue
+@implements IDisposable
+@inject IStringLocalizer<CustomersResource> T
+
+@foreach (var message in CurrentMessages())
+{
+    <div class="validation-message text-danger">@DtoValidationTexts.Translate(T, message)</div>
+}
+
+@code {
+    private EditContext? _editContext;
+
+    [CascadingParameter]
+    private EditContext? CurrentEditContext { get; set; }
+
+    [Parameter, EditorRequired]
+    public System.Linq.Expressions.Expression<Func<TValue>>? For { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (CurrentEditContext is null)
+        {
+            throw new InvalidOperationException($"{nameof(CustomerFieldMessage<TValue>)} requires a cascading EditContext.");
+        }
+
+        if (!ReferenceEquals(_editContext, CurrentEditContext))
+        {
+            if (_editContext is not null)
+            {
+                _editContext.OnValidationStateChanged -= HandleValidationStateChanged;
+            }
+
+            _editContext = CurrentEditContext;
+            _editContext.OnValidationStateChanged += HandleValidationStateChanged;
+        }
+    }
+
+    private IEnumerable<string> CurrentMessages() =>
+        _editContext is null || For is null
+            ? []
+            : _editContext.GetValidationMessages(FieldIdentifier.Create(For));
+
+    private void HandleValidationStateChanged(object? sender, ValidationStateChangedEventArgs args) =>
+        InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        if (_editContext is not null)
+        {
+            _editContext.OnValidationStateChanged -= HandleValidationStateChanged;
+        }
+    }
+}

@@ -3,35 +3,36 @@
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @inject IApiService Api
+@inject IStringLocalizer<CustomersResource> T
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 @attribute [Authorize(Policy = Policies.WriteAccess)]
 
-<PageTitle>Editar Customer - SPC</PageTitle>
+<PageTitle>@T["EditTitle"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="/clientes">Customers</a></li>
-            <li class="breadcrumb-item active">Editar</li>
+            <li class="breadcrumb-item"><a href="/clientes">@T["Title"]</a></li>
+            <li class="breadcrumb-item active">@T["Edit"]</li>
         </ol>
     </nav>
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando cliente..." />
+        <LoadingSpinner Message="@T["LoadingOne"]" />
     }
     else if (notFound)
     {
         <div class="alert alert-warning">
-            <h4>Customer no encontrado</h4>
-            <p>El cliente solicitado no existe o fue eliminado.</p>
-            <a href="/clientes" class="btn btn-primary">Volver a Customers</a>
+            <h4>@T["NotFoundTitle"]</h4>
+            <p>@T["NotFoundText"]</p>
+            <a href="/clientes" class="btn btn-primary">@T["BackToList"]</a>
         </div>
     }
     else
     {
-        <h3 class="mb-4">Editar Customer: @originalName</h3>
+        <h3 class="mb-4">@T["EditHeading", originalName]</h3>
 
         @if (errorMessage != null)
         {
@@ -54,29 +55,29 @@
                     
                     <div class="row">
                         <div class="col-md-6">
-                            <h5 class="mb-3">Datos Principales</h5>
+                            <h5 class="mb-3">@T["Section_Main"]</h5>
                             
                             <div class="mb-3">
-                                <label for="CompanyName" class="form-label">Razón Social *</label>
+                                <label for="CompanyName" class="form-label">@T["Field_CompanyName"]</label>
                                 <InputText id="CompanyName" class="form-control" @bind-Value="cliente.CompanyName" />
-                                <ValidationMessage For="() => cliente.CompanyName" class="text-danger" />
+                                <CustomerFieldMessage For="() => cliente.CompanyName" />
                             </div>
 
                             <div class="mb-3">
-                                <label for="TradeName" class="form-label">Name Fantasía</label>
+                                <label for="TradeName" class="form-label">@T["Field_TradeName"]</label>
                                 <InputText id="TradeName" class="form-control" @bind-Value="cliente.TradeName" />
                             </div>
 
                             <div class="mb-3">
-                                <label for="cuit" class="form-label">CUIT</label>
+                                <label for="cuit" class="form-label">@T["Field_Cuit"]</label>
                                 <InputText id="cuit" class="form-control" @bind-Value="cliente.CUIT" placeholder="XX-XXXXXXXX-X" />
-                                <ValidationMessage For="() => cliente.CUIT" class="text-danger" />
+                                <CustomerFieldMessage For="() => cliente.CUIT" />
                             </div>
 
                             <div class="mb-3">
-                                <label for="condicionIva" class="form-label">Condición IVA</label>
+                                <label for="condicionIva" class="form-label">@T["Field_TaxCondition"]</label>
                                 <InputSelect id="condicionIva" class="form-select" @bind-Value="cliente.TaxConditionId">
-                                    <option value="">-- Seleccionar --</option>
+                                    <option value="">@T["Select"]</option>
                                     @foreach (var cond in TaxConditions)
                                     {
                                         <option value="@cond.Id">@cond.Description (@cond.InvoiceType)</option>
@@ -85,43 +86,43 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email</label>
+                                <label for="email" class="form-label">@T["Field_Email"]</label>
                                 <InputText id="email" type="email" class="form-control" @bind-Value="cliente.Email" />
-                                <ValidationMessage For="() => cliente.Email" class="text-danger" />
+                                <CustomerFieldMessage For="() => cliente.Email" />
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <h5 class="mb-3">Dirección y Contacto</h5>
+                            <h5 class="mb-3">@T["Section_Address"]</h5>
 
                             <div class="mb-3">
-                                <label for="Address" class="form-label">Dirección</label>
+                                <label for="Address" class="form-label">@T["Field_Address"]</label>
                                 <InputText id="Address" class="form-control" @bind-Value="cliente.Address" />
                             </div>
 
                             <div class="row">
                                 <div class="col-md-8 mb-3">
-                                    <label for="City" class="form-label">City</label>
+                                    <label for="City" class="form-label">@T["Field_City"]</label>
                                     <InputText id="City" class="form-control" @bind-Value="cliente.City" />
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="PostalCode" class="form-label">CP</label>
+                                    <label for="PostalCode" class="form-label">@T["Field_PostalCode"]</label>
                                     <InputText id="PostalCode" class="form-control" @bind-Value="cliente.PostalCode" />
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="provincia" class="form-label">Provincia</label>
+                                <label for="provincia" class="form-label">@T["Field_Province"]</label>
                                 <InputText id="provincia" class="form-control" @bind-Value="cliente.Province" />
                             </div>
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="Phone" class="form-label">Teléfono</label>
+                                    <label for="Phone" class="form-label">@T["Field_Phone"]</label>
                                     <InputText id="Phone" class="form-control" @bind-Value="cliente.Phone" />
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="Mobile" class="form-label">Mobile</label>
+                                    <label for="Mobile" class="form-label">@T["Field_Mobile"]</label>
                                     <InputText id="Mobile" class="form-control" @bind-Value="cliente.Mobile" />
                                 </div>
                             </div>
@@ -132,12 +133,12 @@
 
                     <div class="row">
                         <div class="col-md-6">
-                            <h5 class="mb-3">Comercial</h5>
+                            <h5 class="mb-3">@T["Section_Commercial"]</h5>
 
                             <div class="mb-3">
-                                <label for="vendedor" class="form-label">SalesRep</label>
+                                <label for="vendedor" class="form-label">@T["Field_SalesRep"]</label>
                                 <InputSelect id="vendedor" class="form-select" @bind-Value="cliente.SalesRepId">
-                                    <option value="">-- Sin asignar --</option>
+                                    <option value="">@T["Unassigned"]</option>
                                     @foreach (var v in vendedores)
                                     {
                                         <option value="@v.Id">@v.Name</option>
@@ -146,9 +147,9 @@
                             </div>
 
                             <div class="mb-3">
-                                <label for="zonaVenta" class="form-label">Zona de Venta</label>
+                                <label for="zonaVenta" class="form-label">@T["Field_SalesZone"]</label>
                                 <InputSelect id="zonaVenta" class="form-select" @bind-Value="cliente.SalesZoneId">
-                                    <option value="">-- Sin asignar --</option>
+                                    <option value="">@T["Unassigned"]</option>
                                     @foreach (var z in SalesZones)
                                     {
                                         <option value="@z.Id">@z.Name</option>
@@ -158,23 +159,23 @@
 
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="descuento" class="form-label">% Descuento</label>
+                                    <label for="descuento" class="form-label">@T["Field_Discount"]</label>
                                     <InputNumber id="descuento" class="form-control" @bind-Value="cliente.DiscountPercent" />
-                                    <ValidationMessage For="() => cliente.DiscountPercent" class="text-danger" />
+                                    <CustomerFieldMessage For="() => cliente.DiscountPercent" />
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="CreditLimit" class="form-label">Límite Crédito</label>
+                                    <label for="CreditLimit" class="form-label">@T["Field_CreditLimit"]</label>
                                     <InputNumber id="CreditLimit" class="form-control" @bind-Value="cliente.CreditLimit" />
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <h5 class="mb-3">Notes</h5>
+                            <h5 class="mb-3">@T["Section_Notes"]</h5>
                             
                             <div class="mb-3">
                                 <InputTextArea id="Notes" class="form-control" rows="5" @bind-Value="cliente.Notes" />
-                                <ValidationMessage For="() => cliente.Notes" class="text-danger" />
+                                <CustomerFieldMessage For="() => cliente.Notes" />
                             </div>
                         </div>
                     </div>
@@ -182,13 +183,13 @@
                     <hr />
 
                     <div class="d-flex justify-content-end gap-2">
-                        <a href="/clientes" class="btn btn-secondary">Cancelar</a>
+                        <a href="/clientes" class="btn btn-secondary">@L["Common_Cancel"]</a>
                         <button type="submit" class="btn btn-primary" disabled="@saving">
                             @if (saving)
                             {
                                 <span class="spinner-border spinner-border-sm me-1" role="status"></span>
                             }
-                            Guardar Cambios
+                            @T["SaveChanges"]
                         </button>
                     </div>
                 </EditForm>
@@ -277,17 +278,17 @@
 
             if (success)
             {
-                successMessage = "Customer actualizado correctamente.";
+                successMessage = T["Updated"];
                 originalName = cliente.CompanyName;
             }
             else
             {
-                errorMessage = "Error al actualizar el cliente. Verifique los datos e intente nuevamente.";
+                errorMessage = T["UpdateFailed"];
             }
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error: {ex.Message}";
+            errorMessage = T["Error", ex.Message];
         }
         finally
         {
