@@ -25,7 +25,12 @@ public static class LanguageReturnUrl
         return WithoutFlag(url);
     }
 
-    public static string WithFlag(string url) => $"{WithoutFlag(url)}{(url.Contains('?') ? '&' : '?')}{SaveFailedFlag}=1";
+    public static string WithFlag(string url)
+    {
+        // Pick the separator from the stripped URL: the flag may have been its only query parameter.
+        var stripped = WithoutFlag(url);
+        return $"{stripped}{(stripped.Contains('?') ? '&' : '?')}{SaveFailedFlag}=1";
+    }
 
     public static string WithoutFlag(string url)
     {
