@@ -28,3 +28,13 @@
 - **Review:** Native START failed for API and Web with `candidate-owner-preparation-failed`; provider unavailable, no lineage created, no mutation, no automatic retry. T7 remains open; no native review approval is claimed.
 - **Commits:** `ddf3120` (API), `fbc1273` (Web), on `feature/security-baseline`; no push or merge.
 - **Follow-ups:** Resolve provider preparation failure before applicable native review; complete T8 runtime checks. Preserve unrelated untracked files.
+
+### 2026-12-23 — Security Baseline T8 (verification and fixes)
+
+- **Scope:** Independent security verify of S1–S10, runtime check on Docker `SPC TEST` with a restricted SQL login and the Gentle Shell browser, and four security fixes selected by the user.
+- **Files changed:** `SPC.Web/Security/{WebLoginService,WebSecurityEndpoints,WebResponseHardening,WebSecurityExtensions,CspNonce}.cs`, `SPC.Web/Components/{App,Layout/MainLayout,Layout/NavMenu,Pages/Account/ChangePassword}.razor`, `SPC.Web/wwwroot/js/nav-menu.js`, `SPC.API/Services/Security/{RefreshTokenStore,AuthService}.cs`, `SPC.Tests/Infrastructure/SPCWebApplicationFactory.cs`, new tests `WebLogoutTests`, `WebContentSecurityPolicyTests`, `RefreshTokenRotationConcurrencyTests`, `LoginEnumerationTests`, updated `AuthEndpointsTests`; `docs/security.md` (accepted risks).
+- **Architectural impact:** No contract or schema change. CSP nonce stored per request in `HttpContext.Items`; refresh claim is a conditional update in a transaction; test Identity store moved from EF InMemory to SQLite in-memory.
+- **Tests added/updated:** RED/GREEN per fix; full suite 932 passed / 5 skipped / 0 failed.
+- **Validation:** Restricted-login cold start OK; browser checks (circuit, PDF proxy, 401 redirect, QR, CSP without violations, 404 nonce, logout revocation) OK; independent verify approved T8a/T8c/T8d and the T8b follow-up fix.
+- **Commits:** `701aca0`, `2685976`, `80acb13`, `5907fc4`, `cba42c3` on `feature/security-baseline`; not pushed.
+- **Follow-ups:** T7/T9 native review still blocked by the provider; Ventas may create vendedores (scope decision); Customers page English labels; per-object runtime grants; real SQL Server concurrency test for refresh rotation. Test data in `SPC TEST`: user `consulta.t8`, login `spc_runtime_t8`.

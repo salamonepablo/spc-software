@@ -319,3 +319,19 @@ Fixed window per client IP on `POST /login`, `/login/2fa` and `/login/recovery`;
 Tests: `SpcWebFrontendFactory` hosts the Web with every API call answered by `StubApiHandler`
 (`WebSessionTests`); unit tests cover the token store, refresh handler, return URL validator and capabilities
 (`SPC.Tests/Unit/WebSecurity`).
+
+## Accepted risks
+
+Reviewed during the T8 security verification (2026-12-23); revisit when the deployment changes.
+
+- **Access tokens outlive revocation for up to 15 minutes.** Logout, disabling a user or changing a role
+  revokes refresh tokens immediately, but an already issued access token stays valid until it expires.
+- **Web roles are read at login.** The Web keeps the user's roles in its cookie, so after an administrator
+  changes a role the UI may still show the previous actions until the user signs in again. The API checks
+  the current token's roles and returns 403 for writes the new role does not allow.
+- **Web forwarded headers have no null-peer guard.** The API ignores forwarded headers when the peer IP is
+  unknown; the Web does not. Kestrel over TCP always has a peer IP, so this is not reachable in the current
+  hosting. Add the same guard before hosting the Web behind a transport without a peer address.
+- **Last-administrator check is not concurrency-safe.** Two administrators demoting each other at the same
+  moment could leave no administrator. The bootstrap only runs on an empty user set, so recovery needs a DBA
+  to restore the Admin role directly in the `auth` schema.
