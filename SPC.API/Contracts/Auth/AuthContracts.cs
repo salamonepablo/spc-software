@@ -19,7 +19,7 @@ public sealed record TwoFactorCodeRequest(string Code);
 /// </summary>
 public sealed record DisableTwoFactorRequest(string? Code = null, string? Password = null);
 
-public sealed record AuthUserResponse(string Id, string UserName, string DisplayName, IReadOnlyList<string> Roles);
+public sealed record AuthUserResponse(string Id, string UserName, string DisplayName, IReadOnlyList<string> Roles, string? PreferredLanguage = null);
 
 /// <summary>
 /// Successful sign-in: bearer access token plus rotating refresh token. <see cref="DeviceToken"/> is set only when
@@ -50,7 +50,13 @@ public sealed record CurrentUserResponse(
     string DisplayName,
     IReadOnlyList<string> Roles,
     bool MustChangePassword,
-    bool TwoFactorEnabled);
+    bool TwoFactorEnabled,
+    string? PreferredLanguage = null);
+
+/// <summary>
+/// Null or blank clears the preference; otherwise one of <c>SupportedLanguages.All</c>.
+/// </summary>
+public sealed record SetLanguageRequest(string? Language);
 
 public sealed record TwoFactorSetupResponse(string SharedKey, string AuthenticatorUri);
 

@@ -38,6 +38,42 @@ public class DisplayCultureTests
         }
     }
 
+    [Fact]
+    public void EnglishCulture_FormatsAmountsAndDatesTheUsWay()
+    {
+        var english = DisplayCulture.English;
+
+        1234.56m.ToString("N2", english).Should().Be("1,234.56");
+        new DateTime(2026, 12, 23).ToString("d", english).Should().Be("12/23/2026");
+        english.Name.Should().Be("en-US");
+    }
+
+    [Fact]
+    public void SpanishCulture_KeepsArgentinianNumberAndDateFormat()
+    {
+        var spanish = DisplayCulture.Culture;
+
+        1234.56m.ToString("N2", spanish).Should().Be("1.234,56");
+        new DateTime(2026, 12, 23).ToString("d", spanish).Should().Be(new DateTime(2026, 12, 23).ToString("d", CultureInfo.GetCultureInfo("es-AR")));
+        spanish.Name.Should().Be("es-AR");
+        DisplayCulture.Supported.Select(c => c.Name).Should().Equal("es-AR", "en-US");
+    }
+
+    [Theory]
+    [InlineData("en-US", "en-US")]
+    [InlineData("EN-gb", "en-US")]
+    [InlineData("en", "en-US")]
+    [InlineData("es-ES", "es-AR")]
+    [InlineData("es", "es-AR")]
+    [InlineData("fr-FR", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void Match_MapsALanguageTagToTheSupportedCulture(string? tag, string? expected)
+    {
+        DisplayCulture.Match(tag)?.Name.Should().Be(expected);
+        (DisplayCulture.Match(tag) is null).Should().Be(expected is null);
+    }
+
     private static string FormatCurrencyOnNewThread(decimal amount)
     {
         string? formattedAmount = null;

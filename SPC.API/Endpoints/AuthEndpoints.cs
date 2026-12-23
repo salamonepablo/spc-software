@@ -54,6 +54,15 @@ public static class AuthEndpoints
             })
             .WithName("GetCurrentUser");
 
+        authenticated.MapPut("/me/language", async (SetLanguageRequest request, ClaimsPrincipal user, IAuthService auth, CancellationToken ct) =>
+                await auth.SetPreferredLanguageAsync(UserId(user), request.Language, ct) switch
+                {
+                    LanguageChangeResult.Changed => Results.NoContent(),
+                    LanguageChangeResult.Unsupported => Results.BadRequest(new AuthErrorResponse(AuthMessages.UnsupportedLanguage)),
+                    _ => Results.Unauthorized()
+                })
+            .WithName("SetPreferredLanguage");
+
         authenticated.MapPost("/change-password", async (
                 ChangePasswordRequest request, ClaimsPrincipal user, HttpContext http, IAuthService auth, CancellationToken ct) =>
             {

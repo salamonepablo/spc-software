@@ -9,6 +9,11 @@ public interface IAccountApi
 {
     Task<ApiResult<CurrentUserDto>> GetCurrentUserAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Stores the preferred UI language of the user; null clears it.
+    /// </summary>
+    Task<ApiResult<bool>> SetPreferredLanguageAsync(string? language, CancellationToken cancellationToken = default);
+
     Task<ApiResult<TwoFactorSetupDto>> BeginTwoFactorSetupAsync(CancellationToken cancellationToken = default);
 
     Task<ApiResult<RecoveryCodesDto>> EnableTwoFactorAsync(string code, CancellationToken cancellationToken = default);
@@ -25,6 +30,20 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger) : IA
 {
     public Task<ApiResult<CurrentUserDto>> GetCurrentUserAsync(CancellationToken cancellationToken = default) =>
         SendAsync<CurrentUserDto>(() => http.GetAsync("/api/auth/me", cancellationToken), cancellationToken);
+
+    public async Task<ApiResult<bool>> SetPreferredLanguageAsync(string? language, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var response = await http.PutAsJsonAsync("/api/auth/me/language", new { language }, cancellationToken);
+            return await ApiResponseReader.ReadNoContentAsync(response, cancellationToken);
+        }
+        catch (HttpRequestException ex)
+        {
+            logger.LogError(ex, "Error saving the preferred language");
+            return ApiResult<bool>.Failure(ApiResponseReader.UnexpectedError);
+        }
+    }
 
     public Task<ApiResult<TwoFactorSetupDto>> BeginTwoFactorSetupAsync(CancellationToken cancellationToken = default) =>
         SendAsync<TwoFactorSetupDto>(() => http.PostAsync("/api/auth/2fa/setup", content: null, cancellationToken), cancellationToken);

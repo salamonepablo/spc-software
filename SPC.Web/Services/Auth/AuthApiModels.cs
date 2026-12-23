@@ -9,6 +9,7 @@ public sealed class AuthUserDto
     public string UserName { get; set; } = string.Empty;
     public string DisplayName { get; set; } = string.Empty;
     public List<string> Roles { get; set; } = [];
+    public string? PreferredLanguage { get; set; }
 }
 
 /// <summary>
@@ -50,6 +51,7 @@ public sealed class CurrentUserDto
     public List<string> Roles { get; set; } = [];
     public bool MustChangePassword { get; set; }
     public bool TwoFactorEnabled { get; set; }
+    public string? PreferredLanguage { get; set; }
 }
 
 public sealed class TwoFactorSetupDto

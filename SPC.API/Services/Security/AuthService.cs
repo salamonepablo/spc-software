@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using SPC.API.Contracts.Auth;
 using SPC.API.Data.Identity;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services.Security;
 
@@ -48,6 +49,18 @@ public interface IAuthService
     Task<PasswordChangeResult> ChangePasswordAsync(string userId, ChangePasswordRequest request, string? clientIp, CancellationToken cancellationToken = default);
 
     Task<CurrentUserResponse?> GetCurrentUserAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Stores the preferred UI language of the user; null or blank clears it. Unsupported values change nothing.
+    /// </summary>
+    Task<LanguageChangeResult> SetPreferredLanguageAsync(string userId, string? language, CancellationToken cancellationToken = default);
+}
+
+public enum LanguageChangeResult
+{
+    Changed,
+    UserNotFound,
+    Unsupported
 }
 
 /// <summary>
@@ -211,7 +224,27 @@ public class AuthService : IAuthService
             user.DisplayName,
             await GetRolesAsync(user),
             user.MustChangePassword,
-            await _userManager.GetTwoFactorEnabledAsync(user));
+            await _userManager.GetTwoFactorEnabledAsync(user),
+            user.PreferredLanguage);
+    }
+
+    public async Task<LanguageChangeResult> SetPreferredLanguageAsync(string userId, string? language, CancellationToken cancellationToken = default)
+    {
+        string? normalized = null;
+        if (!string.IsNullOrWhiteSpace(language) && !SupportedLanguages.TryNormalize(language, out normalized))
+        {
+            return LanguageChangeResult.Unsupported;
+        }
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null || !user.IsActive)
+        {
+            return LanguageChangeResult.UserNotFound;
+        }
+
+        user.PreferredLanguage = normalized;
+        var update = await _userManager.UpdateAsync(user);
+        return update.Succeeded ? LanguageChangeResult.Changed : LanguageChangeResult.UserNotFound;
     }
 
     private async Task<AuthResult> CompleteSecondFactorAsync(
@@ -284,7 +317,7 @@ public class AuthService : IAuthService
             access.ExpiresAtUtc,
             refreshToken,
             user.MustChangePassword,
-            new AuthUserResponse(user.Id, user.UserName ?? string.Empty, user.DisplayName, roles),
+            new AuthUserResponse(user.Id, user.UserName ?? string.Empty, user.DisplayName, roles, user.PreferredLanguage),
             deviceToken);
 
     internal static string NormalizeCode(string? code) =>

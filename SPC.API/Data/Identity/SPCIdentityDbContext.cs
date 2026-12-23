@@ -30,6 +30,7 @@ public class SPCIdentityDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<ApplicationUser>(entity =>
         {
             entity.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
+            entity.Property(u => u.PreferredLanguage).HasMaxLength(10);
             entity.HasIndex(u => u.SalesRepId);
         });
 

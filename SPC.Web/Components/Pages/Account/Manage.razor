@@ -1,7 +1,9 @@
 @page "/account"
 @using SPC.Web.Services.Auth
+@using SPC.Web.Configuration
 @inject IAccountApi AccountApi
 @inject IQrCodeRenderer QrCodes
+@inject NavigationManager Navigation
 @rendermode InteractiveServer
 
 <PageTitle>Mi cuenta - SPC</PageTitle>
@@ -29,6 +31,21 @@
                 <p class="mb-1"><strong>Usuario:</strong> @user.UserName</p>
                 <p class="mb-1"><strong>Nombre:</strong> @user.DisplayName</p>
                 <p class="mb-0"><strong>Rol:</strong> @string.Join(", ", user.Roles)</p>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header"><strong>@L["Account_Language_Title"]</strong></div>
+            <div class="card-body">
+                <label class="form-label" for="language-select">@L["Account_Language_Label"]</label>
+                <div class="d-flex gap-2" style="max-width: 24rem;">
+                    <select id="language-select" class="form-select" @bind="selectedLanguage">
+                        <option value="@SupportedLanguages.SpanishArgentina">@L["Language_SpanishArgentina"]</option>
+                        <option value="@SupportedLanguages.EnglishUnitedStates">@L["Language_English"]</option>
+                    </select>
+                    <button class="btn btn-primary" @onclick="SaveLanguageAsync" disabled="@busy">@L["Account_Language_Save"]</button>
+                </div>
+                <p class="small text-muted mt-2 mb-0">@L["Account_Language_Help"]</p>
             </div>
         </div>
 
@@ -128,6 +145,7 @@
     private bool busy;
     private bool confirmDisable;
     private string? message;
+    private string selectedLanguage = SupportedLanguages.Default;
     private AlertMessage.AlertType messageType = AlertMessage.AlertType.Info;
 
     protected override async Task OnInitializedAsync()
@@ -140,12 +158,34 @@
         loading = true;
         var result = await AccountApi.GetCurrentUserAsync();
         user = result.Value;
+        if (user is not null)
+        {
+            selectedLanguage = SupportedLanguages.TryNormalize(user.PreferredLanguage, out var stored)
+                ? stored!
+                : DisplayCulture.Match(CultureInfo.CurrentUICulture.Name)?.Name ?? SupportedLanguages.Default;
+        }
+
         if (!result.IsSuccess)
         {
             ShowError(result.Error);
         }
 
         loading = false;
+    }
+
+    private async Task SaveLanguageAsync()
+    {
+        busy = true;
+        var result = await AccountApi.SetPreferredLanguageAsync(selectedLanguage);
+        busy = false;
+        if (!result.IsSuccess)
+        {
+            ShowError(result.Error);
+            return;
+        }
+
+        // Full page load: the Web endpoint refreshes the session cookie and the new circuit starts in the chosen culture.
+        Navigation.NavigateTo("/account/language?returnUrl=%2Faccount", forceLoad: true);
     }
 
     private async Task BeginSetupAsync()

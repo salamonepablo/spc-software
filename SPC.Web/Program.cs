@@ -1,5 +1,6 @@
 using SPC.Web.Components;
 using SPC.Web.Configuration;
+using SPC.Web.Localization;
 using SPC.Web.Security;
 using SPC.Web.Services;
 
@@ -15,6 +16,7 @@ builder.Services.AddRazorComponents()
 var apiBaseUrl = new Uri(builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5233");
 builder.Services.AddSpcWebSecurity(builder.Environment, apiBaseUrl);
 builder.Services.AddWebDataProtection();
+builder.Services.AddSpcLocalization();
 builder.Services.AddSingleton<IQrCodeRenderer, QrCodeRenderer>();
 builder.Services.AddHttpClient<IApiService, ApiService>(client => WebSecurityExtensions.ConfigureApiClient(client, apiBaseUrl))
     .AddBearerToken();
@@ -36,6 +38,8 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.UseSpcWebSecurity();
+// After authentication: the stored language travels as a claim of the session cookie.
+app.UseSpcLocalization();
 app.UseAntiforgery();
 
 app.MapStaticAssets().AllowAnonymous().WithMetadata(new PublicWebAsset());

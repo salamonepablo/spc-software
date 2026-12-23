@@ -97,13 +97,14 @@ The signing key comes only from environment variables or user-secrets:
 | POST | `/refresh` `{refreshToken}` | anonymous | 200 new token pair |
 | POST | `/logout` `{refreshToken}` | bearer | 204, revokes the session (token family) |
 | POST | `/change-password` `{currentPassword, newPassword}` | bearer | 200 new token pair; clears `MustChangePassword`, revokes all previous refresh tokens |
-| GET | `/me` | bearer | user, roles, `mustChangePassword`, `twoFactorEnabled` |
+| GET | `/me` | bearer | user, roles, `mustChangePassword`, `twoFactorEnabled`, `preferredLanguage` (`null` = follow the browser) |
+| PUT | `/me/language` `{language}` | bearer | 204; `es-AR` or `en-US` (any case), `null`/blank clears it; other values: 400 `Idioma no soportado. Use es-AR o en-US.` and nothing changes. Allowed while `must_change_password`, like `/me` |
 | POST | `/2fa/setup` | bearer | `{sharedKey, authenticatorUri}` (`otpauth://totp/SPC:{user}?secret=…&issuer=SPC&digits=6`) |
 | POST | `/2fa/enable` `{code}` | bearer | `{recoveryCodes}` (10) |
 | POST | `/2fa/disable` `{code}` or `{password}` | bearer | 204, revokes remembered devices |
 | POST | `/2fa/recovery-codes` `{code}` | bearer | `{recoveryCodes}` (10 new, old ones invalid) |
 
-Token response: `{accessToken, accessTokenExpiresAtUtc, refreshToken, mustChangePassword, user{id, userName, displayName, roles}, deviceToken, requiresTwoFactor: false}`.
+Token response: `{accessToken, accessTokenExpiresAtUtc, refreshToken, mustChangePassword, user{id, userName, displayName, roles, preferredLanguage}, deviceToken, requiresTwoFactor: false}`.
 
 Errors (`{error, errors?}`):
 
@@ -269,6 +270,7 @@ the user's bearer token. Code: `SPC.Web/Security/`.
 | `/login/recovery` | static SSR | anonymous, needs pending challenge | one recovery code |
 | `/account/change-password` | static SSR | authenticated | re-issues the cookie from the new tokens |
 | `/account` ("Mi cuenta") | interactive | authenticated | 2FA enable (QR + manual key, confirm code, 10 recovery codes shown once), disable (code or password), regenerate codes |
+| `GET /account/language?returnUrl=` | endpoint | authenticated | after saving a language: re-reads `preferredLanguage` from the API, refreshes the `spc_lang` claim of the session cookie and the culture cookie, redirects to the local `returnUrl` |
 | `/users` ("Usuarios") | interactive | role Admin | list, create, edit name/role/vendedor, disable/enable, reset password, reset 2FA, unlock; API 400 text shown as-is |
 | `/access-denied` | static | anonymous | target of 403 |
 | `POST /logout` | endpoint + antiforgery | any | API logout (revokes refresh family), removes the store entry, signs out; keeps `spc_device` |
@@ -285,6 +287,16 @@ the user's bearer token. Code: `SPC.Web/Security/`.
   becomes `/` (`LocalReturnUrl`).
 - PDF proxy streams the API body with its `Content-Type` and `Content-Disposition`, adds `Cache-Control: no-store`;
   API 404 → 404, 401 → login, 403 → access denied. The browser never calls the API directly.
+
+### Language (i18n)
+
+- The user's `PreferredLanguage` (`auth.AspNetUsers`, nvarchar(10), nullable) is set in "Mi cuenta" through
+  `PUT /api/auth/me/language`; supported: `es-AR` (default) and `en-US`.
+- The Web culture (Culture and UICulture) of each request and of the interactive circuit is, in order: the user's
+  stored language (claim `spc_lang` in the session cookie, set at login and refreshed by `/account/language`),
+  the `.AspNetCore.Culture` cookie, `Accept-Language` (any `en-*` is en-US, any `es-*` is es-AR), then es-AR.
+- Texts live in `SPC.Web/Resources/SharedResource.resx` (Spanish, default) and `SharedResource.en.resx`; components use
+  `@L["Key"]`. Numbers and dates follow the culture (`1.234,56` / `23/12/2026` vs `1,234.56` / `12/23/2026`).
 
 ### Authorization in the Web
 

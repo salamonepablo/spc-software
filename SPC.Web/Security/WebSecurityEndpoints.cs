@@ -1,7 +1,11 @@
 using System.Net;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using SPC.Shared.Security;
+using SPC.Web.Localization;
+using SPC.Web.Services.Auth;
 
 namespace SPC.Web.Security;
 
@@ -33,6 +37,39 @@ public static class WebSecurityEndpoints
             })
             .AllowAnonymous()
             .DisableAntiforgery();
+
+        // Called right after the user saved a language in "Mi cuenta" (full page load): refreshes the language claim of
+        // the session cookie from the API (never from the query string) and sets the culture cookie.
+        app.MapGet("/account/language", async (
+                string? returnUrl, HttpContext http, IAccountApi account, IWebHostEnvironment environment, CancellationToken ct) =>
+            {
+                var target = LocalReturnUrl.Sanitize(returnUrl);
+                var current = await account.GetCurrentUserAsync(ct);
+                if (!current.IsSuccess || current.Value is null)
+                {
+                    return Results.Redirect(target);
+                }
+
+                var language = SupportedLanguages.TryNormalize(current.Value.PreferredLanguage, out var canonical) ? canonical : null;
+                var authentication = await http.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                if (authentication.Principal is { } principal)
+                {
+                    var claims = principal.Claims.Where(claim => claim.Type != WebClaimTypes.Language).ToList();
+                    if (language is not null)
+                    {
+                        claims.Add(new Claim(WebClaimTypes.Language, language));
+                    }
+
+                    var identity = new ClaimsIdentity(
+                        claims, CookieAuthenticationDefaults.AuthenticationScheme, SpcClaimTypes.UserName, SpcClaimTypes.Role);
+                    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+                        new ClaimsPrincipal(identity), authentication.Properties);
+                }
+
+                CultureCookie.Write(http, language, !environment.IsDevelopment() || http.Request.IsHttps);
+                return Results.Redirect(target);
+            })
+            .RequireAuthorization();
 
         var print = app.MapGroup("/print").RequireAuthorization();
 

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Options;
 using SPC.Shared.Security;
+using SPC.Web.Localization;
 using SPC.Web.Services.Auth;
 
 namespace SPC.Web.Security;
@@ -153,6 +154,12 @@ public sealed class WebLoginService(
             new AuthenticationProperties { IsPersistent = false, AllowRefresh = true });
         http.User = principal;
 
+        if (SupportedLanguages.TryNormalize(tokens.User.PreferredLanguage, out var language))
+        {
+            // Keeps the language on the login page after logout and on other browsers' first visit to this one.
+            CultureCookie.Write(http, language, Secure(http));
+        }
+
         if (!string.IsNullOrWhiteSpace(tokens.DeviceToken))
         {
             http.Response.Cookies.Append(WebCookies.RememberedDevice, tokens.DeviceToken, CookieOptions(http,
@@ -194,6 +201,11 @@ public sealed class WebLoginService(
             claims.Add(new Claim(SpcClaimTypes.MustChangePassword, "true"));
         }
 
+        if (SupportedLanguages.TryNormalize(tokens.User.PreferredLanguage, out var language))
+        {
+            claims.Add(new Claim(WebClaimTypes.Language, language!));
+        }
+
         return new ClaimsPrincipal(new ClaimsIdentity(
             claims, CookieAuthenticationDefaults.AuthenticationScheme, SpcClaimTypes.UserName, SpcClaimTypes.Role));
     }
@@ -231,7 +243,7 @@ public sealed class WebLoginService(
     private CookieOptions CookieOptions(HttpContext http, TimeSpan? maxAge, string path, SameSiteMode sameSite) => new()
     {
         HttpOnly = true,
-        Secure = !environment.IsDevelopment() || http.Request.IsHttps,
+        Secure = Secure(http),
         SameSite = sameSite,
         Path = path,
         MaxAge = maxAge,
@@ -255,6 +267,8 @@ public sealed class WebLoginService(
     }
 
     private static string Normalize(string code) => new(code.Where(c => !char.IsWhiteSpace(c) && c != '-').ToArray());
+
+    private bool Secure(HttpContext http) => !environment.IsDevelopment() || http.Request.IsHttps;
 
     private static string NewSessionId() => Base64UrlTextEncoder.Encode(RandomNumberGenerator.GetBytes(32));
 

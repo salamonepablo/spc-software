@@ -19,6 +19,7 @@ public static class AuthMessages
     public const string TwoFactorNotEnabled = "La verificación en dos pasos no está activa.";
     public const string TwoFactorSetupRequired = "Primero genere la clave de verificación.";
     public const string TwoFactorConfirmationRequired = "Ingrese el código de verificación o la contraseña.";
+    public const string UnsupportedLanguage = "Idioma no soportado. Use es-AR o en-US.";
     public const string InvalidPassword = "Contraseña incorrecta.";
 
     /// <summary>

@@ -80,13 +80,13 @@ public sealed class StubApiHandler : HttpMessageHandler
     /// Token response of /api/auth/login, /login/2fa, /login/recovery, /refresh and /change-password.
     /// </summary>
     public static object Tokens(string role, bool mustChangePassword = false, string accessToken = "access-1",
-        string refreshToken = "refresh-1", string? deviceToken = null) => new
+        string refreshToken = "refresh-1", string? deviceToken = null, string? preferredLanguage = null) => new
     {
         accessToken,
         accessTokenExpiresAtUtc = DateTime.UtcNow.AddMinutes(15),
         refreshToken,
         mustChangePassword,
-        user = new { id = "user-1", userName = "ana", displayName = "Ana Pérez", roles = new[] { role } },
+        user = new { id = "user-1", userName = "ana", displayName = "Ana Pérez", roles = new[] { role }, preferredLanguage },
         deviceToken,
         requiresTwoFactor = false
     };

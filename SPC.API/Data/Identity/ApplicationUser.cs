@@ -19,6 +19,11 @@ public class ApplicationUser : IdentityUser
     /// </summary>
     public bool MustChangePassword { get; set; }
 
+    /// <summary>
+    /// Preferred UI language ("es-AR" or "en-US", see <c>SupportedLanguages</c>); null follows the browser.
+    /// </summary>
+    public string? PreferredLanguage { get; set; }
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
