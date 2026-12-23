@@ -411,6 +411,22 @@ public sealed partial class WebBaseScreensLocalizationTests : IDisposable
     }
 
     [Fact]
+    public async Task LanguageCheck_WhenTheApiIsUnreachable_StillServesThePage()
+    {
+        // Review advisory R3-refresh-api-failure-throws: the language check is best effort.
+        using var factory = new SpcWebFrontendFactory(new() { ["Localization:LanguageRefreshSeconds"] = "0" });
+        using var browser = await SignedInBrowserAsync("en-US", factory);
+        factory.Api.On("GET", "/api/auth/me", _ => throw new HttpRequestException("API unreachable"));
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/not-found");
+        request.Headers.TryAddWithoutValidation("Accept-Language", "es-AR");
+        using var response = await browser.SendAsync(request);
+
+        response.StatusCode.Should().NotBe(HttpStatusCode.InternalServerError);
+        LangOf(await response.Content.ReadAsStringAsync()).Should().Be("en-US");
+    }
+
+    [Fact]
     public async Task LanguageCheck_IsThrottled_SoPageLoadsDoNotCallTheApiEveryTime()
     {
         using var browser = await SignedInBrowserAsync("es-AR");
