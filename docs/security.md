@@ -122,7 +122,7 @@ Policies (`SPC.Shared/Security/Policies.cs`), registered by `AddSpcAuthorization
 |--------|-------|---------|
 | `ReadAccess` | Consulta, Ventas, Admin | every business GET; **fallback policy** for any endpoint without metadata |
 | `WriteAccess` | Ventas, Admin | every business POST/PUT/PATCH/DELETE |
-| `AdminOnly` | Admin | user management (`/api/users/*`, every method) |
+| `AdminOnly` | Admin | user management (`/api/users/*`, every method); creating sales reps (`POST /api/vendedores`) |
 
 Every policy also fails while the token carries `must_change_password`, so such a user only reaches `/api/auth/me`,
 `/change-password` and `/logout` (they use the default policy: authenticated user).

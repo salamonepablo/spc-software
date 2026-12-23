@@ -274,10 +274,22 @@ public class AuthorizationMatrixTests : IClassFixture<SPCWebApplicationFactory>
     }
 
     [Fact]
-    public async Task Ventas_CreatesSalesRep()
+    public async Task Ventas_CannotCreateSalesRep()
     {
+        // Sales reps are created by Admin only.
         using var request = Request("POST", "/api/vendedores", Roles.Ventas);
         request.Content = JsonContent.Create(new { employeeCode = "AUTHZ1", firstName = "Ana", lastName = "Ventas", isActive = true });
+
+        var response = await _client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Admin_CreatesSalesRep()
+    {
+        using var request = Request("POST", "/api/vendedores", Roles.Admin);
+        request.Content = JsonContent.Create(new { employeeCode = "AUTHZ2", firstName = "Ana", lastName = "Admin", isActive = true });
 
         var response = await _client.SendAsync(request);
 

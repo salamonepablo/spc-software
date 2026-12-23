@@ -2,6 +2,7 @@ using SPC.API.Contracts.AuxiliaryTables;
 using System.Linq;
 using SPC.API.Services;
 using SPC.Shared.Models;
+using SPC.Shared.Security;
 
 namespace SPC.API.Endpoints;
 
@@ -42,7 +43,8 @@ public static class AuxiliaryTablesEndpoints
         })
         .WithTags("Auxiliary Tables")
         .WithName("CreateSalesRep")
-        .WithDescription("Creates a new sales rep");
+        .WithDescription("Creates a new sales rep (Admin only)")
+        .RequireAuthorization(Policies.AdminOnly);
 
         // ----- Sales Zones -----
         app.MapGet("/api/zonasventas", async (IAuxiliaryTablesService service) =>
