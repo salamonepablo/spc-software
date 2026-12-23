@@ -114,7 +114,8 @@ IF DATABASE_PRINCIPAL_ID(N'spc_runtime_role') IS NULL
 
 DECLARE @sql nvarchar(max) = N'';
 
--- 3) Revoke every database-level (0), schema-level (3) and object/column-level (1) permission of the role.
+-- 3) Revoke every database-level (0), schema-level (3) and object/column-level (1) GRANT of the role.
+--    DENY entries are kept: a DBA may add them as defense in depth, and REVOKE would silently remove them.
 SELECT @sql += N'REVOKE ' + dp.permission_name + CASE
         WHEN dp.class = 3 THEN N' ON SCHEMA::' + QUOTENAME(SCHEMA_NAME(dp.major_id))
         WHEN dp.class = 1 THEN N' ON ' + QUOTENAME(OBJECT_SCHEMA_NAME(dp.major_id)) + N'.' + QUOTENAME(OBJECT_NAME(dp.major_id))
@@ -124,17 +125,19 @@ SELECT @sql += N'REVOKE ' + dp.permission_name + CASE
 FROM sys.database_permissions dp
 JOIN sys.database_principals p ON p.principal_id = dp.grantee_principal_id
 WHERE p.name = N'spc_runtime_role'
+  AND dp.state IN ('G', 'W')
   AND (dp.class IN (0, 3) OR (dp.class = 1 AND OBJECT_NAME(dp.major_id) IS NOT NULL));
 IF LEN(@sql) > 0 EXEC sys.sp_executesql @sql;
 
--- 4) Remove the role and its members from broad fixed roles.
+-- 4) Remove the role and its members from broad fixed roles that widen access.
+--    db_denydatareader/db_denydatawriter only restrict, so memberships there are kept.
 SET @sql = N'';
 SELECT @sql += N'ALTER ROLE ' + QUOTENAME(fr.name) + N' DROP MEMBER ' + QUOTENAME(mem.name) + N';' + CHAR(10)
 FROM sys.database_role_members rm
 JOIN sys.database_principals fr ON fr.principal_id = rm.role_principal_id
 JOIN sys.database_principals mem ON mem.principal_id = rm.member_principal_id
 WHERE fr.name IN (N'db_owner', N'db_securityadmin', N'db_accessadmin', N'db_backupoperator', N'db_ddladmin',
-                  N'db_datareader', N'db_datawriter', N'db_denydatareader', N'db_denydatawriter')
+                  N'db_datareader', N'db_datawriter')
   AND (mem.name = N'spc_runtime_role'
        OR mem.principal_id IN (SELECT rm2.member_principal_id
                                FROM sys.database_role_members rm2
@@ -172,7 +175,8 @@ SELECT N'OUTSIDE THE MATRIX' AS Report, pr.name COLLATE DATABASE_DEFAULT AS Prin
                               WHEN dp.class = 1 THEN OBJECT_SCHEMA_NAME(dp.major_id) + N'.' + OBJECT_NAME(dp.major_id) END, N'') AS nvarchar(400)) COLLATE DATABASE_DEFAULT AS Detail
 FROM principals pr
 JOIN sys.database_permissions dp ON dp.grantee_principal_id = pr.principal_id
-WHERE NOT (pr.IsRole = 0 AND dp.class = 0 AND dp.permission_name = N'CONNECT' AND dp.state = 'G')
+WHERE dp.state <> 'D' -- kept DENY entries only restrict access
+  AND NOT (pr.IsRole = 0 AND dp.class = 0 AND dp.permission_name = N'CONNECT' AND dp.state = 'G')
   AND NOT (dp.class = 1 AND dp.minor_id = 0 AND dp.state = 'G' AND EXISTS (
         SELECT 1 FROM @matrix m
         WHERE m.SchemaName = OBJECT_SCHEMA_NAME(dp.major_id) AND m.TableName = OBJECT_NAME(dp.major_id)
@@ -184,7 +188,7 @@ SELECT N'OUTSIDE THE MATRIX', pr.name COLLATE DATABASE_DEFAULT, N'MEMBERSHIP', C
 FROM principals pr
 JOIN sys.database_role_members rm ON rm.member_principal_id = pr.principal_id
 JOIN sys.database_principals r ON r.principal_id = rm.role_principal_id
-WHERE r.name <> N'spc_runtime_role';
+WHERE r.name NOT IN (N'spc_runtime_role', N'db_denydatareader', N'db_denydatawriter');
 
 -- 7) Any table in dbo/auth that is not in the matrix gets no access: report it for review.
 SELECT s.name AS SchemaName, t.name AS TableNameWithoutGrant
