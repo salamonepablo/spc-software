@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="List_Title" xml:space="preserve"><value>Delivery notes</value></data>
+  <data name="List_New" xml:space="preserve"><value>New delivery note</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Search by number or customer</value></data>
+  <data name="List_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Loading delivery notes...</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No delivery notes found.</value></data>
+  <data name="List_Count" xml:space="preserve"><value>{0} delivery notes</value></data>
+  <data name="List_Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="List_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>Number</value></data>
+  <data name="Col_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Col_Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Col_Invoice" xml:space="preserve"><value>Invoice</value></data>
+  <data name="Col_Item" xml:space="preserve"><value>Item</value></data>
+  <data name="Col_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Action_View" xml:space="preserve"><value>View</value></data>
+  <data name="Action_Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>New delivery note</value></data>
+  <data name="Create_TitleFromInvoice" xml:space="preserve"><value>Delivery note from invoice</value></data>
+  <data name="Create_Loading" xml:space="preserve"><value>Loading data...</value></data>
+  <data name="Create_InvoiceLoadFailed" xml:space="preserve"><value>Could not load the invoice.</value></data>
+  <data name="Create_DataHeader" xml:space="preserve"><value>Delivery note details</value></data>
+  <data name="Create_Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Create_Select" xml:space="preserve"><value>Select...</value></data>
+  <data name="Create_ManualNumber" xml:space="preserve"><value>Manual number (optional)</value></data>
+  <data name="Create_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Create_SuggestedNumber" xml:space="preserve"><value>Suggested number (for reference)</value></data>
+  <data name="Create_SourceInvoice" xml:space="preserve"><value>Source invoice</value></data>
+  <data name="Create_ReadOnly" xml:space="preserve"><value>read-only</value></data>
+  <data name="Create_Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Create_CustomerPlaceholder" xml:space="preserve"><value>Search customer...</value></data>
+  <data name="Create_SalesRep" xml:space="preserve"><value>Sales rep</value></data>
+  <data name="Create_NoSalesRep" xml:space="preserve"><value>No sales rep</value></data>
+  <data name="Create_Products" xml:space="preserve"><value>Products</value></data>
+  <data name="Create_ProductPlaceholder" xml:space="preserve"><value>Search product...</value></data>
+  <data name="Create_RemoveProduct" xml:space="preserve"><value>Remove product</value></data>
+  <data name="Create_AddProduct" xml:space="preserve"><value>Add product</value></data>
+  <data name="Create_AdjustStock" xml:space="preserve"><value>Adjust stock</value></data>
+  <data name="Create_InvoiceLines" xml:space="preserve"><value>Invoice lines (read-only)</value></data>
+  <data name="Create_InvoiceCopyNote" xml:space="preserve"><value>The API will copy the original customer, sales rep and lines. The invoice is not modified and stock is not adjusted again.</value></data>
+  <data name="Create_DeliveryAddress" xml:space="preserve"><value>Delivery address</value></data>
+  <data name="Create_City" xml:space="preserve"><value>City</value></data>
+  <data name="Create_BusinessUnit" xml:space="preserve"><value>Business unit</value></data>
+  <data name="Create_Clarifications" xml:space="preserve"><value>Clarifications</value></data>
+  <data name="Create_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="Create_Saving" xml:space="preserve"><value>Saving...</value></data>
+  <data name="Create_Save" xml:space="preserve"><value>Save delivery note</value></data>
+  <data name="Create_ErrorSelectBranch" xml:space="preserve"><value>Select a branch.</value></data>
+  <data name="Create_ErrorCustomerAndProduct" xml:space="preserve"><value>Select a customer and complete at least one product with a valid quantity.</value></data>
+  <data name="Create_ErrorSaveFailed" xml:space="preserve"><value>Could not save the delivery note.</value></data>
+  <data name="Detail_Title" xml:space="preserve"><value>Delivery note details</value></data>
+  <data name="Detail_Heading" xml:space="preserve"><value>Delivery note {0}</value></data>
+  <data name="Detail_Loading" xml:space="preserve"><value>Loading delivery note...</value></data>
+  <data name="Detail_NotFound" xml:space="preserve"><value>Delivery note not found.</value></data>
+  <data name="Detail_ViewPdf" xml:space="preserve"><value>View / reprint PDF</value></data>
+  <data name="Detail_DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
+  <data name="Detail_RegisterPayment" xml:space="preserve"><value>Register payment</value></data>
+  <data name="Detail_SavedData" xml:space="preserve"><value>Saved data</value></data>
+  <data name="Detail_Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Detail_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Detail_Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Detail_TaxId" xml:space="preserve"><value>Tax ID (CUIT)</value></data>
+  <data name="Detail_SalesRep" xml:space="preserve"><value>Sales rep</value></data>
+  <data name="Detail_Invoice" xml:space="preserve"><value>Invoice</value></data>
+  <data name="Detail_Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Detail_City" xml:space="preserve"><value>City</value></data>
+  <data name="Detail_BusinessUnit" xml:space="preserve"><value>Business unit</value></data>
+  <data name="Detail_Clarifications" xml:space="preserve"><value>Clarifications</value></data>
+  <data name="Detail_Notes" xml:space="preserve"><value>Notes</value></data>
+</root>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="List_Title" xml:space="preserve"><value>Presupuestos</value></data>
+  <data name="List_New" xml:space="preserve"><value>+ Nuevo Presupuesto</value></data>
+  <data name="Summary_Today" xml:space="preserve"><value>Hoy</value></data>
+  <data name="Summary_ThisMonth" xml:space="preserve"><value>Este Mes</value></data>
+  <data name="Summary_ThisYear" xml:space="preserve"><value>Este Año</value></data>
+  <data name="Summary_AllTime" xml:space="preserve"><value>Total Historico</value></data>
+  <data name="Summary_QuotesCount" xml:space="preserve"><value>{0} presupuestos</value></data>
+  <data name="Summary_Accumulated" xml:space="preserve"><value>total acumulado</value></data>
+  <data name="Summary_Issued" xml:space="preserve"><value>presupuestos emitidos</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Buscar por numero o cliente...</value></data>
+  <data name="List_Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="List_From" xml:space="preserve"><value>Desde</value></data>
+  <data name="List_To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="List_Filter" xml:space="preserve"><value>Filtrar</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Cargando presupuestos...</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No se encontraron presupuestos con los criterios seleccionados.</value></data>
+  <data name="List_Showing" xml:space="preserve"><value>Mostrando {0} presupuestos</value></data>
+  <data name="List_LoadMore" xml:space="preserve"><value>Cargar mas...</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>Numero</value></data>
+  <data name="Col_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Col_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Col_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="Col_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Col_Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Col_Actions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Status_Voided" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Status_Active" xml:space="preserve"><value>Vigente</value></data>
+  <data name="Action_View" xml:space="preserve"><value>Ver</value></data>
+  <data name="Action_ViewTitle" xml:space="preserve"><value>Ver detalle</value></data>
+  <data name="Action_Void" xml:space="preserve"><value>Anular</value></data>
+  <data name="Detail_Title" xml:space="preserve"><value>Presupuesto {0}</value></data>
+  <data name="Detail_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Detail_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="Detail_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Detail_Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Detail_Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Detail_Quantity" xml:space="preserve"><value>Cant.</value></data>
+  <data name="Detail_Price" xml:space="preserve"><value>Precio</value></data>
+  <data name="Detail_DiscountPercent" xml:space="preserve"><value>Dto%</value></data>
+  <data name="Detail_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Detail_Discount" xml:space="preserve"><value>Descuento ({0}%):</value></data>
+  <data name="Detail_Total" xml:space="preserve"><value>TOTAL:</value></data>
+  <data name="Detail_Notes" xml:space="preserve"><value>Notas:</value></data>
+  <data name="Void_Title" xml:space="preserve"><value>Anular Presupuesto</value></data>
+  <data name="Void_Body" xml:space="preserve"><value>Esta por anular el presupuesto {0} por un total de {1}.</value></data>
+  <data name="Void_Irreversible" xml:space="preserve"><value>Esta accion no se puede deshacer.</value></data>
+  <data name="Void_Reason" xml:space="preserve"><value>Motivo de anulacion:</value></data>
+  <data name="Void_ReasonPlaceholder" xml:space="preserve"><value>Ingrese el motivo...</value></data>
+  <data name="Void_Confirm" xml:space="preserve"><value>Confirmar Anulacion</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>Nuevo Presupuesto</value></data>
+  <data name="Create_Subtitle" xml:space="preserve"><value>Los presupuestos usan precio de presupuesto (IVA incluido) y no generan comprobante fiscal.</value></data>
+  <data name="Create_Loading" xml:space="preserve"><value>Cargando datos...</value></data>
+  <data name="Create_DataHeader" xml:space="preserve"><value>Datos del Presupuesto</value></data>
+  <data name="Create_Branch" xml:space="preserve"><value>Sucursal</value></data>
+  <data name="Create_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Create_CustomerPlaceholder" xml:space="preserve"><value>Buscar cliente...</value></data>
+  <data name="Create_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="Create_NoSalesRep" xml:space="preserve"><value>Sin vendedor</value></data>
+  <data name="Create_GeneralDiscount" xml:space="preserve"><value>Descuento General (%)</value></data>
+  <data name="Create_BusinessUnit" xml:space="preserve"><value>Unidad de Negocio</value></data>
+  <data name="Create_Optional" xml:space="preserve"><value>Opcional</value></data>
+  <data name="Create_Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Create_AddItem" xml:space="preserve"><value>+ Agregar Item</value></data>
+  <data name="Create_NoItems" xml:space="preserve"><value>No hay items agregados. Haga clic en "Agregar Item" para comenzar.</value></data>
+  <data name="Create_Product" xml:space="preserve"><value>Producto</value></data>
+  <data name="Create_ProductPlaceholder" xml:space="preserve"><value>Buscar producto...</value></data>
+  <data name="Create_Quantity" xml:space="preserve"><value>Cant.</value></data>
+  <data name="Create_Price" xml:space="preserve"><value>Precio</value></data>
+  <data name="Create_DiscountPercent" xml:space="preserve"><value>Dto %</value></data>
+  <data name="Create_Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Create_AddItemTitle" xml:space="preserve"><value>Agregar item</value></data>
+  <data name="Create_RemoveItemTitle" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Create_Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="Create_NotesPlaceholder" xml:space="preserve"><value>Notas adicionales (opcional)</value></data>
+  <data name="Create_TotalsHeader" xml:space="preserve"><value>Totales (IVA Incluido)</value></data>
+  <data name="Create_SubtotalLabel" xml:space="preserve"><value>Subtotal:</value></data>
+  <data name="Create_DiscountLabel" xml:space="preserve"><value>Descuento ({0}%):</value></data>
+  <data name="Create_TotalLabel" xml:space="preserve"><value>TOTAL:</value></data>
+  <data name="Create_NoteLabel" xml:space="preserve"><value>Nota:</value></data>
+  <data name="Create_NoteBody" xml:space="preserve"><value>Los precios de presupuesto incluyen IVA. Este documento NO es fiscal y genera saldo en la linea de Presupuestos de la cuenta corriente del cliente.</value></data>
+  <data name="Create_SelectedCustomer" xml:space="preserve"><value>Cliente Seleccionado</value></data>
+  <data name="Create_TaxId" xml:space="preserve"><value>CUIT</value></data>
+  <data name="Create_CustomerDiscount" xml:space="preserve"><value>Descuento cliente: {0}%</value></data>
+  <data name="Create_Save" xml:space="preserve"><value>Guardar Presupuesto</value></data>
+  <data name="Create_Saving" xml:space="preserve"><value>Guardando...</value></data>
+  <data name="Create_SaveShortcut" xml:space="preserve"><value>Ctrl+Enter para guardar</value></data>
+  <data name="Create_ErrorNoProduct" xml:space="preserve"><value>Debe agregar al menos un producto</value></data>
+  <data name="Create_ErrorTotalZero" xml:space="preserve"><value>El total del presupuesto debe ser mayor a 0</value></data>
+  <data name="Create_ErrorSaveFailed" xml:space="preserve"><value>Error al guardar el presupuesto</value></data>
+  <data name="Create_ErrorGeneric" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Create_Saved" xml:space="preserve"><value>Presupuesto #{0} guardado con exito.</value></data>
+  <data name="Create_RegisterPayment" xml:space="preserve"><value>Registrar cobro / pago</value></data>
+</root>

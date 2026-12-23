@@ -5,25 +5,26 @@
 @using SPC.Web.Components.Shared
 @inject IApiService Api
 @inject NavigationManager Navigation
+@inject IStringLocalizer<QuotesResource> R
 @rendermode InteractiveServer
 @attribute [Authorize(Policy = Policies.WriteAccess)]
 
-<PageTitle>Nuevo Presupuesto - SPC</PageTitle>
+<PageTitle>@R["Create_Title"] - SPC</PageTitle>
 
 <div class="container-fluid" @onkeydown="OnGlobalKeyDown">
     <div class="row mb-3">
         <div class="col">
-            <h3>Nuevo Presupuesto</h3>
-            <small class="text-muted">Los presupuestos usan precio de presupuesto (IVA incluido) y no generan comprobante fiscal.</small>
+            <h3>@R["Create_Title"]</h3>
+            <small class="text-muted">@R["Create_Subtitle"]</small>
         </div>
         <div class="col-auto">
-            <button class="btn btn-outline-secondary" @onclick="Cancelar">Cancelar</button>
+            <button class="btn btn-outline-secondary" @onclick="Cancelar">@L["Common_Cancel"]</button>
         </div>
     </div>
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando datos..." />
+        <LoadingSpinner Message="@R["Create_Loading"]" />
     }
     else
     {
@@ -31,12 +32,12 @@
             <div class="col-md-8">
                 <div class="card mb-3">
                     <div class="card-header">
-                        <h5 class="mb-0">Datos del Presupuesto</h5>
+                        <h5 class="mb-0">@R["Create_DataHeader"]</h5>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label">Sucursal</label>
+                                <label class="form-label">@R["Create_Branch"]</label>
                                 <select class="form-select" @bind="presupuesto.BranchId">
                                     @foreach (var s in sucursales)
                                     {
@@ -46,10 +47,10 @@
                             </div>
                             
                             <div class="col-md-8">
-                                <label class="form-label">Cliente</label>
+                                <label class="form-label">@R["Create_Customer"]</label>
                                 <TypeaheadInput @ref="clienteTypeahead"
                                                 TItem="CustomerDto"
-                                                Placeholder="Buscar cliente..."
+                                                Placeholder="@R["Create_CustomerPlaceholder"]"
                                                 SearchAsync="Api.SearchCustomersAsync"
                                                 DisplaySelector="FormatCustomerDisplay"
                                                 OnSelected="OnCustomerSelected"
@@ -59,10 +60,10 @@
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label">Vendedor</label>
+                                <label class="form-label">@R["Create_SalesRep"]</label>
                                 <select @ref="vendedorSelect" class="form-select" @bind="presupuesto.SalesRepId"
                                         @onkeydown="OnVendedorKeyDown">
-                                    <option value="">Sin vendedor</option>
+                                    <option value="">@R["Create_NoSalesRep"]</option>
                                     @foreach (var v in vendedores)
                                     {
                                         <option value="@v.Id">@v.FirstName</option>
@@ -71,17 +72,17 @@
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label">Descuento General (%)</label>
+                                <label class="form-label">@R["Create_GeneralDiscount"]</label>
                                 <input @ref="descuentoInput" type="number" class="form-control" step="0.01" min="0" max="100"
                                        @bind="presupuesto.DiscountPercent"
                                        @onkeydown="OnDescuentoKeyDown">
                             </div>
 
                             <div class="col-md-4">
-                                <label class="form-label">Unidad de Negocio</label>
+                                <label class="form-label">@R["Create_BusinessUnit"]</label>
                                 <input @ref="unidadNegocioInput" type="text" class="form-control" @bind="presupuesto.BusinessUnit"
                                        @onkeydown="OnUnidadNegocioKeyDown"
-                                       placeholder="Opcional">
+                                       placeholder="@R["Create_Optional"]">
                             </div>
                         </div>
                     </div>
@@ -89,16 +90,16 @@
 
                 <div class="card mb-3">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Items</h5>
+                        <h5 class="mb-0">@R["Create_Items"]</h5>
                         <button class="btn btn-primary btn-sm" @onclick="AgregarItem">
-                            + Agregar Item
+                            @R["Create_AddItem"]
                         </button>
                     </div>
                     <div class="card-body p-0">
                         @if (presupuesto.Details.Count == 0)
                         {
                             <div class="text-center text-muted p-4">
-                                No hay items agregados. Haga clic en "Agregar Item" para comenzar.
+                                @R["Create_NoItems"]
                             </div>
                         }
                         else
@@ -106,11 +107,11 @@
                             <table class="table table-sm mb-0">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width: 40%;">Producto</th>
-                                        <th class="text-end">Cant.</th>
-                                        <th class="text-end">Precio</th>
-                                        <th class="text-end">Dto %</th>
-                                        <th class="text-end">Subtotal</th>
+                                        <th style="width: 40%;">@R["Create_Product"]</th>
+                                        <th class="text-end">@R["Create_Quantity"]</th>
+                                        <th class="text-end">@R["Create_Price"]</th>
+                                        <th class="text-end">@R["Create_DiscountPercent"]</th>
+                                        <th class="text-end">@R["Create_Subtotal"]</th>
                                         <th style="width: 80px;"></th>
                                     </tr>
                                 </thead>
@@ -122,7 +123,7 @@
                                             <td>
                                                 <TypeaheadInput @ref="productTypeaheads[index]"
                                                                 TItem="ProductDto"
-                                                                Placeholder="Buscar producto..."
+                                                                Placeholder="@R["Create_ProductPlaceholder"]"
                                                                 SearchAsync="Api.SearchProductsAsync"
                                                                 DisplaySelector="FormatProductDisplay"
                                                                 OnSelected="@(product => OnProductSelected(index, product))"
@@ -164,12 +165,12 @@
                                                 <button @ref="addButtons[index]"
                                                         class="btn btn-outline-success btn-sm me-1"
                                                         @onclick="@(() => AgregarItemYFocus())"
-                                                        title="Agregar item">
+                                                        title="@R["Create_AddItemTitle"]" aria-label="@R["Create_AddItemTitle"]">
                                                     +
                                                 </button>
                                                 <button class="btn btn-outline-danger btn-sm"
                                                         @onclick="EventCallback.Factory.Create(this, () => EliminarItem(index))"
-                                                        title="Eliminar">
+                                                        title="@R["Create_RemoveItemTitle"]" aria-label="@R["Create_RemoveItemTitle"]">
                                                     &times;
                                                 </button>
                                             </td>
@@ -183,10 +184,10 @@
 
                 <div class="card">
                     <div class="card-body">
-                        <label class="form-label">Notes</label>
+                        <label class="form-label">@R["Create_Notes"]</label>
                         <textarea class="form-control" rows="2" 
                                   @bind="presupuesto.Notes"
-                                  placeholder="Notes adicionales (opcional)"></textarea>
+                                  placeholder="@R["Create_NotesPlaceholder"]"></textarea>
                     </div>
                 </div>
             </div>
@@ -194,33 +195,31 @@
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-header bg-info text-white">
-                        <h5 class="mb-0">Totales (IVA Incluido)</h5>
+                        <h5 class="mb-0">@R["Create_TotalsHeader"]</h5>
                     </div>
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal:</span>
+                            <span>@R["Create_SubtotalLabel"]</span>
                             <span class="text-nowrap">@subtotal.ToString("C2")</span>
                         </div>
                         
                         @if (presupuesto.DiscountPercent > 0)
                         {
                             <div class="d-flex justify-content-between mb-2 text-danger">
-                                <span>Descuento (@presupuesto.DiscountPercent%):</span>
+                                <span>@R["Create_DiscountLabel", presupuesto.DiscountPercent]</span>
                                 <span class="text-nowrap">-@descuento.ToString("C2")</span>
                             </div>
                         }
                         
                         <hr />
                         <div class="d-flex justify-content-between">
-                            <h5>TOTAL:</h5>
+                            <h5>@R["Create_TotalLabel"]</h5>
                             <h5 class="text-primary text-nowrap">@total.ToString("C2")</h5>
                         </div>
                         
                         <hr />
                         <small class="text-muted">
-                            <strong>Nota:</strong> Los precios de presupuesto incluyen IVA. 
-                            Este documento NO es fiscal y genera saldo en la linea de Presupuestos 
-                            de la cuenta corriente del cliente.
+                            <strong>@R["Create_NoteLabel"]</strong> @R["Create_NoteBody"]
                         </small>
                     </div>
                 </div>
@@ -229,14 +228,14 @@
                 {
                     <div class="card mt-3">
                         <div class="card-header">
-                            <h6 class="mb-0">Cliente Seleccionado</h6>
+                            <h6 class="mb-0">@R["Create_SelectedCustomer"]</h6>
                         </div>
                         <div class="card-body">
                             <p class="mb-1"><strong>@clienteSeleccionado.CompanyName</strong></p>
-                            <p class="mb-1"><small>CUIT: @(clienteSeleccionado.CUIT ?? "-")</small></p>
+                            <p class="mb-1"><small>@R["Create_TaxId"]: @(clienteSeleccionado.CUIT ?? "-")</small></p>
                             @if (clienteSeleccionado.DiscountPercent > 0)
                             {
-                                <p class="mb-0"><small class="text-success">Descuento cliente: @clienteSeleccionado.DiscountPercent%</small></p>
+                                <p class="mb-0"><small class="text-success">@R["Create_CustomerDiscount", clienteSeleccionado.DiscountPercent]</small></p>
                             }
                         </div>
                     </div>
@@ -246,8 +245,8 @@
                     <button class="btn btn-success btn-lg"
                             disabled="@(!puedeGuardar)"
                             @onclick="Guardar"
-                            title="Ctrl+Enter para guardar">
-                        @(guardando ? "Guardando..." : "Guardar Presupuesto")
+                            title="@R["Create_SaveShortcut"]">
+                        @(guardando ? R["Create_Saving"] : R["Create_Save"])
                         <small class="d-block opacity-75" style="font-size: 0.7em;">(Ctrl+Enter)</small>
                     </button>
                 </div>
@@ -264,7 +263,7 @@
                             @if (!string.IsNullOrWhiteSpace(paymentPreloadUrl))
                             {
                                 <div class="mt-2">
-                                    <button class="btn btn-success btn-sm" @onclick="RegisterPayment">Registrar cobro / pago</button>
+                                    <button class="btn btn-success btn-sm" @onclick="RegisterPayment">@R["Create_RegisterPayment"]</button>
                                 </div>
                             }
                         </div>
@@ -439,7 +438,7 @@
             
             if (!itemsValidos.Any())
             {
-                mensajeError = "Debe agregar al menos un producto";
+                mensajeError = R["Create_ErrorNoProduct"];
                 guardando = false;
                 return;
             }
@@ -448,7 +447,7 @@
 
             if (total <= 0)
             {
-                mensajeError = "El total del presupuesto debe ser mayor a 0";
+                mensajeError = R["Create_ErrorTotalZero"];
                 return;
             }
 
@@ -456,19 +455,19 @@
 
             if (result != null)
             {
-                successMessage = $"Presupuesto #{result.QuoteNumber} guardado con exito.";
+                successMessage = R["Create_Saved", result.QuoteNumber];
                     paymentPreloadUrl = $"/payments/new?customerId={result.CustomerId}&branchId={result.BranchId}&appliesTo=Budget&amount={result.Total}&notes={Uri.EscapeDataString($"Presupuesto {result.QuoteNumber}")}&documentKind=Quote&documentId={result.Id}";
                 ResetForm();
                 shouldFocusCliente = true;
             }
             else
             {
-                mensajeError = "Error al guardar el presupuesto";
+                mensajeError = R["Create_ErrorSaveFailed"];
             }
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error: {ex.Message}";
+            mensajeError = R["Create_ErrorGeneric", ex.Message];
         }
         finally
         {

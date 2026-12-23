@@ -4,17 +4,18 @@
 @using SPC.Web.Services.Models
 @inject IApiService Api
 @inject NavigationManager Navigation
+@inject IStringLocalizer<DeliveryNotesResource> R
 @rendermode InteractiveServer
 
-<PageTitle>Detalle de remito - SPC</PageTitle>
+<PageTitle>@R["Detail_Title"] - SPC</PageTitle>
 <div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-3"><h3>Remito @note?.DeliveryNoteNumber</h3><a class="btn btn-outline-secondary" href="/delivery-notes">Volver</a></div>
-    @if (note == null) { <div class="alert alert-info">@(loading ? "Cargando remito..." : "No se encontró el remito.")</div> }
+    <div class="d-flex justify-content-between align-items-center mb-3"><h3>@R["Detail_Heading", note?.DeliveryNoteNumber ?? 0]</h3><a class="btn btn-outline-secondary" href="/delivery-notes">@R["Action_Back"]</a></div>
+    @if (note == null) { <div class="alert alert-info">@(loading ? R["Detail_Loading"] : R["Detail_NotFound"])</div> }
     else {
-        <div class="mb-3 d-flex gap-2"><a class="btn btn-outline-primary" target="_blank" data-enhance-nav="false" href="@PrintRoutes.DeliveryNote(note.Id)">Ver / reimprimir PDF</a><a class="btn btn-primary" data-enhance-nav="false" href="@PrintRoutes.DeliveryNote(note.Id, download: true)">Descargar PDF</a>
-        <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess"><Authorized>@if (note.InvoiceId.HasValue) { <a class="btn btn-outline-success" href="@PaymentUrl()">Registrar pago</a> }</Authorized></AuthorizeView></div>
-        <div class="card mb-3"><div class="card-header">Datos guardados</div><div class="card-body row"><div class="col-md-6"><p><b>Sucursal:</b> @note.BranchName</p><p><b>Fecha:</b> @note.DeliveryNoteDate.ToString("dd/MM/yyyy")</p><p><b>Cliente:</b> @note.CustomerName</p><p><b>CUIT:</b> @(note.CustomerTaxId ?? "-")</p><p><b>Vendedor:</b> @(note.SalesRepName ?? "-")</p></div><div class="col-md-6"><p><b>Factura:</b> @(note.InvoiceNumber.HasValue ? $"{note.InvoiceType} {note.OriginalInvoicePointOfSale:D4}-{note.InvoiceNumber:D8}" : "-")</p><p><b>Dirección:</b> @(note.DeliveryAddress ?? "-")</p><p><b>Ciudad:</b> @(note.DeliveryCity ?? "-")</p><p><b>Unidad de negocio:</b> @(note.BusinessUnit ?? "-")</p><p><b>Aclaraciones:</b> @(note.Clarification ?? "-")</p><p><b>Notas:</b> @(note.Notes ?? "-")</p></div></div></div>
-        <table class="table table-striped"><thead><tr><th>Artículo</th><th class="text-end">Cantidad</th></tr></thead><tbody>@foreach (var line in note.Details) { <tr><td>@line.ProductCode — @line.ProductDescription</td><td class="text-end">@line.Quantity</td></tr> }</tbody></table>
+        <div class="mb-3 d-flex gap-2"><a class="btn btn-outline-primary" target="_blank" data-enhance-nav="false" href="@PrintRoutes.DeliveryNote(note.Id)">@R["Detail_ViewPdf"]</a><a class="btn btn-primary" data-enhance-nav="false" href="@PrintRoutes.DeliveryNote(note.Id, download: true)">@R["Detail_DownloadPdf"]</a>
+        <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess"><Authorized>@if (note.InvoiceId.HasValue) { <a class="btn btn-outline-success" href="@PaymentUrl()">@R["Detail_RegisterPayment"]</a> }</Authorized></AuthorizeView></div>
+        <div class="card mb-3"><div class="card-header">@R["Detail_SavedData"]</div><div class="card-body row"><div class="col-md-6"><p><b>@R["Detail_Branch"]:</b> @note.BranchName</p><p><b>@R["Detail_Date"]:</b> @note.DeliveryNoteDate.ToString("d")</p><p><b>@R["Detail_Customer"]:</b> @note.CustomerName</p><p><b>@R["Detail_TaxId"]:</b> @(note.CustomerTaxId ?? "-")</p><p><b>@R["Detail_SalesRep"]:</b> @(note.SalesRepName ?? "-")</p></div><div class="col-md-6"><p><b>@R["Detail_Invoice"]:</b> @(note.InvoiceNumber.HasValue ? $"{note.InvoiceType} {note.OriginalInvoicePointOfSale:D4}-{note.InvoiceNumber:D8}" : "-")</p><p><b>@R["Detail_Address"]:</b> @(note.DeliveryAddress ?? "-")</p><p><b>@R["Detail_City"]:</b> @(note.DeliveryCity ?? "-")</p><p><b>@R["Detail_BusinessUnit"]:</b> @(note.BusinessUnit ?? "-")</p><p><b>@R["Detail_Clarifications"]:</b> @(note.Clarification ?? "-")</p><p><b>@R["Detail_Notes"]:</b> @(note.Notes ?? "-")</p></div></div></div>
+        <table class="table table-striped"><thead><tr><th>@R["Col_Item"]</th><th class="text-end">@R["Col_Quantity"]</th></tr></thead><tbody>@foreach (var line in note.Details) { <tr><td>@line.ProductCode — @line.ProductDescription</td><td class="text-end">@line.Quantity</td></tr> }</tbody></table>
     }
 </div>
 @code {

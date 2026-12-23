@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="List_Title" xml:space="preserve"><value>Remitos</value></data>
+  <data name="List_New" xml:space="preserve"><value>Nuevo remito</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Buscar por número o cliente</value></data>
+  <data name="List_Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Cargando remitos...</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No se encontraron remitos.</value></data>
+  <data name="List_Count" xml:space="preserve"><value>{0} remitos</value></data>
+  <data name="List_Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="List_Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>Número</value></data>
+  <data name="Col_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Col_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Col_Invoice" xml:space="preserve"><value>Factura</value></data>
+  <data name="Col_Item" xml:space="preserve"><value>Artículo</value></data>
+  <data name="Col_Quantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="Action_View" xml:space="preserve"><value>Ver</value></data>
+  <data name="Action_Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="Create_Title" xml:space="preserve"><value>Nuevo remito</value></data>
+  <data name="Create_TitleFromInvoice" xml:space="preserve"><value>Remito desde factura</value></data>
+  <data name="Create_Loading" xml:space="preserve"><value>Cargando datos...</value></data>
+  <data name="Create_InvoiceLoadFailed" xml:space="preserve"><value>No se pudo cargar la factura.</value></data>
+  <data name="Create_DataHeader" xml:space="preserve"><value>Datos del remito</value></data>
+  <data name="Create_Branch" xml:space="preserve"><value>Sucursal</value></data>
+  <data name="Create_Select" xml:space="preserve"><value>Seleccionar...</value></data>
+  <data name="Create_ManualNumber" xml:space="preserve"><value>Número manual (opcional)</value></data>
+  <data name="Create_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Create_SuggestedNumber" xml:space="preserve"><value>Número sugerido (orientativo)</value></data>
+  <data name="Create_SourceInvoice" xml:space="preserve"><value>Factura origen</value></data>
+  <data name="Create_ReadOnly" xml:space="preserve"><value>solo lectura</value></data>
+  <data name="Create_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Create_CustomerPlaceholder" xml:space="preserve"><value>Buscar cliente...</value></data>
+  <data name="Create_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="Create_NoSalesRep" xml:space="preserve"><value>Sin vendedor</value></data>
+  <data name="Create_Products" xml:space="preserve"><value>Productos</value></data>
+  <data name="Create_ProductPlaceholder" xml:space="preserve"><value>Buscar producto...</value></data>
+  <data name="Create_RemoveProduct" xml:space="preserve"><value>Quitar producto</value></data>
+  <data name="Create_AddProduct" xml:space="preserve"><value>Agregar producto</value></data>
+  <data name="Create_AdjustStock" xml:space="preserve"><value>Ajustar stock</value></data>
+  <data name="Create_InvoiceLines" xml:space="preserve"><value>Detalle de factura (solo lectura)</value></data>
+  <data name="Create_InvoiceCopyNote" xml:space="preserve"><value>La API copiará el cliente, vendedor y detalle originales. No se modifica la factura ni se vuelve a ajustar stock.</value></data>
+  <data name="Create_DeliveryAddress" xml:space="preserve"><value>Dirección de entrega</value></data>
+  <data name="Create_City" xml:space="preserve"><value>Ciudad</value></data>
+  <data name="Create_BusinessUnit" xml:space="preserve"><value>Unidad de negocio</value></data>
+  <data name="Create_Clarifications" xml:space="preserve"><value>Aclaraciones</value></data>
+  <data name="Create_Notes" xml:space="preserve"><value>Notas</value></data>
+  <data name="Create_Saving" xml:space="preserve"><value>Guardando...</value></data>
+  <data name="Create_Save" xml:space="preserve"><value>Guardar remito</value></data>
+  <data name="Create_ErrorSelectBranch" xml:space="preserve"><value>Seleccioná una sucursal.</value></data>
+  <data name="Create_ErrorCustomerAndProduct" xml:space="preserve"><value>Seleccioná un cliente y completá al menos un producto con cantidad válida.</value></data>
+  <data name="Create_ErrorSaveFailed" xml:space="preserve"><value>No se pudo guardar el remito.</value></data>
+  <data name="Detail_Title" xml:space="preserve"><value>Detalle de remito</value></data>
+  <data name="Detail_Heading" xml:space="preserve"><value>Remito {0}</value></data>
+  <data name="Detail_Loading" xml:space="preserve"><value>Cargando remito...</value></data>
+  <data name="Detail_NotFound" xml:space="preserve"><value>No se encontró el remito.</value></data>
+  <data name="Detail_ViewPdf" xml:space="preserve"><value>Ver / reimprimir PDF</value></data>
+  <data name="Detail_DownloadPdf" xml:space="preserve"><value>Descargar PDF</value></data>
+  <data name="Detail_RegisterPayment" xml:space="preserve"><value>Registrar pago</value></data>
+  <data name="Detail_SavedData" xml:space="preserve"><value>Datos guardados</value></data>
+  <data name="Detail_Branch" xml:space="preserve"><value>Sucursal</value></data>
+  <data name="Detail_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Detail_Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Detail_TaxId" xml:space="preserve"><value>CUIT</value></data>
+  <data name="Detail_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="Detail_Invoice" xml:space="preserve"><value>Factura</value></data>
+  <data name="Detail_Address" xml:space="preserve"><value>Dirección</value></data>
+  <data name="Detail_City" xml:space="preserve"><value>Ciudad</value></data>
+  <data name="Detail_BusinessUnit" xml:space="preserve"><value>Unidad de negocio</value></data>
+  <data name="Detail_Clarifications" xml:space="preserve"><value>Aclaraciones</value></data>
+  <data name="Detail_Notes" xml:space="preserve"><value>Notas</value></data>
+</root>
