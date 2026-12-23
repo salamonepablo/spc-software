@@ -38,6 +38,7 @@ Branch `feature/security-baseline` stacked on `feature/document-printing` (`0524
 
 ## Log
 
+- L36 (native review, 2026-12-23): `d615a57` approved without findings (lineage `review-735bd1b29716d911`). Pushed to `main`.
 - L35 (native review, 2026-12-23): `1587e07` approved (lineage `review-b9084451b1ad9580`) with advisory R1-deny-strip: the new revoke step also removed DENY entries and db_denydatareader/db_denydatawriter memberships. Fixed: only GRANT rows are revoked, deny memberships kept, both excluded from the outside-the-matrix report. Verified on SPC TEST: a probe DENY ALTER ON SCHEMA::dbo and db_denydatawriter membership survived the script, grants unchanged (52/27/17/2); probes removed afterwards.
 - L34 (T13 evidence, 2026-12-23): grants script now validates the matrix before any change (aborts with 50001 listing missing tables), runs revokes and grants in one XACT_ABORT transaction, revokes class 0/3/1 permissions, removes the role and its members from broad fixed roles, and reports anything outside the matrix. RED/GREEN on scratch database `scratch_grants_t13` (dropped). Race test drops its scratch database when initialization fails (RED leaked 1, GREEN 0).
 - L33 (user, 2026-12-23): "si arreglá las 3 observaciones". Opened T13.

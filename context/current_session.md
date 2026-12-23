@@ -9,7 +9,7 @@
 
 - T11 `aee567b`: SQL Server integration test for concurrent refresh rotation (scratch database per run, 20 iterations, proven RED without the claim predicate). Suite 939/0 with `SPC_REMITO_TEST_CONNECTION`, 933 passed / 6 skipped without it.
 - T12 `f683474`: `scripts/sql/runtime-grants.sql` with object-level grants for `spc_runtime_role`; applied on SPC TEST; cold start and an authenticated Ventas flow (read, customer create/update/soft-delete, 2FA setup, refresh, logout) without SQL permission errors. `spc_runtime_t8` password was reset (not stored in the repo).
-- Native review approved (lineage `review-2dd876ce4a506be3`); three advisories in `docs/backlog.md`. Remaining runtime proof: invoice/payment/delivery-note/stock writes under the restricted login.
+- Native review approved (lineage `review-2dd876ce4a506be3`); its three advisories fixed in T13 `1587e07` (atomic, pre-validated grants script that strips broad permissions; scratch database cleanup on init failure) and the follow-up advisory in `d615a57` (DBA deny entries kept); both approved. Remaining runtime proof: invoice/payment/delivery-note/stock writes under the restricted login.
 
 ## Security Baseline T8 — verification and fixes — 2026-12-23
 
