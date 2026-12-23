@@ -15,11 +15,13 @@ namespace SPC.Web.Security;
 /// <summary>
 /// Result of a login/change-password step: where to go next, or the message to show on the form.
 /// </summary>
-public sealed record LoginOutcome(bool Succeeded, string? RedirectUrl, string? Error, IReadOnlyList<string> Errors)
+public sealed record LoginOutcome(
+    bool Succeeded, string? RedirectUrl, string? Error, IReadOnlyList<string> Errors, ApiError? Detail = null)
 {
     public static LoginOutcome Redirect(string url) => new(true, url, null, []);
 
-    public static LoginOutcome Failed(string error, IReadOnlyList<string>? errors = null) => new(false, null, error, errors ?? []);
+    public static LoginOutcome Failed(string error, IReadOnlyList<string>? errors = null, ApiError? detail = null) =>
+        new(false, null, error, errors ?? [], detail);
 }
 
 /// <summary>
@@ -66,7 +68,7 @@ public sealed class WebLoginService(
 
         return result.Tokens is { } tokens
             ? await CompleteSignInAsync(http, tokens, returnUrl)
-            : LoginOutcome.Failed(ErrorMessage(result, InvalidCredentialsMessage));
+            : Failure(result, AuthErrorCodes.InvalidCredentials, InvalidCredentialsMessage);
     }
 
     public bool HasPendingChallenge(HttpContext http) => ReadChallenge(http) is not null;
@@ -92,7 +94,7 @@ public sealed class WebLoginService(
         var result = await authApi.ChangePasswordAsync(accessToken, currentPassword, newPassword, ClientIp(http), cancellationToken);
         if (result.Tokens is not { } tokens)
         {
-            return LoginOutcome.Failed(ErrorMessage(result, "No se pudo cambiar la contraseña"), result.Errors);
+            return Failure(result, AuthErrorCodes.PasswordChangeFailed, "No se pudo cambiar la contraseña");
         }
 
         // The API revoked every previous refresh token; replace the session with the new pair and fresh claims.
@@ -127,13 +129,13 @@ public sealed class WebLoginService(
         var challenge = ReadChallenge(http);
         if (challenge is null)
         {
-            return LoginOutcome.Failed(ChallengeExpiredMessage);
+            return LoginOutcome.Failed(ChallengeExpiredMessage, detail: ApiError.Of(AuthErrorCodes.ChallengeExpired, ChallengeExpiredMessage));
         }
 
         var result = await verify(challenge);
         if (result.Tokens is not { } tokens)
         {
-            return LoginOutcome.Failed(ErrorMessage(result, InvalidCredentialsMessage));
+            return Failure(result, AuthErrorCodes.InvalidCredentials, InvalidCredentialsMessage);
         }
 
         DeleteChallenge(http);
@@ -150,6 +152,7 @@ public sealed class WebLoginService(
         var sessionId = NewSessionId();
         await tokenStore.SetAsync(sessionId, new UserSessionTokens(tokens.AccessToken, tokens.AccessTokenExpiresAtUtc, tokens.RefreshToken));
 
+        var pickedLanguage = await SavePickedLanguageAsync(http, tokens);
         var principal = CreatePrincipal(tokens, sessionId);
         await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
             new AuthenticationProperties { IsPersistent = false, AllowRefresh = true });
@@ -159,6 +162,11 @@ public sealed class WebLoginService(
         {
             // Keeps the language on the login page after logout and on other browsers' first visit to this one.
             CultureCookie.Write(http, language, Secure(http));
+        }
+        else if (pickedLanguage is not null)
+        {
+            // Picked on the login page but the API could not store it: keep the choice for this browser.
+            CultureCookie.Write(http, pickedLanguage, Secure(http));
         }
         else if (http.Request.Cookies.ContainsKey(CookieRequestCultureProvider.DefaultCookieName))
         {
@@ -176,6 +184,34 @@ public sealed class WebLoginService(
         }
 
         return LoginOutcome.Redirect(tokens.MustChangePassword ? ChangePasswordPath : LocalReturnUrl.Sanitize(returnUrl));
+    }
+
+    /// <summary>
+    /// A user without a stored preference who just picked a language on the login page (marker cookie of
+    /// <c>POST /language</c>) gets that choice saved as the preference. Returns the picked language only when the API
+    /// could not store it (the culture cookie then keeps it for this browser); null when saved or nothing was picked.
+    /// A culture cookie without the marker was not picked in this browser session and is cleared by the caller.
+    /// </summary>
+    private async Task<string?> SavePickedLanguageAsync(HttpContext http, AuthTokensDto tokens)
+    {
+        var picked = PickedLanguageCookie.Read(http);
+        if (PickedLanguageCookie.IsPresent(http))
+        {
+            PickedLanguageCookie.Delete(http, Secure(http));
+        }
+
+        if (picked is null || SupportedLanguages.TryNormalize(tokens.User.PreferredLanguage, out _))
+        {
+            return null;
+        }
+
+        if (await authApi.SetPreferredLanguageAsync(tokens.AccessToken, picked, ClientIp(http), http.RequestAborted))
+        {
+            tokens.User.PreferredLanguage = picked;
+            return null;
+        }
+
+        return picked;
     }
 
     private async Task RevokeApiSessionAsync(string sessionId, CancellationToken cancellationToken)
@@ -260,19 +296,28 @@ public sealed class WebLoginService(
         IsEssential = true
     };
 
-    private static string ErrorMessage(AuthApiResult result, string fallback)
+    /// <summary>
+    /// A failed step: Web-origin conditions (API unreachable, rate limited) and API errors, each with its code so the page
+    /// can translate it; the API text stays as the fallback.
+    /// </summary>
+    private static LoginOutcome Failure(AuthApiResult result, string fallbackCode, string fallbackText)
     {
         if (result.Unavailable)
         {
-            return UnavailableMessage;
+            return LoginOutcome.Failed(UnavailableMessage, detail: ApiError.Of(AuthErrorCodes.Unavailable, UnavailableMessage));
         }
 
         if (result.StatusCode == StatusCodes.Status429TooManyRequests)
         {
-            return TooManyAttemptsMessage;
+            return LoginOutcome.Failed(TooManyAttemptsMessage, detail: ApiError.Of(AuthErrorCodes.TooManyAttempts, TooManyAttemptsMessage));
         }
 
-        return string.IsNullOrWhiteSpace(result.Error) ? fallback : result.Error;
+        if (string.IsNullOrWhiteSpace(result.Error))
+        {
+            return LoginOutcome.Failed(fallbackText, result.Errors, ApiError.Of(fallbackCode, fallbackText));
+        }
+
+        return LoginOutcome.Failed(result.Error, result.Errors, result.Detail);
     }
 
     private static string Normalize(string code) => new(code.Where(c => !char.IsWhiteSpace(c) && c != '-').ToArray());

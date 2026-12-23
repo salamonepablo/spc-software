@@ -1,5 +1,7 @@
 @* Language selector of the top bar and the login page. A plain form post to /language: no inline handlers (CSP) and
-   no script. Languages come from SupportedLanguages.All; each is shown in its own name. *@
+   no script. Languages come from SupportedLanguages.All; each is shown in its own name. The return URL is the page the
+   user sees (on a re-executed not-found page the original request, not "/not-found"); when a signed-in user's choice
+   could not be saved, POST /language returns here with a flag and a short notice is shown. *@
 @inject NavigationManager Navigation
 
 <form id="language-selector" method="post" action="/language" data-enhance="false" class="language-selector" aria-label="@L["Account_Language_Label"]">
@@ -19,9 +21,18 @@
                 aria-pressed="@(isCurrent ? "true" : "false")">@UiCultures.ShortLabel(language)</button>
     }
 </form>
+@if (LanguageReturnUrl.HasFlag(HttpContext))
+{
+    <span class="text-danger small ms-2" role="alert">@L["Language_SaveFailed"]</span>
+}
 
 @code {
-    private string ReturnUrl => "/" + Navigation.ToBaseRelativePath(Navigation.Uri);
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string ReturnUrl => HttpContext is not null
+        ? LanguageReturnUrl.ForRequest(HttpContext)
+        : LanguageReturnUrl.WithoutFlag("/" + Navigation.ToBaseRelativePath(Navigation.Uri));
 
     private string CurrentLanguage =>
         UiCultures.Match(CultureInfo.CurrentUICulture.Name)?.Name ?? SupportedLanguages.Default;

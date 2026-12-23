@@ -89,4 +89,20 @@ public class SharedResourceConsistencyTests
             TextsOfLanguage(other)!.Should().ContainKey("Language_" + language);
         }
     }
+
+    [Theory]
+    [MemberData(nameof(AllLanguages))]
+    public void EveryApiErrorCode_HasATextInEveryLanguage_WithItsParameterPlaceholder(string language)
+    {
+        var texts = language == SupportedLanguages.Default ? DefaultTexts() : TextsOfLanguage(language)!;
+
+        foreach (var code in AuthErrorCodes.All)
+        {
+            var key = "ApiError_" + code.Replace('.', '_');
+            texts.Should().ContainKey(key);
+            texts[key].Should().NotBeNullOrWhiteSpace();
+            var parameterized = code is AuthErrorCodes.PasswordTooShort or AuthErrorCodes.PasswordRequiresUniqueChars;
+            texts[key]!.Contains("{0}").Should().Be(parameterized, "only the parameterized codes take a value ({0})", key);
+        }
+    }
 }

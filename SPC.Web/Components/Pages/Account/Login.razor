@@ -63,7 +63,7 @@
             return;
         }
 
-        error = outcome.Error;
+        error = ApiErrorTexts.Message(L, outcome.Detail, outcome.Error);
         Input.Password = string.Empty;
     }
 

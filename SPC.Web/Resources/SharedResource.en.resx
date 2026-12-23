@@ -167,4 +167,49 @@
   <data name="PasswordRule_Missing" xml:space="preserve"><value>Missing: </value></data>
   <data name="PasswordMatch_Match" xml:space="preserve"><value>Passwords match</value></data>
   <data name="PasswordMatch_Mismatch" xml:space="preserve"><value>Passwords do not match</value></data>
+  <data name="ApiError_auth_invalid_credentials" xml:space="preserve"><value>Incorrect username or password</value></data>
+  <data name="ApiError_auth_locked_out" xml:space="preserve"><value>Account temporarily locked. Try again later.</value></data>
+  <data name="ApiError_auth_invalid_two_factor_challenge" xml:space="preserve"><value>The verification expired or is not valid. Sign in again.</value></data>
+  <data name="ApiError_auth_invalid_two_factor_code" xml:space="preserve"><value>Incorrect verification code.</value></data>
+  <data name="ApiError_auth_invalid_recovery_code" xml:space="preserve"><value>Incorrect recovery code.</value></data>
+  <data name="ApiError_auth_invalid_refresh_token" xml:space="preserve"><value>The session expired. Sign in again.</value></data>
+  <data name="ApiError_auth_must_change_password" xml:space="preserve"><value>You must change the password before continuing.</value></data>
+  <data name="ApiError_auth_password_change_failed" xml:space="preserve"><value>Could not change the password.</value></data>
+  <data name="ApiError_auth_invalid_password" xml:space="preserve"><value>Incorrect password.</value></data>
+  <data name="ApiError_auth_language_unsupported" xml:space="preserve"><value>Unsupported language. Use es-AR or en-US.</value></data>
+  <data name="ApiError_auth_two_factor_already_enabled" xml:space="preserve"><value>Two-step verification is already on.</value></data>
+  <data name="ApiError_auth_two_factor_not_enabled" xml:space="preserve"><value>Two-step verification is not on.</value></data>
+  <data name="ApiError_auth_two_factor_setup_required" xml:space="preserve"><value>Generate the verification key first.</value></data>
+  <data name="ApiError_auth_two_factor_confirmation_required" xml:space="preserve"><value>Enter the verification code or the password.</value></data>
+  <data name="ApiError_auth_password_mismatch" xml:space="preserve"><value>The current password is incorrect.</value></data>
+  <data name="ApiError_auth_password_too_short" xml:space="preserve"><value>The password must be at least {0} characters long.</value></data>
+  <data name="ApiError_auth_password_requires_upper" xml:space="preserve"><value>The password must contain at least one uppercase letter.</value></data>
+  <data name="ApiError_auth_password_requires_lower" xml:space="preserve"><value>The password must contain at least one lowercase letter.</value></data>
+  <data name="ApiError_auth_password_requires_digit" xml:space="preserve"><value>The password must contain at least one digit.</value></data>
+  <data name="ApiError_auth_password_requires_non_alphanumeric" xml:space="preserve"><value>The password must contain at least one symbol.</value></data>
+  <data name="ApiError_auth_password_requires_unique_chars" xml:space="preserve"><value>The password must have at least {0} distinct characters.</value></data>
+  <data name="ApiError_auth_invalid_email" xml:space="preserve"><value>The email address is not valid.</value></data>
+  <data name="ApiError_auth_duplicate_email" xml:space="preserve"><value>The email address is already in use.</value></data>
+  <data name="ApiError_auth_concurrency_failure" xml:space="preserve"><value>Another user changed the record. Try again.</value></data>
+  <data name="ApiError_auth_unknown_error" xml:space="preserve"><value>The operation could not be completed.</value></data>
+  <data name="ApiError_auth_unavailable" xml:space="preserve"><value>Could not reach the server. Try again.</value></data>
+  <data name="ApiError_auth_too_many_attempts" xml:space="preserve"><value>Too many attempts. Wait a minute and try again.</value></data>
+  <data name="ApiError_auth_challenge_expired" xml:space="preserve"><value>The verification expired. Enter your username and password again.</value></data>
+  <data name="ApiError_auth_unexpected_error" xml:space="preserve"><value>The operation could not be completed. Try again.</value></data>
+  <data name="ApiError_auth_session_expired" xml:space="preserve"><value>The session expired. Sign in again.</value></data>
+  <data name="ApiError_auth_forbidden" xml:space="preserve"><value>You do not have permission for this operation.</value></data>
+  <data name="ApiError_users_not_found" xml:space="preserve"><value>User not found</value></data>
+  <data name="ApiError_users_invalid_role" xml:space="preserve"><value>Invalid role</value></data>
+  <data name="ApiError_users_duplicate_user_name" xml:space="preserve"><value>The user already exists</value></data>
+  <data name="ApiError_users_invalid_user_name" xml:space="preserve"><value>The username is not valid.</value></data>
+  <data name="ApiError_users_sales_rep_not_found" xml:space="preserve"><value>Sales rep not found</value></data>
+  <data name="ApiError_users_user_name_required" xml:space="preserve"><value>The username is required</value></data>
+  <data name="ApiError_users_display_name_required" xml:space="preserve"><value>The display name is required</value></data>
+  <data name="ApiError_users_password_policy" xml:space="preserve"><value>The password does not meet the policy</value></data>
+  <data name="ApiError_users_create_failed" xml:space="preserve"><value>Could not create the user</value></data>
+  <data name="ApiError_users_update_failed" xml:space="preserve"><value>Could not update the user</value></data>
+  <data name="ApiError_users_last_admin" xml:space="preserve"><value>At least one active administrator must remain</value></data>
+  <data name="ApiError_users_cannot_disable_self" xml:space="preserve"><value>You cannot deactivate your own user</value></data>
+  <data name="ApiError_users_cannot_demote_self" xml:space="preserve"><value>You cannot remove your own administrator role</value></data>
+  <data name="Language_SaveFailed" xml:space="preserve"><value>Could not save the language. Try again.</value></data>
 </root>

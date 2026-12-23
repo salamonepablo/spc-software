@@ -35,14 +35,17 @@ public sealed record UserManagementResult(
     UserManagementStatus Status,
     UserResponse? User = null,
     string? Error = null,
-    IReadOnlyList<string>? Errors = null)
+    IReadOnlyList<string>? Errors = null,
+    string? Code = null,
+    IReadOnlyList<ErrorDetail>? Details = null)
 {
     public static UserManagementResult Ok(UserResponse user) => new(UserManagementStatus.Succeeded, user);
 
-    public static UserManagementResult NotFound() => new(UserManagementStatus.NotFound, Error: UserManagementMessages.UserNotFound);
+    public static UserManagementResult NotFound() =>
+        new(UserManagementStatus.NotFound, Error: UserManagementMessages.UserNotFound, Code: AuthErrorCodes.UserNotFound);
 
-    public static UserManagementResult Invalid(string error, IReadOnlyList<string>? errors = null) =>
-        new(UserManagementStatus.Invalid, Error: error, Errors: errors);
+    public static UserManagementResult Invalid(string error, string code, IReadOnlyList<ErrorDetail>? details = null) =>
+        new(UserManagementStatus.Invalid, Error: error, Errors: details?.Select(detail => detail.Text).ToList(), Code: code, Details: details);
 }
 
 /// <summary>
@@ -133,7 +136,7 @@ public class UserManagementService : IUserManagementService
         var userName = request.UserName?.Trim() ?? string.Empty;
         if (userName.Length == 0)
         {
-            return UserManagementResult.Invalid(UserManagementMessages.UserNameRequired);
+            return UserManagementResult.Invalid(UserManagementMessages.UserNameRequired, AuthErrorCodes.UserNameRequired);
         }
 
         var invalid = await ValidateProfileAsync(request.DisplayName, request.Role, request.SalesRepId, cancellationToken);
@@ -144,7 +147,7 @@ public class UserManagementService : IUserManagementService
 
         if (await _userManager.FindByNameAsync(userName) is not null)
         {
-            return UserManagementResult.Invalid(UserManagementMessages.DuplicateUserName);
+            return UserManagementResult.Invalid(UserManagementMessages.DuplicateUserName, AuthErrorCodes.DuplicateUserName);
         }
 
         var user = new ApplicationUser
@@ -166,7 +169,7 @@ public class UserManagementService : IUserManagementService
         var created = await _userManager.CreateAsync(user, request.InitialPassword);
         if (!created.Succeeded)
         {
-            return UserManagementResult.Invalid(UserManagementMessages.CreateFailed, Translate(created));
+            return UserManagementResult.Invalid(UserManagementMessages.CreateFailed, AuthErrorCodes.CreateFailed, Describe(created));
         }
 
         var roleAdded = await _userManager.AddToRoleAsync(user, request.Role);
@@ -174,7 +177,7 @@ public class UserManagementService : IUserManagementService
         {
             // No transaction across Identity calls: undo the account so a failed create leaves nothing behind.
             await _userManager.DeleteAsync(user);
-            return UserManagementResult.Invalid(UserManagementMessages.CreateFailed, Translate(roleAdded));
+            return UserManagementResult.Invalid(UserManagementMessages.CreateFailed, AuthErrorCodes.CreateFailed, Describe(roleAdded));
         }
 
         return UserManagementResult.Ok(await ToResponseAsync(user));
@@ -201,12 +204,12 @@ public class UserManagementService : IUserManagementService
         {
             if (user.Id == actorId)
             {
-                return UserManagementResult.Invalid(UserManagementMessages.CannotDemoteSelf);
+                return UserManagementResult.Invalid(UserManagementMessages.CannotDemoteSelf, AuthErrorCodes.CannotDemoteSelf);
             }
 
             if (user.IsActive && !await HasOtherActiveAdminAsync(user.Id))
             {
-                return UserManagementResult.Invalid(UserManagementMessages.LastActiveAdmin);
+                return UserManagementResult.Invalid(UserManagementMessages.LastActiveAdmin, AuthErrorCodes.LastActiveAdmin);
             }
         }
 
@@ -215,7 +218,7 @@ public class UserManagementService : IUserManagementService
         var updated = await _userManager.UpdateAsync(user);
         if (!updated.Succeeded)
         {
-            return UserManagementResult.Invalid(UserManagementMessages.UpdateFailed, Translate(updated));
+            return UserManagementResult.Invalid(UserManagementMessages.UpdateFailed, AuthErrorCodes.UpdateFailed, Describe(updated));
         }
 
         if (roleChanged)
@@ -241,12 +244,12 @@ public class UserManagementService : IUserManagementService
 
         if (user.Id == actorId)
         {
-            return UserManagementResult.Invalid(UserManagementMessages.CannotDisableSelf);
+            return UserManagementResult.Invalid(UserManagementMessages.CannotDisableSelf, AuthErrorCodes.CannotDisableSelf);
         }
 
         if (user.IsActive && await _userManager.IsInRoleAsync(user, Roles.Admin) && !await HasOtherActiveAdminAsync(user.Id))
         {
-            return UserManagementResult.Invalid(UserManagementMessages.LastActiveAdmin);
+            return UserManagementResult.Invalid(UserManagementMessages.LastActiveAdmin, AuthErrorCodes.LastActiveAdmin);
         }
 
         if (user.IsActive)
@@ -296,7 +299,7 @@ public class UserManagementService : IUserManagementService
         var reset = await _userManager.ResetPasswordAsync(user, token, request.NewPassword);
         if (!reset.Succeeded)
         {
-            return UserManagementResult.Invalid(UserManagementMessages.PasswordPolicy, Translate(reset));
+            return UserManagementResult.Invalid(UserManagementMessages.PasswordPolicy, AuthErrorCodes.PasswordPolicy, Describe(reset));
         }
 
         user.MustChangePassword = true;
@@ -338,17 +341,17 @@ public class UserManagementService : IUserManagementService
     {
         if (string.IsNullOrWhiteSpace(displayName))
         {
-            return UserManagementResult.Invalid(UserManagementMessages.DisplayNameRequired);
+            return UserManagementResult.Invalid(UserManagementMessages.DisplayNameRequired, AuthErrorCodes.DisplayNameRequired);
         }
 
         if (role is null || !Roles.All.Contains(role, StringComparer.Ordinal))
         {
-            return UserManagementResult.Invalid(UserManagementMessages.InvalidRole);
+            return UserManagementResult.Invalid(UserManagementMessages.InvalidRole, AuthErrorCodes.InvalidRole);
         }
 
         if (salesRepId is { } salesRep && !await _salesReps.IsActiveAsync(salesRep, cancellationToken))
         {
-            return UserManagementResult.Invalid(UserManagementMessages.SalesRepNotFound);
+            return UserManagementResult.Invalid(UserManagementMessages.SalesRepNotFound, AuthErrorCodes.SalesRepNotFound);
         }
 
         return null;
@@ -368,7 +371,8 @@ public class UserManagementService : IUserManagementService
 
         return errors.Count == 0
             ? null
-            : UserManagementResult.Invalid(UserManagementMessages.PasswordPolicy, AuthMessages.Translate(errors, _userManager.Options));
+            : UserManagementResult.Invalid(
+                UserManagementMessages.PasswordPolicy, AuthErrorCodes.PasswordPolicy, AuthMessages.Describe(errors, _userManager.Options));
     }
 
     private async Task<bool> HasOtherActiveAdminAsync(string userId) =>
@@ -380,8 +384,8 @@ public class UserManagementService : IUserManagementService
         await _userManager.ResetAccessFailedCountAsync(user);
     }
 
-    private IReadOnlyList<string> Translate(IdentityResult result) =>
-        AuthMessages.Translate(result.Errors, _userManager.Options);
+    private IReadOnlyList<ErrorDetail> Describe(IdentityResult result) =>
+        AuthMessages.Describe(result.Errors, _userManager.Options);
 
     private async Task<UserResponse> ToResponseAsync(ApplicationUser user)
     {

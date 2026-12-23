@@ -15,4 +15,9 @@ public interface IAuthApiClient
     Task<AuthApiResult> ChangePasswordAsync(string accessToken, string currentPassword, string newPassword, string? clientIp, CancellationToken cancellationToken);
 
     Task LogoutAsync(string accessToken, string refreshToken, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Stores the preferred UI language of the user the token belongs to (best effort: false when the API refused or was unreachable).
+    /// </summary>
+    Task<bool> SetPreferredLanguageAsync(string accessToken, string language, string? clientIp, CancellationToken cancellationToken);
 }

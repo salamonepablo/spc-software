@@ -304,7 +304,9 @@ public sealed class ApiHardeningTests
     private static async Task AssertLoginRejected(HttpResponseMessage response)
     {
         AssertStatus(HttpStatusCode.Unauthorized, response);
-        Assert.Equal("{\"error\":\"Usuario o contraseña incorrectos\",\"errors\":null}", await response.Content.ReadAsStringAsync());
+        Assert.Equal(
+            "{\"error\":\"Usuario o contraseña incorrectos\",\"errors\":null,\"code\":\"auth.invalid_credentials\",\"codes\":null,\"parameters\":null}",
+            await response.Content.ReadAsStringAsync());
     }
 
     private static async Task AssertLoginLimited(HttpResponseMessage response)

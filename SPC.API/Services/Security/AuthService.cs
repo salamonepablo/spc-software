@@ -26,7 +26,11 @@ public sealed record AuthResult(
     public static AuthResult Fail(AuthFailure failure) => new(Failure: failure);
 }
 
-public sealed record PasswordChangeResult(AuthTokensResponse? Tokens, IReadOnlyList<string> Errors, bool UserNotFound = false)
+public sealed record PasswordChangeResult(
+    AuthTokensResponse? Tokens,
+    IReadOnlyList<string> Errors,
+    bool UserNotFound = false,
+    IReadOnlyList<ErrorDetail>? Details = null)
 {
     public bool Succeeded => Tokens is not null;
 }
@@ -197,7 +201,8 @@ public class AuthService : IAuthService
         var changed = await _userManager.ChangePasswordAsync(user, request.CurrentPassword ?? string.Empty, request.NewPassword ?? string.Empty);
         if (!changed.Succeeded)
         {
-            return new PasswordChangeResult(null, AuthMessages.Translate(changed.Errors, _userManager.Options));
+            var details = AuthMessages.Describe(changed.Errors, _userManager.Options);
+            return new PasswordChangeResult(null, details.Select(detail => detail.Text).ToList(), Details: details);
         }
 
         if (user.MustChangePassword)

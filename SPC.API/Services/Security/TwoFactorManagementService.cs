@@ -1,14 +1,15 @@
 using Microsoft.AspNetCore.Identity;
 using SPC.API.Contracts.Auth;
 using SPC.API.Data.Identity;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services.Security;
 
-public sealed record TwoFactorResult<T>(T? Value, string? Error = null, bool UserNotFound = false)
+public sealed record TwoFactorResult<T>(T? Value, string? Error = null, bool UserNotFound = false, string? Code = null)
 {
     public bool Succeeded => Error is null && !UserNotFound;
 
-    public static TwoFactorResult<T> Fail(string error) => new(default, error);
+    public static TwoFactorResult<T> Fail(string error, string code) => new(default, error, Code: code);
 
     public static TwoFactorResult<T> NotFound() => new(default, null, UserNotFound: true);
 }
@@ -62,7 +63,7 @@ public class TwoFactorManagementService : ITwoFactorManagementService
 
         if (await _userManager.GetTwoFactorEnabledAsync(user))
         {
-            return TwoFactorResult<TwoFactorSetupResponse>.Fail(AuthMessages.TwoFactorAlreadyEnabled);
+            return TwoFactorResult<TwoFactorSetupResponse>.Fail(AuthMessages.TwoFactorAlreadyEnabled, AuthErrorCodes.TwoFactorAlreadyEnabled);
         }
 
         await _userManager.ResetAuthenticatorKeyAsync(user);
@@ -82,17 +83,17 @@ public class TwoFactorManagementService : ITwoFactorManagementService
 
         if (await _userManager.GetTwoFactorEnabledAsync(user))
         {
-            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.TwoFactorAlreadyEnabled);
+            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.TwoFactorAlreadyEnabled, AuthErrorCodes.TwoFactorAlreadyEnabled);
         }
 
         if (string.IsNullOrEmpty(await _userManager.GetAuthenticatorKeyAsync(user)))
         {
-            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.TwoFactorSetupRequired);
+            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.TwoFactorSetupRequired, AuthErrorCodes.TwoFactorSetupRequired);
         }
 
         if (!await VerifyCodeAsync(user, code))
         {
-            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.InvalidTwoFactorCode);
+            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.InvalidTwoFactorCode, AuthErrorCodes.InvalidTwoFactorCode);
         }
 
         await _userManager.SetTwoFactorEnabledAsync(user, true);
@@ -109,26 +110,26 @@ public class TwoFactorManagementService : ITwoFactorManagementService
 
         if (!await _userManager.GetTwoFactorEnabledAsync(user))
         {
-            return TwoFactorResult<bool>.Fail(AuthMessages.TwoFactorNotEnabled);
+            return TwoFactorResult<bool>.Fail(AuthMessages.TwoFactorNotEnabled, AuthErrorCodes.TwoFactorNotEnabled);
         }
 
         if (!string.IsNullOrWhiteSpace(request.Code))
         {
             if (!await VerifyCodeAsync(user, request.Code))
             {
-                return TwoFactorResult<bool>.Fail(AuthMessages.InvalidTwoFactorCode);
+                return TwoFactorResult<bool>.Fail(AuthMessages.InvalidTwoFactorCode, AuthErrorCodes.InvalidTwoFactorCode);
             }
         }
         else if (!string.IsNullOrEmpty(request.Password))
         {
             if (!await _userManager.CheckPasswordAsync(user, request.Password))
             {
-                return TwoFactorResult<bool>.Fail(AuthMessages.InvalidPassword);
+                return TwoFactorResult<bool>.Fail(AuthMessages.InvalidPassword, AuthErrorCodes.InvalidPassword);
             }
         }
         else
         {
-            return TwoFactorResult<bool>.Fail(AuthMessages.TwoFactorConfirmationRequired);
+            return TwoFactorResult<bool>.Fail(AuthMessages.TwoFactorConfirmationRequired, AuthErrorCodes.TwoFactorConfirmationRequired);
         }
 
         await TurnOffAsync(user, cancellationToken);
@@ -146,12 +147,12 @@ public class TwoFactorManagementService : ITwoFactorManagementService
 
         if (!await _userManager.GetTwoFactorEnabledAsync(user))
         {
-            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.TwoFactorNotEnabled);
+            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.TwoFactorNotEnabled, AuthErrorCodes.TwoFactorNotEnabled);
         }
 
         if (!await VerifyCodeAsync(user, code))
         {
-            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.InvalidTwoFactorCode);
+            return TwoFactorResult<RecoveryCodesResponse>.Fail(AuthMessages.InvalidTwoFactorCode, AuthErrorCodes.InvalidTwoFactorCode);
         }
 
         return new TwoFactorResult<RecoveryCodesResponse>(await GenerateRecoveryCodesAsync(user));

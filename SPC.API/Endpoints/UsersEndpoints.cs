@@ -23,7 +23,7 @@ public static class UsersEndpoints
         group.MapGet("/{id}", async (string id, IUserManagementService service, CancellationToken ct) =>
                 await service.GetAsync(id, ct) is { } user
                     ? Results.Ok(user)
-                    : Results.NotFound(new AuthErrorResponse(UserManagementMessages.UserNotFound)))
+                    : Results.NotFound(AuthErrorResponses.Of(UserManagementMessages.UserNotFound, AuthErrorCodes.UserNotFound)))
             .WithName("GetUser");
 
         group.MapPost("/", async (CreateUserRequest request, IUserManagementService service, CancellationToken ct) =>
@@ -65,8 +65,8 @@ public static class UsersEndpoints
     private static IResult ToResult(UserManagementResult result) => result.Status switch
     {
         UserManagementStatus.Succeeded => Results.Ok(result.User),
-        UserManagementStatus.NotFound => Results.NotFound(new AuthErrorResponse(result.Error!)),
-        _ => Results.BadRequest(new AuthErrorResponse(result.Error!, result.Errors))
+        UserManagementStatus.NotFound => Results.NotFound(AuthErrorResponses.Of(result.Error!, result.Code ?? AuthErrorCodes.UserNotFound)),
+        _ => Results.BadRequest(AuthErrorResponses.Of(result.Error!, result.Code ?? AuthErrorCodes.Unknown, result.Details))
     };
 
     private static string ActorId(ClaimsPrincipal actor) => actor.FindFirstValue(SpcClaimTypes.UserId) ?? string.Empty;

@@ -57,8 +57,8 @@ public static class WebSecurityEndpoints
             .RequireAuthorization();
 
         // Language selector of the top bar and the login page (plain form post, no script). Signed-in users save the
-        // language through the API and then take the same full-reload flow as "Mi cuenta"; anonymous users only get
-        // the culture cookie.
+        // language through the API and then take the same full-reload flow as "Mi cuenta"; a failed save returns to the page with a
+        // notice flag; anonymous users only get the culture cookie and the picked-language marker.
         app.MapPost("/language", async (HttpContext http, IAntiforgery antiforgery, IAccountApi account, CancellationToken ct) =>
             {
                 if (!await antiforgery.IsRequestValidAsync(http))
@@ -78,10 +78,12 @@ public static class WebSecurityEndpoints
                     var saved = await account.SetPreferredLanguageAsync(language, ct);
                     return Results.Redirect(saved.IsSuccess
                         ? $"/account/language?returnUrl={Uri.EscapeDataString(target)}"
-                        : target);
+                        : LanguageReturnUrl.WithFlag(target));
                 }
 
                 CultureCookie.Write(http, language, CultureCookie.IsSecure(http));
+                // Marks the choice as made in this browser session so a sign-in right after can save it as the preference.
+                PickedLanguageCookie.Write(http, language!, CultureCookie.IsSecure(http));
                 return Results.Redirect(target);
             })
             .AllowAnonymous()

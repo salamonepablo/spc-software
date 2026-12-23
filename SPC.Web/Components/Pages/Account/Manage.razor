@@ -172,7 +172,7 @@
 
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
         }
 
         loading = false;
@@ -185,7 +185,7 @@
         busy = false;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -200,7 +200,7 @@
         busy = false;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -216,7 +216,7 @@
         busy = false;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -241,7 +241,7 @@
         regenerateCode = string.Empty;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -264,7 +264,7 @@
         disablePassword = string.Empty;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -272,9 +272,9 @@
         await LoadAsync();
     }
 
-    private void ShowError(string? error)
+    private void ShowError(string? error, ApiError? info)
     {
-        message = error ?? ApiResponseReader.UnexpectedError;
+        message = ApiErrorTexts.Message(L, info, error);
         messageType = AlertMessage.AlertType.Error;
     }
 

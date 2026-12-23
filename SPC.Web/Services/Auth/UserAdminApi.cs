@@ -91,7 +91,7 @@ public sealed class UserAdminApi(HttpClient http, ILogger<UserAdminApi> logger) 
         catch (HttpRequestException ex)
         {
             logger.LogError(ex, "Error calling the user management API");
-            return ApiResult<T>.Failure(ApiResponseReader.UnexpectedError);
+            return ApiResult<T>.FromError(ApiResponseReader.Unexpected);
         }
     }
 }

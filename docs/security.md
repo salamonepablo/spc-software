@@ -115,6 +115,66 @@ Errors (`{error, errors?}`):
 - While the token carries `must_change_password`, the `/2fa/*` endpoints return 403
   `Debe cambiar la contraseña antes de continuar.` Business endpoints return 403 (see Authorization).
 
+### Error codes (`/api/auth/*`, `/api/users/*`)
+
+Every error body of these routes keeps its Spanish `error` (and `errors`) text and adds a stable machine `code`
+(`SPC.Shared/Security/AuthErrorCodes.cs`). Validation lists add `codes` and `parameters`, parallel to `errors`
+(`parameters[i]` is the number inside a parameterized message such as the minimum length, otherwise `null`). Codes never
+change once released; clients translate by code and fall back to `error` when the code is unknown or missing. An Identity
+error without a specific mapping gets `auth.unknown_error` and a Spanish text, never Identity's English description.
+The login rate limit (429) has no body; the Web maps it to `auth.too_many_attempts` itself.
+
+| Code | Where (Spanish `error`) |
+| --- | --- |
+| `auth.invalid_credentials` | login: `Usuario o contraseña incorrectos` |
+| `auth.locked_out` | 2FA/recovery step of a locked account: `Cuenta bloqueada temporalmente. Intente más tarde.` |
+| `auth.invalid_two_factor_challenge` | `La verificación expiró o no es válida. Inicie sesión nuevamente.` |
+| `auth.invalid_two_factor_code` | `Código de verificación incorrecto.` |
+| `auth.invalid_recovery_code` | `Código de recuperación incorrecto.` |
+| `auth.invalid_refresh_token` | `La sesión expiró. Inicie sesión nuevamente.` |
+| `auth.must_change_password` | 403 on `/2fa/*`: `Debe cambiar la contraseña antes de continuar.` |
+| `auth.password_change_failed` | change password: `No se pudo cambiar la contraseña.` (details in `codes`) |
+| `auth.invalid_password` | disable 2FA: `Contraseña incorrecta.` |
+| `auth.language_unsupported` | `Idioma no soportado. Use es-AR o en-US.` |
+| `auth.two_factor_already_enabled` | `La verificación en dos pasos ya está activa.` |
+| `auth.two_factor_not_enabled` | `La verificación en dos pasos no está activa.` |
+| `auth.two_factor_setup_required` | `Primero genere la clave de verificación.` |
+| `auth.two_factor_confirmation_required` | `Ingrese el código de verificación o la contraseña.` |
+| `auth.password_mismatch` | item of `codes`: `La contraseña actual es incorrecta.` |
+| `auth.password_too_short` | item of `codes`, `parameters` = minimum length |
+| `auth.password_requires_upper` | item of `codes`: `La contraseña debe contener al menos una mayúscula.` |
+| `auth.password_requires_lower` | item of `codes`: `La contraseña debe contener al menos una minúscula.` |
+| `auth.password_requires_digit` | item of `codes`: `La contraseña debe contener al menos un número.` |
+| `auth.password_requires_non_alphanumeric` | item of `codes`: `La contraseña debe contener al menos un símbolo.` |
+| `auth.password_requires_unique_chars` | item of `codes`, `parameters` = distinct characters |
+| `auth.invalid_email` | item of `codes` (Identity): `El correo electrónico no es válido.` |
+| `auth.duplicate_email` | item of `codes` (Identity): `El correo electrónico ya está en uso.` |
+| `auth.concurrency_failure` | item of `codes` (Identity): `Otro usuario modificó el registro. Intente nuevamente.` |
+| `auth.unknown_error` | generic fallback: `No se pudo completar la operación.` |
+| `auth.unavailable` | Web only: API unreachable |
+| `auth.too_many_attempts` | Web only: login rate limit (429, no body) |
+| `auth.challenge_expired` | Web only: expired 2FA challenge cookie |
+| `auth.unexpected_error` | Web only: unreadable or failed answer |
+| `auth.session_expired` | Web only: 401 without a body |
+| `auth.forbidden` | Web only: 403 without a body |
+| `users.not_found` | `Usuario no encontrado` (404) |
+| `users.invalid_role` | `Rol inválido` |
+| `users.duplicate_user_name` | `El usuario ya existe` |
+| `users.invalid_user_name` | item of `codes` (Identity) |
+| `users.sales_rep_not_found` | `Vendedor no encontrado` |
+| `users.user_name_required` | `El nombre de usuario es obligatorio` |
+| `users.display_name_required` | `El nombre para mostrar es obligatorio` |
+| `users.password_policy` | `La contraseña no cumple la política` (details in `codes`) |
+| `users.create_failed` | `No se pudo crear el usuario` |
+| `users.update_failed` | `No se pudo actualizar el usuario` |
+| `users.last_admin` | `Debe quedar al menos un administrador activo` |
+| `users.cannot_disable_self` | `No puede desactivar su propio usuario` |
+| `users.cannot_demote_self` | `No puede quitarse el rol de administrador` |
+
+The Web shows these through `SharedResource` keys `ApiError_<code with dots as underscores>` (for example
+`ApiError_auth_password_too_short`, with `{0}` for the parameter) in both languages; `SharedResourceConsistencyTests`
+checks that every code has a key.
+
 ## Authorization (roles)
 
 Policies (`SPC.Shared/Security/Policies.cs`), registered by `AddSpcAuthorization`:
@@ -305,6 +365,17 @@ the user's bearer token. Code: `SPC.Web/Security/`.
   `Localization:LanguageRefreshSeconds` (default 300; `0` checks on every page load): `SessionLanguageRefreshMiddleware`
   reads `/api/auth/me` and re-issues the `spc_lang` claim and the culture cookie when they differ. Login without a
   stored preference deletes an existing culture cookie so the browser language applies.
+- Errors by code: the account, change-password, login and users screens translate API errors through
+  `ApiErrorTexts` (resource `ApiError_<code>`; see "Error codes") and show the API's own text when the code is missing
+  or unknown.
+- Language picked on the login page: `POST /language` for an anonymous visitor also sets the short-lived marker cookie
+  `spc_lang_pick` (30 minutes). At sign-in a user without a stored preference gets that language saved through
+  `PUT /api/auth/me/language` (with the new access token) and keeps it; if the save fails the culture cookie keeps the
+  choice for this browser. A culture cookie without the marker (left by a previous user) is still deleted at login.
+- Selector details: its return URL is the page the user sees (on a re-executed not-found page the original path and
+  query, never `/not-found`); when a signed-in user's save fails, `POST /language` returns to the page with
+  `languageSaveFailed=1` and the selector shows a short localized notice. Dates on Home use the culture's short date and
+  time (`g`).
 - Adding a language: (1) add `SharedResource.<lang>.resx` to `SPC.Web/Resources` with every key of
   `SharedResource.resx` (including its own `Language_<tag>` name and the `Language_<tag>` entry in every other resx);
   (2) add the tag to `SupportedLanguages.All` (`SPC.Shared/Security/SupportedLanguages.cs`). Selectors, `Accept-Language`

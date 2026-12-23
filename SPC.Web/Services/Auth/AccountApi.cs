@@ -41,7 +41,7 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger) : IA
         catch (HttpRequestException ex)
         {
             logger.LogError(ex, "Error saving the preferred language");
-            return ApiResult<bool>.Failure(ApiResponseReader.UnexpectedError);
+            return ApiResult<bool>.FromError(ApiResponseReader.Unexpected);
         }
     }
 
@@ -66,7 +66,7 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger) : IA
         catch (HttpRequestException ex)
         {
             logger.LogError(ex, "Error disabling two-factor authentication");
-            return ApiResult<bool>.Failure(ApiResponseReader.UnexpectedError);
+            return ApiResult<bool>.FromError(ApiResponseReader.Unexpected);
         }
     }
 
@@ -83,7 +83,7 @@ public sealed class AccountApi(HttpClient http, ILogger<AccountApi> logger) : IA
         catch (HttpRequestException ex)
         {
             logger.LogError(ex, "Error calling the account API");
-            return ApiResult<T>.Failure(ApiResponseReader.UnexpectedError);
+            return ApiResult<T>.FromError(ApiResponseReader.Unexpected);
         }
     }
 

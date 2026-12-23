@@ -58,7 +58,7 @@ public static class AuthEndpoints
                 await auth.SetPreferredLanguageAsync(UserId(user), request.Language, ct) switch
                 {
                     LanguageChangeResult.Changed => Results.NoContent(),
-                    LanguageChangeResult.Unsupported => Results.BadRequest(new AuthErrorResponse(AuthMessages.UnsupportedLanguage)),
+                    LanguageChangeResult.Unsupported => Results.BadRequest(AuthErrorResponses.Of(AuthMessages.UnsupportedLanguage, AuthErrorCodes.LanguageUnsupported)),
                     _ => Results.Unauthorized()
                 })
             .WithName("SetPreferredLanguage");
@@ -74,7 +74,8 @@ public static class AuthEndpoints
 
                 return result.Succeeded
                     ? Results.Ok(result.Tokens)
-                    : Results.BadRequest(new AuthErrorResponse(AuthMessages.PasswordChangeFailed, result.Errors));
+                    : Results.BadRequest(AuthErrorResponses.Of(
+                        AuthMessages.PasswordChangeFailed, AuthErrorCodes.PasswordChangeFailed, result.Details));
             })
             .WithName("ChangePassword");
 
@@ -114,16 +115,8 @@ public static class AuthEndpoints
             return Results.Ok(result.TwoFactor);
         }
 
-        var message = result.Failure switch
-        {
-            AuthFailure.LockedOut => AuthMessages.LockedOut,
-            AuthFailure.InvalidTwoFactorChallenge => AuthMessages.InvalidTwoFactorChallenge,
-            AuthFailure.InvalidTwoFactorCode => AuthMessages.InvalidTwoFactorCode,
-            AuthFailure.InvalidRecoveryCode => AuthMessages.InvalidRecoveryCode,
-            AuthFailure.InvalidRefreshToken => AuthMessages.InvalidRefreshToken,
-            _ => AuthMessages.InvalidCredentials
-        };
-        return Results.Json(new AuthErrorResponse(message), statusCode: StatusCodes.Status401Unauthorized);
+        var failure = AuthMessages.Describe(result.Failure ?? AuthFailure.InvalidCredentials);
+        return Results.Json(AuthErrorResponses.Of(failure), statusCode: StatusCodes.Status401Unauthorized);
     }
 
     private static IResult ToResult<T>(TwoFactorResult<T> result)
@@ -135,7 +128,7 @@ public static class AuthEndpoints
 
         return result.Succeeded
             ? Results.Ok(result.Value)
-            : Results.BadRequest(new AuthErrorResponse(result.Error!));
+            : Results.BadRequest(AuthErrorResponses.Of(result.Error!, result.Code ?? AuthErrorCodes.Unknown));
     }
 
     private static async ValueTask<object?> RejectWhenPasswordChangeRequired(
@@ -143,7 +136,7 @@ public static class AuthEndpoints
     {
         if (context.HttpContext.User.HasClaim(SpcClaimTypes.MustChangePassword, "true"))
         {
-            return Results.Json(new AuthErrorResponse(AuthMessages.MustChangePassword), statusCode: StatusCodes.Status403Forbidden);
+            return Results.Json(AuthErrorResponses.Of(AuthMessages.MustChangePassword, AuthErrorCodes.MustChangePassword), statusCode: StatusCodes.Status403Forbidden);
         }
 
         return await next(context);

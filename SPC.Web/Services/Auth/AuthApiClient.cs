@@ -30,6 +30,10 @@ public sealed class AuthApiClient(IHttpClientFactory httpClientFactory) : IAuthA
         string accessToken, string currentPassword, string newPassword, string? clientIp, CancellationToken cancellationToken) =>
         PostAsync("/api/auth/change-password", new { currentPassword, newPassword }, clientIp, accessToken, cancellationToken);
 
+    public async Task<bool> SetPreferredLanguageAsync(
+        string accessToken, string language, string? clientIp, CancellationToken cancellationToken) =>
+        (await PostAsync("/api/auth/me/language", new { language }, clientIp, accessToken, cancellationToken, HttpMethod.Put)).StatusCode is >= 200 and < 300;
+
     public async Task LogoutAsync(string accessToken, string refreshToken, CancellationToken cancellationToken)
     {
         await PostAsync("/api/auth/logout", new { refreshToken }, clientIp: null, accessToken, cancellationToken);
@@ -47,11 +51,12 @@ public sealed class AuthApiClient(IHttpClientFactory httpClientFactory) : IAuthA
     }
 
     private async Task<AuthApiResult> PostAsync(
-        string path, object body, string? clientIp, string? accessToken, CancellationToken cancellationToken)
+        string path, object body, string? clientIp, string? accessToken, CancellationToken cancellationToken,
+        HttpMethod? method = null)
     {
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+            using var request = new HttpRequestMessage(method ?? HttpMethod.Post, path) { Content = JsonContent.Create(body) };
             if (!string.IsNullOrWhiteSpace(clientIp))
             {
                 request.Headers.TryAddWithoutValidation("X-Forwarded-For", clientIp);
@@ -103,6 +108,7 @@ public sealed class AuthApiClient(IHttpClientFactory httpClientFactory) : IAuthA
             StatusCode = status,
             Error = string.IsNullOrWhiteSpace(error?.Error) ? null : error.Error,
             Errors = error?.Errors ?? [],
+            Detail = ApiError.From(error),
             Unavailable = status >= 500
         };
     }

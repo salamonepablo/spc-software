@@ -276,7 +276,7 @@
         }
         else
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
         }
 
         loading = false;
@@ -296,7 +296,7 @@
         busy = false;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -326,7 +326,7 @@
         busy = false;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -349,7 +349,7 @@
         resetPasswordValue = string.Empty;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -380,7 +380,7 @@
         busy = false;
         if (!result.IsSuccess)
         {
-            ShowError(result.Error);
+            ShowError(result.Error, result.ErrorInfo);
             return;
         }
 
@@ -393,9 +393,9 @@
 
     private static int? ParseSalesRep(string value) => int.TryParse(value, out var id) ? id : null;
 
-    private void ShowError(string? error)
+    private void ShowError(string? error, ApiError? info)
     {
-        message = error ?? ApiResponseReader.UnexpectedError;
+        message = ApiErrorTexts.Message(L, info, error);
         messageType = AlertMessage.AlertType.Error;
     }
 

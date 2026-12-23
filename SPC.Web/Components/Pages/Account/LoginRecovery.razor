@@ -57,7 +57,7 @@
             return;
         }
 
-        error = outcome.Error;
+        error = ApiErrorTexts.Message(L, outcome.Detail, outcome.Error);
         Input.RecoveryCode = string.Empty;
     }
 

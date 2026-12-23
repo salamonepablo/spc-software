@@ -62,4 +62,14 @@ public sealed record TwoFactorSetupResponse(string SharedKey, string Authenticat
 
 public sealed record RecoveryCodesResponse(IReadOnlyList<string> RecoveryCodes);
 
-public sealed record AuthErrorResponse(string Error, IReadOnlyList<string>? Errors = null);
+/// <summary>
+/// Error body: the Spanish <see cref="Error"/> text and optional <see cref="Errors"/> list (unchanged), plus the stable
+/// machine <see cref="Code"/> and, parallel to <see cref="Errors"/>, <see cref="Codes"/> and <see cref="Parameters"/>
+/// (the number a parameterized message contains, otherwise null). See <c>SPC.Shared.Security.AuthErrorCodes</c>.
+/// </summary>
+public sealed record AuthErrorResponse(
+    string Error,
+    IReadOnlyList<string>? Errors = null,
+    string? Code = null,
+    IReadOnlyList<string>? Codes = null,
+    IReadOnlyList<int?>? Parameters = null);

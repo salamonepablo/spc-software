@@ -1,6 +1,13 @@
 using Microsoft.AspNetCore.Identity;
+using SPC.Shared.Security;
 
 namespace SPC.API.Services.Security;
+
+/// <summary>
+/// One user-facing error: the Spanish text (kept for backward compatibility), its stable <see cref="AuthErrorCodes"/>
+/// code and, for parameterized messages, the number the text contains (minimum length, distinct characters).
+/// </summary>
+public sealed record ErrorDetail(string Text, string Code, int? Parameter = null);
 
 /// <summary>
 /// User-facing (Spanish) messages of the auth endpoints.
@@ -21,21 +28,50 @@ public static class AuthMessages
     public const string TwoFactorConfirmationRequired = "Ingrese el código de verificación o la contraseña.";
     public const string UnsupportedLanguage = "Idioma no soportado. Use es-AR o en-US.";
     public const string InvalidPassword = "Contraseña incorrecta.";
+    public const string UnknownError = "No se pudo completar la operación.";
 
     /// <summary>
-    /// Translates common Identity password errors to Spanish; unknown codes keep the Identity description.
+    /// Text and code of a failed sign-in step.
     /// </summary>
-    public static IReadOnlyList<string> Translate(IEnumerable<IdentityError> errors, IdentityOptions options) =>
+    public static ErrorDetail Describe(AuthFailure failure) => failure switch
+    {
+        AuthFailure.LockedOut => new(LockedOut, AuthErrorCodes.LockedOut),
+        AuthFailure.InvalidTwoFactorChallenge => new(InvalidTwoFactorChallenge, AuthErrorCodes.InvalidTwoFactorChallenge),
+        AuthFailure.InvalidTwoFactorCode => new(InvalidTwoFactorCode, AuthErrorCodes.InvalidTwoFactorCode),
+        AuthFailure.InvalidRecoveryCode => new(InvalidRecoveryCode, AuthErrorCodes.InvalidRecoveryCode),
+        AuthFailure.InvalidRefreshToken => new(InvalidRefreshToken, AuthErrorCodes.InvalidRefreshToken),
+        _ => new(InvalidCredentials, AuthErrorCodes.InvalidCredentials)
+    };
+
+    /// <summary>
+    /// Maps Identity errors to a Spanish text and a stable code; an Identity error without a mapping gets the generic
+    /// <see cref="AuthErrorCodes.Unknown"/> code instead of Identity's English description.
+    /// </summary>
+    public static IReadOnlyList<ErrorDetail> Describe(IEnumerable<IdentityError> errors, IdentityOptions options) =>
         errors.Select(error => error.Code switch
         {
-            "PasswordMismatch" => "La contraseña actual es incorrecta.",
-            "PasswordTooShort" => $"La contraseña debe tener al menos {options.Password.RequiredLength} caracteres.",
-            "PasswordRequiresUpper" => "La contraseña debe contener al menos una mayúscula.",
-            "PasswordRequiresLower" => "La contraseña debe contener al menos una minúscula.",
-            "PasswordRequiresDigit" => "La contraseña debe contener al menos un número.",
-            "PasswordRequiresNonAlphanumeric" => "La contraseña debe contener al menos un símbolo.",
-            "PasswordRequiresUniqueChars" =>
+            "PasswordMismatch" => new ErrorDetail("La contraseña actual es incorrecta.", AuthErrorCodes.PasswordMismatch),
+            "PasswordTooShort" => new ErrorDetail(
+                $"La contraseña debe tener al menos {options.Password.RequiredLength} caracteres.",
+                AuthErrorCodes.PasswordTooShort, options.Password.RequiredLength),
+            "PasswordRequiresUpper" => new ErrorDetail("La contraseña debe contener al menos una mayúscula.", AuthErrorCodes.PasswordRequiresUpper),
+            "PasswordRequiresLower" => new ErrorDetail("La contraseña debe contener al menos una minúscula.", AuthErrorCodes.PasswordRequiresLower),
+            "PasswordRequiresDigit" => new ErrorDetail("La contraseña debe contener al menos un número.", AuthErrorCodes.PasswordRequiresDigit),
+            "PasswordRequiresNonAlphanumeric" => new ErrorDetail("La contraseña debe contener al menos un símbolo.", AuthErrorCodes.PasswordRequiresNonAlphanumeric),
+            "PasswordRequiresUniqueChars" => new ErrorDetail(
                 $"La contraseña debe tener al menos {options.Password.RequiredUniqueChars} caracteres distintos.",
-            _ => error.Description
+                AuthErrorCodes.PasswordRequiresUniqueChars, options.Password.RequiredUniqueChars),
+            "DuplicateUserName" => new ErrorDetail(UserManagementMessages.DuplicateUserName, AuthErrorCodes.DuplicateUserName),
+            "InvalidUserName" => new ErrorDetail("El nombre de usuario no es válido.", AuthErrorCodes.InvalidUserName),
+            "InvalidEmail" => new ErrorDetail("El correo electrónico no es válido.", AuthErrorCodes.InvalidEmail),
+            "DuplicateEmail" => new ErrorDetail("El correo electrónico ya está en uso.", AuthErrorCodes.DuplicateEmail),
+            "ConcurrencyFailure" => new ErrorDetail("Otro usuario modificó el registro. Intente nuevamente.", AuthErrorCodes.ConcurrencyFailure),
+            _ => new ErrorDetail(UnknownError, AuthErrorCodes.Unknown)
         }).ToList();
+
+    /// <summary>
+    /// Spanish texts of <see cref="Describe(IEnumerable{IdentityError}, IdentityOptions)"/>.
+    /// </summary>
+    public static IReadOnlyList<string> Translate(IEnumerable<IdentityError> errors, IdentityOptions options) =>
+        Describe(errors, options).Select(detail => detail.Text).ToList();
 }

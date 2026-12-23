@@ -167,4 +167,49 @@
   <data name="PasswordRule_Missing" xml:space="preserve"><value>Falta: </value></data>
   <data name="PasswordMatch_Match" xml:space="preserve"><value>Las contraseñas coinciden</value></data>
   <data name="PasswordMatch_Mismatch" xml:space="preserve"><value>Las contraseñas no coinciden</value></data>
+  <data name="ApiError_auth_invalid_credentials" xml:space="preserve"><value>Usuario o contraseña incorrectos</value></data>
+  <data name="ApiError_auth_locked_out" xml:space="preserve"><value>Cuenta bloqueada temporalmente. Intente más tarde.</value></data>
+  <data name="ApiError_auth_invalid_two_factor_challenge" xml:space="preserve"><value>La verificación expiró o no es válida. Inicie sesión nuevamente.</value></data>
+  <data name="ApiError_auth_invalid_two_factor_code" xml:space="preserve"><value>Código de verificación incorrecto.</value></data>
+  <data name="ApiError_auth_invalid_recovery_code" xml:space="preserve"><value>Código de recuperación incorrecto.</value></data>
+  <data name="ApiError_auth_invalid_refresh_token" xml:space="preserve"><value>La sesión expiró. Inicie sesión nuevamente.</value></data>
+  <data name="ApiError_auth_must_change_password" xml:space="preserve"><value>Debe cambiar la contraseña antes de continuar.</value></data>
+  <data name="ApiError_auth_password_change_failed" xml:space="preserve"><value>No se pudo cambiar la contraseña.</value></data>
+  <data name="ApiError_auth_invalid_password" xml:space="preserve"><value>Contraseña incorrecta.</value></data>
+  <data name="ApiError_auth_language_unsupported" xml:space="preserve"><value>Idioma no soportado. Use es-AR o en-US.</value></data>
+  <data name="ApiError_auth_two_factor_already_enabled" xml:space="preserve"><value>La verificación en dos pasos ya está activa.</value></data>
+  <data name="ApiError_auth_two_factor_not_enabled" xml:space="preserve"><value>La verificación en dos pasos no está activa.</value></data>
+  <data name="ApiError_auth_two_factor_setup_required" xml:space="preserve"><value>Primero genere la clave de verificación.</value></data>
+  <data name="ApiError_auth_two_factor_confirmation_required" xml:space="preserve"><value>Ingrese el código de verificación o la contraseña.</value></data>
+  <data name="ApiError_auth_password_mismatch" xml:space="preserve"><value>La contraseña actual es incorrecta.</value></data>
+  <data name="ApiError_auth_password_too_short" xml:space="preserve"><value>La contraseña debe tener al menos {0} caracteres.</value></data>
+  <data name="ApiError_auth_password_requires_upper" xml:space="preserve"><value>La contraseña debe contener al menos una mayúscula.</value></data>
+  <data name="ApiError_auth_password_requires_lower" xml:space="preserve"><value>La contraseña debe contener al menos una minúscula.</value></data>
+  <data name="ApiError_auth_password_requires_digit" xml:space="preserve"><value>La contraseña debe contener al menos un número.</value></data>
+  <data name="ApiError_auth_password_requires_non_alphanumeric" xml:space="preserve"><value>La contraseña debe contener al menos un símbolo.</value></data>
+  <data name="ApiError_auth_password_requires_unique_chars" xml:space="preserve"><value>La contraseña debe tener al menos {0} caracteres distintos.</value></data>
+  <data name="ApiError_auth_invalid_email" xml:space="preserve"><value>El correo electrónico no es válido.</value></data>
+  <data name="ApiError_auth_duplicate_email" xml:space="preserve"><value>El correo electrónico ya está en uso.</value></data>
+  <data name="ApiError_auth_concurrency_failure" xml:space="preserve"><value>Otro usuario modificó el registro. Intente nuevamente.</value></data>
+  <data name="ApiError_auth_unknown_error" xml:space="preserve"><value>No se pudo completar la operación.</value></data>
+  <data name="ApiError_auth_unavailable" xml:space="preserve"><value>No se pudo conectar con el servidor. Intente nuevamente.</value></data>
+  <data name="ApiError_auth_too_many_attempts" xml:space="preserve"><value>Demasiados intentos. Espere un minuto y vuelva a intentar.</value></data>
+  <data name="ApiError_auth_challenge_expired" xml:space="preserve"><value>La verificación expiró. Ingrese nuevamente usuario y contraseña.</value></data>
+  <data name="ApiError_auth_unexpected_error" xml:space="preserve"><value>No se pudo completar la operación. Intente nuevamente.</value></data>
+  <data name="ApiError_auth_session_expired" xml:space="preserve"><value>La sesión expiró. Ingrese nuevamente.</value></data>
+  <data name="ApiError_auth_forbidden" xml:space="preserve"><value>No tiene permisos para esta operación.</value></data>
+  <data name="ApiError_users_not_found" xml:space="preserve"><value>Usuario no encontrado</value></data>
+  <data name="ApiError_users_invalid_role" xml:space="preserve"><value>Rol inválido</value></data>
+  <data name="ApiError_users_duplicate_user_name" xml:space="preserve"><value>El usuario ya existe</value></data>
+  <data name="ApiError_users_invalid_user_name" xml:space="preserve"><value>El nombre de usuario no es válido.</value></data>
+  <data name="ApiError_users_sales_rep_not_found" xml:space="preserve"><value>Vendedor no encontrado</value></data>
+  <data name="ApiError_users_user_name_required" xml:space="preserve"><value>El nombre de usuario es obligatorio</value></data>
+  <data name="ApiError_users_display_name_required" xml:space="preserve"><value>El nombre para mostrar es obligatorio</value></data>
+  <data name="ApiError_users_password_policy" xml:space="preserve"><value>La contraseña no cumple la política</value></data>
+  <data name="ApiError_users_create_failed" xml:space="preserve"><value>No se pudo crear el usuario</value></data>
+  <data name="ApiError_users_update_failed" xml:space="preserve"><value>No se pudo actualizar el usuario</value></data>
+  <data name="ApiError_users_last_admin" xml:space="preserve"><value>Debe quedar al menos un administrador activo</value></data>
+  <data name="ApiError_users_cannot_disable_self" xml:space="preserve"><value>No puede desactivar su propio usuario</value></data>
+  <data name="ApiError_users_cannot_demote_self" xml:space="preserve"><value>No puede quitarse el rol de administrador</value></data>
+  <data name="Language_SaveFailed" xml:space="preserve"><value>No se pudo guardar el idioma. Intente nuevamente.</value></data>
 </root>

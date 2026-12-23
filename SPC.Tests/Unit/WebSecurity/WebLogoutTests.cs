@@ -207,6 +207,9 @@ public sealed class WebLogoutTests
 
         public Task<AuthApiResult> ChangePasswordAsync(string accessToken, string currentPassword, string newPassword, string? clientIp, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<bool> SetPreferredLanguageAsync(string accessToken, string language, string? clientIp, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class NoRefreshClient : ITokenRefreshClient
