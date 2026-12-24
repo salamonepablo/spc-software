@@ -14,7 +14,21 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="mb-0">@T["CreditNote_Heading", CreditNoteNumber]</h3>
-        <button class="btn btn-outline-secondary" @onclick="GoBack">@T["Note_Back"]</button>
+        <div class="d-flex align-items-center gap-2">
+            @if (creditNote != null)
+            {
+                if (!string.IsNullOrWhiteSpace(creditNote.CAE))
+                {
+                    <a class="btn btn-outline-primary" target="_blank" rel="noopener" data-enhance-nav="false" href="@PrintRoutes.CreditNote(creditNote.Id)" aria-label="@T["Print_ButtonAria", PrintLabel]">@T["Print_Button"]</a>
+                }
+                else
+                {
+                    <small class="text-muted">@T["Print_NoCae"]</small>
+                    <span class="d-inline-block" title="@T["Print_NoCae"]"><button type="button" class="btn btn-outline-primary" disabled aria-label="@T["Print_Button"]: @T["Print_NoCae"]">@T["Print_Button"]</button></span>
+                }
+            }
+            <button class="btn btn-outline-secondary" @onclick="GoBack">@T["Note_Back"]</button>
+        </div>
     </div>
 
     @if (loading)
@@ -146,6 +160,8 @@
             loading = false;
         }
     }
+
+    private string PrintLabel => $"{T["CreditNote_Abbreviation"]} {creditNote!.VoucherType} {creditNote.PointOfSale:D4}-{creditNote.CreditNoteNumber:D8}";
 
     private void GoBack()
     {

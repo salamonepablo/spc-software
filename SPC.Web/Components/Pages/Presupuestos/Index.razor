@@ -162,6 +162,7 @@
                                                 title="@R["Action_ViewTitle"]">
                                             @R["Action_View"]
                                         </button>
+                                        <a class="btn btn-sm btn-outline-secondary me-1" target="_blank" rel="noopener" data-enhance-nav="false" href="@PrintRoutes.Quote(presupuesto.Id)" aria-label="@R["Print_ButtonAria", presupuesto.QuoteNumber]">@R["Print_Button"]</a>
                                         <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
                                             <Authorized>
                                                 @if (!presupuesto.IsVoided)
@@ -275,6 +276,7 @@
                     }
                 </div>
                 <div class="modal-footer">
+                    <a class="btn btn-outline-secondary" target="_blank" rel="noopener" data-enhance-nav="false" href="@PrintRoutes.Quote(presupuestoSeleccionado.Id)" aria-label="@R["Print_ButtonAria", presupuestoSeleccionado.QuoteNumber]">@R["Print_Button"]</a>
                     <button type="button" class="btn btn-secondary" @onclick="CerrarDetalle">@L["Common_Close"]</button>
                 </div>
             </div>

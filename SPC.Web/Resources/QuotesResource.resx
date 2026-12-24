@@ -96,4 +96,6 @@
   <data name="Create_ErrorGeneric" xml:space="preserve"><value>Error: {0}</value></data>
   <data name="Create_Saved" xml:space="preserve"><value>Presupuesto #{0} guardado con exito.</value></data>
   <data name="Create_RegisterPayment" xml:space="preserve"><value>Registrar cobro / pago</value></data>
+  <data name="Print_Button" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="Print_ButtonAria" xml:space="preserve"><value>Imprimir presupuesto {0} (se abre en una pestaña nueva)</value></data>
 </root>

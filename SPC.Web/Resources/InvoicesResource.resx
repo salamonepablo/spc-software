@@ -117,4 +117,10 @@
   <data name="DebitNote_Loading" xml:space="preserve"><value>Cargando detalle de nota de débito...</value></data>
   <data name="DebitNote_NotFound" xml:space="preserve"><value>No se encontró la nota de débito solicitada.</value></data>
   <data name="DebitNote_Abbreviation" xml:space="preserve"><value>ND</value></data>
+  <data name="Print_Button" xml:space="preserve"><value>Imprimir</value></data>
+  <data name="Print_ButtonAria" xml:space="preserve"><value>Imprimir {0} (se abre en una pestaña nueva)</value></data>
+  <data name="Print_NoCae" xml:space="preserve"><value>No se puede imprimir: no tiene CAE</value></data>
+  <data name="Print_ErrorTitle" xml:space="preserve"><value>No se puede imprimir</value></data>
+  <data name="Print_NotFound" xml:space="preserve"><value>El documento no existe.</value></data>
+  <data name="Print_Back" xml:space="preserve"><value>Volver</value></data>
 </root>

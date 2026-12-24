@@ -1,10 +1,14 @@
+using System.Globalization;
 using System.Net;
+using System.Text;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Localization;
 using SPC.Shared.Security;
 using SPC.Web.Localization;
+using SPC.Web.Services;
 using SPC.Web.Services.Auth;
 
 namespace SPC.Web.Security;
@@ -97,7 +101,51 @@ public static class WebSecurityEndpoints
         print.MapGet("/payments/{id:int}/receipt", async (int id, string? format, bool? download, IDocumentPdfClient pdfs, HttpContext http, CancellationToken ct) =>
             await ProxyAsync(http, await pdfs.GetPaymentReceiptPdfAsync(id, string.IsNullOrWhiteSpace(format) ? "Official" : format, download == true, ct), ct));
 
+        // Invoices and notes without CAE (409) and unknown documents (404) answer with a small translated page, not a PDF.
+        print.MapGet("/invoices/{id:int}", async (int id, bool? download, IDocumentPdfClient pdfs, HttpContext http, CancellationToken ct) =>
+            await ProxyDocumentAsync(http, await pdfs.GetInvoicePdfAsync(id, download == true, ct), "/invoices", ct));
+
+        print.MapGet("/credit-notes/{id:int}", async (int id, bool? download, IDocumentPdfClient pdfs, HttpContext http, CancellationToken ct) =>
+            await ProxyDocumentAsync(http, await pdfs.GetCreditNotePdfAsync(id, download == true, ct), "/current-account", ct));
+
+        print.MapGet("/debit-notes/{id:int}", async (int id, bool? download, IDocumentPdfClient pdfs, HttpContext http, CancellationToken ct) =>
+            await ProxyDocumentAsync(http, await pdfs.GetDebitNotePdfAsync(id, download == true, ct), "/current-account", ct));
+
+        print.MapGet("/quotes/{id:int}", async (int id, bool? download, IDocumentPdfClient pdfs, HttpContext http, CancellationToken ct) =>
+            await ProxyDocumentAsync(http, await pdfs.GetQuotePdfAsync(id, download == true, ct), "/quotes", ct));
+
         return app;
+    }
+
+    private static async Task<IResult> ProxyDocumentAsync(HttpContext http, HttpResponseMessage response, string backRoute, CancellationToken cancellationToken)
+    {
+        if (response.StatusCode is not (HttpStatusCode.Conflict or HttpStatusCode.NotFound))
+        {
+            return await ProxyAsync(http, response, cancellationToken);
+        }
+
+        using (response)
+        {
+            var services = http.RequestServices;
+            var texts = services.GetRequiredService<IStringLocalizer<InvoicesResource>>();
+            var errors = services.GetRequiredService<IStringLocalizer<BusinessErrorsResource>>();
+            var error = BusinessApiError.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+            var message = error is null && response.StatusCode == HttpStatusCode.NotFound
+                ? texts["Print_NotFound"].Value
+                : BusinessErrorTexts.Message(errors, error, null);
+            http.Response.Headers.CacheControl = "no-store";
+            return Results.Content(ErrorPage(texts, message, backRoute), "text/html; charset=utf-8", Encoding.UTF8, (int)response.StatusCode);
+        }
+    }
+
+    private static string ErrorPage(IStringLocalizer<InvoicesResource> texts, string message, string backRoute)
+    {
+        var title = WebUtility.HtmlEncode(texts["Print_ErrorTitle"].Value);
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return $"<!DOCTYPE html><html lang=\"{language}\"><head><meta charset=\"utf-8\"><title>{title} - SPC</title></head>" +
+               "<body><main style=\"font-family:sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem\">" +
+               $"<h1>{title}</h1><p role=\"alert\">{WebUtility.HtmlEncode(message)}</p>" +
+               $"<p><a href=\"{backRoute}\">{WebUtility.HtmlEncode(texts["Print_Back"].Value)}</a></p></main></body></html>";
     }
 
     private static async Task<IResult> ProxyAsync(HttpContext http, HttpResponseMessage response, CancellationToken cancellationToken)

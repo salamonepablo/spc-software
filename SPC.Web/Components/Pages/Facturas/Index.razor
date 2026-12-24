@@ -129,7 +129,7 @@
                                 <th class="text-end">@T["Col_Total"]</th>
                                 <th>@T["Col_CAE"]</th>
                                 <th>@T["Col_Status"]</th>
-                                <th style="width: 100px;">@T["Col_Actions"]</th>
+                                <th style="min-width: 160px;">@T["Col_Actions"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -167,12 +167,20 @@
                                             <span class="badge bg-success">@T["Status_Ok"]</span>
                                         }
                                     </td>
-                                    <td>
+                                    <td class="text-nowrap">
                                         <button class="btn btn-sm btn-outline-primary" 
                                                 @onclick="() => VerDetalle(factura.Id)"
                                                 title="@T["Action_ViewDetail"]">
                                             @T["Action_View"]
                                         </button>
+                                        @if (factura.TieneCAE)
+                                        {
+                                            <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" data-enhance-nav="false" href="@PrintRoutes.Invoice(factura.Id)" aria-label="@T["Print_ButtonAria", factura.NumeroCompleto]">@T["Print_Button"]</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="d-inline-block" title="@T["Print_NoCae"]"><button type="button" class="btn btn-sm btn-outline-secondary" disabled aria-label="@T["Print_Button"]: @T["Print_NoCae"]">@T["Print_Button"]</button></span>
+                                        }
                                     </td>
                                 </tr>
                             }
@@ -285,6 +293,15 @@
                     </table>
                 </div>
                 <div class="modal-footer">
+                    @if (facturaSeleccionada.TieneCAE)
+                    {
+                        <a class="btn btn-outline-secondary" target="_blank" rel="noopener" data-enhance-nav="false" href="@PrintRoutes.Invoice(facturaSeleccionada.Id)" aria-label="@T["Print_ButtonAria", facturaSeleccionada.NumeroCompleto]">@T["Print_Button"]</a>
+                    }
+                    else
+                    {
+                        <small class="text-muted">@T["Print_NoCae"]</small>
+                        <span class="d-inline-block" title="@T["Print_NoCae"]"><button type="button" class="btn btn-outline-secondary" disabled aria-label="@T["Print_Button"]: @T["Print_NoCae"]">@T["Print_Button"]</button></span>
+                    }
                     @if (facturaSeleccionada != null)
                     {
                         <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
