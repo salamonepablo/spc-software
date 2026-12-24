@@ -12,14 +12,18 @@ Branch `feature/document-printing` from `main` `a32b744`. Read until `## Log`; t
 - **S5 — Amount in words.** The printed amount in words must be correct Spanish: 1000 → "mil", 100 → "cien", 21 → "veintiuno", 500 → "quinientos", 700 → "setecientos", 900 → "novecientos", millions in words; format "<words> pesos con NN/100". Today the page helper prints "uno mil pesos".
 - **S6 — Company data** come from configuration with the legacy values as defaults; logo from `SPC.Web/wwwroot/images/Quilplac.jpg` (copy available to the API).
 
+- **S7 — Decisions 2026-12-24 (user).** Paper: "A4 en blanco, todo dibujado (como el VB)". Copies: "ORIGINAL y DUPLICADO (como el VB)" for invoices and notes (quotes: ORIGINAL and DUPLICADO like the legacy `FormPresupuesto.frm`). Without CAE: "No dejar imprimir (como el VB)" — fiscal documents (invoices, credit and debit notes) without CAE cannot be printed (legacy `FormImpriir.frm:383-385` message "No se puede imprimir la Factura no se ha generado el CAE"); quotes print without CAE. Buyer document type/number (99/80/96): "Cuando hagamos ARCA" — for now the printout shows the customer's CUIT/DNI as stored. Printed documents always Spanish with es-AR formats (`PrintCulture`).
+- **S8 — Legacy layout reference (exploration 2026-12-24).** Invoice `FormImpriir.frm` (A and B, code 01/06; logo, "FACTURA", letter box, ORIGINAL/DUPLICADO, number, date, company block with CUIT/IIBB/activity start/VAT condition, customer block with CUIT or DNI, address, VAT condition, sale condition, delivery note; columns CANTIDAD/DETALLE/UNITARIO/IMPORTE; subtotal, VAT breakdown for A, Ley 27.743 "Régimen de Transparencia Fiscal al Consumidor" IVA contenido for B, consumer-final legend "Orientación al Consumidor Provincia de Buenos Aires 148" for B, total; CAE and CAE due date; QR 23×23 mm at (15,245) mm), credit note `FormImprimirNC.frm` (code 08/03), debit note `FormImprimirND.frm` (code 07/02), quote `FormPresupuesto.frm` (no VAT, no CAE). Internal debit notes are out of scope until they have screens.
+
 ## Tasks
 
 - [x] T1 — S5: shared amount-in-words helper with tests; payment detail page uses it. Route: gentle-ai-worker (context backstop). Commit: see T2
 - [x] T2 — S1, S2, S4, S6: receipt PDF service, endpoints, Web "Imprimir recibo" opens the PDF. Route: gentle-ai-worker (context backstop). Commit: this receipt commit (suite 507/5/0; visual check pending in T7)
-- [ ] T3 — S3: invoice A/B PDF. Route: explore legacy + worker. Commit: —
-- [ ] T4 — S3: credit note PDF. Commit: —
-- [ ] T5 — S3: debit note PDF. Commit: —
-- [ ] T6 — S3: quote PDF. Commit: —
+- [ ] T3 — S3, S7, S8: shared fiscal document layout (company/customer blocks, line table, totals, copies, CAE block, AFIP QR) and invoice A/B PDF with endpoints; refuse printing without CAE with a coded error. Route: worker. Risk: item 5 if a QR package is added. Commit: —
+- [ ] T4 — S3, S7, S8: credit note PDF and endpoints on the shared layout. Route: worker. Commit: —
+- [ ] T5 — S3, S7, S8: debit note PDF and endpoints on the shared layout. Route: worker. Commit: —
+- [ ] T6 — S3, S7, S8: quote PDF and endpoints (no VAT, no CAE). Route: worker. Commit: —
+- [ ] T6b — S2, S7: Web print buttons and `/print/*` proxy routes for invoices, notes and quotes; no-CAE documents show the reason instead of printing. Route: worker. Commit: —
 - [ ] T7 — All: runtime check on SPC TEST with ego, session logs. Commit: —
 
 ## Log
@@ -28,3 +32,4 @@ Branch `feature/document-printing` from `main` `a32b744`. Read until `## Log`; t
 - L2 (user): format "PDF en la API, como el remito"; order "Recibo primero, después el resto"; "dale seguimos con las impresiones,".
 - L3 (exploration, receipt): legacy prints one "ORIGINAL" page, no cheque detail, no signature; SPC 2.0 has no GET payment by id, `PaymentDetailResponse` lacks address/city/phone/IVA/point of sale; receipt format Official/X not persisted (derived from line in Web); amount-in-words helper is private in `Payments/Detail.razor` :375-391 with several errors; no retention payment method seeded.
 - L4 (worker, T1+T2 implemented, uncommitted): amount words keep the cardinal form at the end ("veintiuno pesos", "uno pesos") and apocopate before mil/millones ("veintiún mil", "un millón"). Retention detection: code RE/RT/RET or description containing "reten". Amounts whose line the format does not print (e.g. Tarjeta on Oficial, Retenciones on X) are appended after the fixed lines so the detail adds up to the total. Notes printed = `Payment.AppliesToDescription`; address/city/phone from `Customer` fields (not delivery addresses). Voided payments print without an "ANULADO" mark. Logo copied to `SPC.API/Assets/Quilplac.jpg` (content, copied to output; 2 MB, so the Oficial PDF is ~2.1 MB).
+- L5 (user, 2026-12-24): feature order "2, 3, 4, 1" puts printing first; decisions in S7. Data check on SPC TEST: 10,797 of 10,877 invoices and 688 of 690 credit notes already have a CAE from the legacy, so migrated documents can be printed; new SPC 2.0 invoices cannot until ARCA.
