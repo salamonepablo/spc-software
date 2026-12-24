@@ -59,6 +59,7 @@ public class AllocatedDocumentVoidTests : IClassFixture<SPCWebApplicationFactory
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest, body);
         using var json = JsonDocument.Parse(body);
         json.RootElement.GetProperty("error").GetString().Should().Be(BlockedMessage);
+        json.RootElement.GetProperty("code").GetString().Should().Be("payments.document_has_active_allocations");
         (await IsVoidedAsync(kind, documentId)).Should().BeFalse();
         (await SnapshotAsync()).Should().Be(before);
         var settlement = await GetReceivableAsync(kind, documentId);

@@ -1,5 +1,6 @@
 using SPC.API.Contracts.Payments;
 using SPC.Shared.Models;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -22,16 +23,32 @@ public sealed record PaymentAllocationContext(
     decimal AlreadyAllocated,
     DateTime AllocatedAt);
 
-public sealed class PaymentAllocationValidationException : InvalidOperationException
+/// <summary>
+/// One or more allocation rules were violated. The message joins the Spanish texts with "; " as always; each error
+/// keeps its code and parameters in <see cref="Details"/>. A single error shares its code and parameters with the
+/// exception; several errors use <see cref="BusinessErrorCodes.AllocationInvalid"/>.
+/// </summary>
+public sealed class PaymentAllocationValidationException : BusinessRuleException
 {
-    public PaymentAllocationValidationException(IReadOnlyList<string> errors) : base(string.Join("; ", errors))
+    public PaymentAllocationValidationException(IReadOnlyList<BusinessError> details)
+        : base(CodeOf(details), string.Join("; ", details.Select(detail => detail.Message)), ParametersOf(details))
     {
-        Errors = errors;
+        Details = details;
+        Errors = details.Select(detail => detail.Message).ToList();
     }
 
-    public PaymentAllocationValidationException(string error) : this(new[] { error })
+    public PaymentAllocationValidationException(string code, string error, params object?[] parameters)
+        : this([new BusinessError(code, error, parameters)])
     {
     }
 
     public IReadOnlyList<string> Errors { get; }
+
+    public IReadOnlyList<BusinessError> Details { get; }
+
+    private static string CodeOf(IReadOnlyList<BusinessError> details) =>
+        details.Count == 1 ? details[0].Code : BusinessErrorCodes.AllocationInvalid;
+
+    private static IReadOnlyList<string> ParametersOf(IReadOnlyList<BusinessError> details) =>
+        details.Count == 1 ? details[0].Parameters : [];
 }

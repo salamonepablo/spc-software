@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -26,10 +27,12 @@ public static class AllocatedDocumentGuard
     }
 }
 
-public sealed class DocumentHasActiveAllocationsException : InvalidOperationException
+public sealed class DocumentHasActiveAllocationsException : BusinessRuleException
 {
     public DocumentHasActiveAllocationsException()
-        : base("No se puede anular: el comprobante tiene pagos imputados. Desimpute los pagos primero.")
+        : base(
+            BusinessErrorCodes.DocumentHasActiveAllocations,
+            "No se puede anular: el comprobante tiene pagos imputados. Desimpute los pagos primero.")
     {
     }
 }

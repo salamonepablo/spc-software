@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.Payments;
 using SPC.API.Data;
 using SPC.Shared.Models;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -35,11 +36,11 @@ public class PaymentQueryService : IPaymentQueryService
         var requestedPage = request.Page ?? 1;
         var requestedPageSize = request.PageSize ?? 25;
         if (requestedPage < 1)
-            throw new ArgumentException("Page must be at least 1.");
+            throw new BusinessArgumentException(BusinessErrorCodes.PaymentSearchPageInvalid, "Page must be at least 1.");
         if (requestedPageSize < 1)
-            throw new ArgumentException("PageSize must be at least 1.");
+            throw new BusinessArgumentException(BusinessErrorCodes.PaymentSearchPageSizeInvalid, "PageSize must be at least 1.");
         if (requestedPage > int.MaxValue / Math.Min(requestedPageSize, maximumPageSize))
-            throw new ArgumentException("Page is outside the supported range.");
+            throw new BusinessArgumentException(BusinessErrorCodes.PaymentSearchPageOutOfRange, "Page is outside the supported range.");
         var dateFrom = request.DateFrom?.Date;
         var dateTo = request.DateTo?.Date;
         if (!dateFrom.HasValue && !dateTo.HasValue)
@@ -48,19 +49,19 @@ public class PaymentQueryService : IPaymentQueryService
             dateTo = DateTime.Today;
         }
         if (dateFrom.HasValue && dateTo.HasValue && dateFrom.Value > dateTo.Value)
-            throw new ArgumentException("DateFrom cannot be later than DateTo.");
+            throw new BusinessArgumentException(BusinessErrorCodes.PaymentSearchDateRangeInvalid, "DateFrom cannot be later than DateTo.");
 
         var status = request.Status?.Trim() ?? "All";
         if (!status.Equals("All", StringComparison.OrdinalIgnoreCase) &&
             !status.Equals("Active", StringComparison.OrdinalIgnoreCase) &&
             !status.Equals("Voided", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Status must be All, Active, or Voided.");
+            throw new BusinessArgumentException(BusinessErrorCodes.PaymentSearchStatusInvalid, "Status must be All, Active, or Voided.");
 
         var appliesTo = request.AppliesTo?.Trim();
         if (!string.IsNullOrEmpty(appliesTo) &&
             !appliesTo.Equals("Billing", StringComparison.OrdinalIgnoreCase) &&
             !appliesTo.Equals("Budget", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("AppliesTo must be Billing or Budget.");
+            throw new BusinessArgumentException(BusinessErrorCodes.PaymentSearchAppliesToInvalid, "AppliesTo must be Billing or Budget.");
 
         IQueryable<Payment> query = _db.Payments.AsNoTracking();
         if (dateFrom.HasValue)

@@ -1,6 +1,7 @@
 using SPC.API.Contracts.CurrentAccount;
 using SPC.API.Services;
 using SPC.API.Services.CurrentAccount;
+using SPC.Shared.Errors;
 using SPC.Shared.Models;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -27,7 +28,7 @@ public static partial class CurrentAccountEndpoints
             var customer = await customersService.GetByIdAsync(customerId);
             if (customer == null)
             {
-                return Results.NotFound(new { error = "Cliente no encontrado" });
+                return Results.NotFound(BusinessErrorResponses.Of("Cliente no encontrado", BusinessErrorCodes.CurrentAccountCustomerNotFound));
             }
 
             var response = new CurrentAccountResponse
@@ -66,13 +67,13 @@ public static partial class CurrentAccountEndpoints
             var customer = await customersService.GetByIdAsync(customerId);
             if (customer == null)
             {
-                return Results.NotFound(new { error = "Cliente no encontrado" });
+                return Results.NotFound(BusinessErrorResponses.Of("Cliente no encontrado", BusinessErrorCodes.CurrentAccountCustomerNotFound));
             }
 
             // Validate line filter
             if (line.HasValue && line != 1 && line != 2)
             {
-                return Results.BadRequest(new { error = "El filtro 'line' debe ser 1 (Billing) o 2 (Budget)" });
+                return Results.BadRequest(BusinessErrorResponses.Of("El filtro 'line' debe ser 1 (Billing) o 2 (Budget)", BusinessErrorCodes.CurrentAccountLineInvalid));
             }
 
             // Get filtered movements
@@ -149,12 +150,12 @@ public static partial class CurrentAccountEndpoints
             var customer = await customersService.GetByIdAsync(customerId);
             if (customer == null)
             {
-                return Results.NotFound(new { error = "Cliente no encontrado" });
+                return Results.NotFound(BusinessErrorResponses.Of("Cliente no encontrado", BusinessErrorCodes.CurrentAccountCustomerNotFound));
             }
 
             if (line.HasValue && line != 1 && line != 2)
             {
-                return Results.BadRequest(new { error = "El filtro 'line' debe ser 1 (Billing) o 2 (Budget)" });
+                return Results.BadRequest(BusinessErrorResponses.Of("El filtro 'line' debe ser 1 (Billing) o 2 (Budget)", BusinessErrorCodes.CurrentAccountLineInvalid));
             }
 
             var result = await service.GetMovementsByRangeAsync(customerId, dateFrom, dateTo, line);

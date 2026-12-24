@@ -4,6 +4,7 @@ using SPC.API.Data;
 using SPC.API.Services.CurrentAccount;
 using SPC.Shared.Licensing;
 using SPC.Shared.Models;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -122,8 +123,10 @@ public class CurrentAccountService : ICurrentAccountService
 
         if (existingMovements)
         {
-            throw new InvalidOperationException(
-                $"Customer {customerId} already has movements. Cannot set initial balance.");
+            throw new BusinessRuleException(
+                BusinessErrorCodes.CurrentAccountInitialBalanceNotAllowed,
+                $"Customer {customerId} already has movements. Cannot set initial balance.",
+                customerId);
         }
 
         // Get or create account
@@ -296,7 +299,7 @@ public class CurrentAccountService : ICurrentAccountService
 
         if (rangeDays <= 0)
         {
-            return CreateGuardrailResult(account, "rejected", "INVALID_RANGE", "dateTo must be greater than or equal to dateFrom", rangeDays);
+            return CreateGuardrailResult(account, "rejected", BusinessErrorCodes.CurrentAccountInvalidRange, "dateTo must be greater than or equal to dateFrom", rangeDays);
         }
 
         var (initialBilling, initialBudget) = await CalculateInitialBalanceAsync(customerId, normalizedFrom);
@@ -330,7 +333,7 @@ public class CurrentAccountService : ICurrentAccountService
         {
             guardrailApplied = true;
             guardrailMode = "warning";
-            warningCode = "LARGE_RESULT";
+            warningCode = BusinessErrorCodes.CurrentAccountLargeResult;
             warningMessage = $"La búsqueda devuelve {totalCount} movimientos y puede demorar o generar un historial muy extenso.";
         }
 

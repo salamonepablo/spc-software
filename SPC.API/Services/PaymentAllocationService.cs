@@ -1,6 +1,7 @@
 using SPC.API.Contracts.Payments;
 using SPC.Shared.Models;
 using SPC.Shared.Settlement;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -22,26 +23,26 @@ public class PaymentAllocationService : IPaymentAllocationService
         foreach (var item in requested)
         {
             if (!ReceivableDocumentFormat.TryParseKind(item.DocumentKind, out var kind))
-                throw new PaymentAllocationValidationException($"Tipo de comprobante no válido: {item.DocumentKind}");
+                throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationKindInvalid, $"Tipo de comprobante no válido: {item.DocumentKind}", item.DocumentKind);
             if (!DocumentSettlement.CanAllocate(context.Line, kind))
-                throw new PaymentAllocationValidationException(context.Line == AccountLineType.Billing
-                    ? "Un pago de Línea 1 solo puede imputarse a Facturas y ND"
-                    : "Un pago de Línea 2 solo puede imputarse a Presupuestos y NDI");
+                throw context.Line == AccountLineType.Billing
+                    ? new PaymentAllocationValidationException(BusinessErrorCodes.AllocationBillingLineTargets, "Un pago de Línea 1 solo puede imputarse a Facturas y ND")
+                    : new PaymentAllocationValidationException(BusinessErrorCodes.AllocationBudgetLineTargets, "Un pago de Línea 2 solo puede imputarse a Presupuestos y NDI");
 
             var document = await _documentQueryService.GetAsync(kind, item.DocumentId)
-                ?? throw new PaymentAllocationValidationException("Comprobante no encontrado");
+                ?? throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationDocumentNotFound, "Comprobante no encontrado");
             if (document.CustomerId != context.CustomerId)
-                throw new PaymentAllocationValidationException("El comprobante no pertenece al cliente del pago");
+                throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationDocumentOtherCustomer, "El comprobante no pertenece al cliente del pago");
             if (document.IsVoided)
-                throw new PaymentAllocationValidationException("El comprobante está anulado");
+                throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationDocumentVoided, "El comprobante está anulado");
 
             targets.Add((kind, item.DocumentId, item.Amount, document.Outstanding));
         }
 
         if (targets.GroupBy(target => (target.Kind, target.DocumentId)).Any(group => group.Count() > 1))
-            throw new PaymentAllocationValidationException("El comprobante está repetido en la imputación");
+            throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationDocumentRepeated, "El comprobante está repetido en la imputación");
 
-        var errors = DocumentSettlement.ValidateAllocations(
+        var errors = DocumentSettlement.ValidateAllocationsDetailed(
             context.PaymentTotal,
             context.AlreadyAllocated,
             targets.Select(target => new AllocationCandidate(target.Amount, target.Outstanding)).ToList());

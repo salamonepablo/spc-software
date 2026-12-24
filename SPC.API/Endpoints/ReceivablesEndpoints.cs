@@ -1,4 +1,5 @@
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -14,10 +15,10 @@ public static class ReceivablesEndpoints
         group.MapGet("/{kind}/{id:int}", async (string kind, int id, IReceivableDocumentQueryService documentQueryService) =>
         {
             if (!ReceivableDocumentFormat.TryParseKind(kind, out var documentKind))
-                return Results.BadRequest(new { error = $"Tipo de comprobante no válido: {kind}" });
+                return Results.BadRequest(BusinessErrorResponses.Of($"Tipo de comprobante no válido: {kind}", BusinessErrorCodes.ReceivableKindInvalid, kind));
 
             var document = await documentQueryService.GetAsync(documentKind, id);
-            return document != null ? Results.Ok(document) : Results.NotFound(new { error = "Comprobante no encontrado" });
+            return document != null ? Results.Ok(document) : Results.NotFound(BusinessErrorResponses.Of("Comprobante no encontrado", BusinessErrorCodes.ReceivableNotFound));
         })
         .WithName("GetReceivableDocument")
         .WithDescription("Returns the outstanding balance and settlement status of a receivable document");

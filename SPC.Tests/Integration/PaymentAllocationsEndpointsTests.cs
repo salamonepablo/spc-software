@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SPC.API.Contracts.Payments;
 using SPC.API.Data;
+using SPC.Shared.Errors;
 using SPC.Shared.Models;
 using SPC.Tests.Infrastructure;
 
@@ -193,6 +194,65 @@ public class PaymentAllocationsEndpointsTests : IClassFixture<SPCWebApplicationF
         var ndiSettlement = await GetReceivableAsync(client, "InternalDebitNote", internalDebitNote.Id);
         ndiSettlement.Status.Should().Be("Partial");
         ndiSettlement.Outstanding.Should().Be(25m);
+    }
+
+    [Fact]
+    public async Task CreatePayment_RejectedAllocations_CarryTheirCodesAndParameters()
+    {
+        var invoice = await SeedInvoiceAsync(_factory.Services, customerId: 1, total: 100m);
+
+        var single = await PostPaymentAsync(_client, "alloc-code-over",
+            BillingPayment(1, 200m, Allocation("Invoice", invoice.Id, 150m)));
+        var many = await PostPaymentAsync(_client, "alloc-code-many",
+            BillingPayment(1, 100m, Allocation("Invoice", invoice.Id, 150m), Allocation("Invoice", 987654, 1m)));
+        var missing = await PostPaymentAsync(_client, "alloc-code-missing",
+            BillingPayment(1, 100m, Allocation("Invoice", 987654, 10m)));
+        var badKind = await PostPaymentAsync(_client, "alloc-code-kind",
+            BillingPayment(1, 100m, Allocation("Receipt", invoice.Id, 10m)));
+
+        var overBalance = await ReadErrorAsync(single);
+        overBalance.GetProperty("error").GetString().Should().Be("El importe imputado (150.00) supera el saldo pendiente del comprobante (100.00)");
+        overBalance.GetProperty("code").GetString().Should().Be(BusinessErrorCodes.AllocationExceedsBalance);
+        overBalance.GetProperty("parameters").EnumerateArray().Select(item => item.GetString()).Should().Equal("150.00", "100.00");
+        overBalance.GetProperty("errors").EnumerateArray().Should().HaveCount(1);
+        overBalance.GetProperty("codes").EnumerateArray().Select(item => item.GetString()).Should().Equal(BusinessErrorCodes.AllocationExceedsBalance);
+        overBalance.GetProperty("errorParameters")[0].EnumerateArray().Select(item => item.GetString()).Should().Equal("150.00", "100.00");
+
+        // Same payment total, document not found at the second line: first failure wins, one error.
+        var notFound = await ReadErrorAsync(many);
+        notFound.GetProperty("code").GetString().Should().Be(BusinessErrorCodes.AllocationDocumentNotFound);
+
+        (await ReadErrorAsync(missing)).GetProperty("code").GetString().Should().Be(BusinessErrorCodes.AllocationDocumentNotFound);
+
+        var kind = await ReadErrorAsync(badKind);
+        kind.GetProperty("error").GetString().Should().Be("Tipo de comprobante no válido: Receipt");
+        kind.GetProperty("code").GetString().Should().Be(BusinessErrorCodes.AllocationKindInvalid);
+        kind.GetProperty("parameters").EnumerateArray().Select(item => item.GetString()).Should().Equal("Receipt");
+    }
+
+    [Fact]
+    public async Task CreatePayment_SeveralAllocationErrors_HaveTheUmbrellaCodeAndOneCodePerError()
+    {
+        var first = await SeedInvoiceAsync(_factory.Services, customerId: 1, total: 100m);
+        var second = await SeedInvoiceAsync(_factory.Services, customerId: 1, total: 100m);
+
+        var response = await PostPaymentAsync(_client, "alloc-code-umbrella",
+            BillingPayment(1, 100m, Allocation("Invoice", first.Id, 120m), Allocation("Invoice", second.Id, 100m)));
+
+        var json = await ReadErrorAsync(response);
+        json.GetProperty("code").GetString().Should().Be(BusinessErrorCodes.AllocationInvalid);
+        json.TryGetProperty("parameters", out _).Should().BeFalse();
+        json.GetProperty("codes").EnumerateArray().Select(item => item.GetString())
+            .Should().Equal(BusinessErrorCodes.AllocationExceedsBalance, BusinessErrorCodes.AllocationExceedsPayment);
+        json.GetProperty("errorParameters")[1].EnumerateArray().Select(item => item.GetString()).Should().Equal("220.00", "100.00");
+        json.GetProperty("error").GetString().Should().Be(string.Join("; ", json.GetProperty("errors").EnumerateArray().Select(item => item.GetString())));
+    }
+
+    private static async Task<JsonElement> ReadErrorAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest, body);
+        return JsonDocument.Parse(body).RootElement.Clone();
     }
 
     [Fact]

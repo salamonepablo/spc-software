@@ -8,6 +8,7 @@ using SPC.API.Contracts.Payments;
 using SPC.API.Data;
 using SPC.Shared.Models;
 using SPC.Shared.Security;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -60,21 +61,21 @@ public class PaymentCommandService : IPaymentCommandService
 
         var customerExists = await _db.Customers.AnyAsync(customer => customer.Id == request.CustomerId && customer.IsActive);
         if (!customerExists)
-            throw new InvalidOperationException($"Customer {request.CustomerId} no encontrado o inactivo");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentCustomerNotFound, $"Customer {request.CustomerId} no encontrado o inactivo", request.CustomerId);
 
         var branchExists = await _db.Branches.AnyAsync(branch => branch.Id == request.BranchId && branch.IsActive);
         if (!branchExists)
-            throw new InvalidOperationException($"Sucursal {request.BranchId} no encontrada o inactiva");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentBranchNotFound, $"Sucursal {request.BranchId} no encontrada o inactiva", request.BranchId);
 
         var appliesTo = ParseAppliesTo(request.AppliesTo);
         if (appliesTo == AccountLineType.Budget && !_currentAccountService.IsDualLineEnabled())
-            throw new InvalidOperationException("La Línea 2 requiere la capacidad DualLineCurrentAccount habilitada");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentDualLineDisabled, "La Línea 2 requiere la capacidad DualLineCurrentAccount habilitada");
 
         var methodIds = request.Details.Select(detail => detail.PaymentMethodId).Distinct().ToList();
         var validMethodCount = await _db.PaymentMethods
             .CountAsync(method => methodIds.Contains(method.Id) && method.IsActive);
         if (validMethodCount != methodIds.Count)
-            throw new InvalidOperationException("Una o más formas de pago no son válidas o están inactivas");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentMethodsInvalid, "Una o más formas de pago no son válidas o están inactivas");
 
         var total = request.Details.Sum(detail => detail.Amount);
         var allocations = await _allocationService.PrepareAsync(
@@ -134,7 +135,7 @@ public class PaymentCommandService : IPaymentCommandService
                 .Include(item => item.Details)
                 .Include(item => item.Allocations)
                 .SingleOrDefaultAsync(item => item.Id == paymentId)
-                ?? throw new KeyNotFoundException("Pago no encontrado");
+                ?? throw new BusinessNotFoundException(BusinessErrorCodes.PaymentNotFound, "Pago no encontrado");
 
             if (payment.IsVoided)
                 return await GetCreatedPaymentAsync(payment.Id);
@@ -170,7 +171,7 @@ public class PaymentCommandService : IPaymentCommandService
     public async Task<PaymentDetailResponse> AllocateAsync(int paymentId, AllocatePaymentRequest request)
     {
         if (request.Allocations is not { Count: > 0 })
-            throw new PaymentAllocationValidationException("Debe indicar al menos una imputación");
+            throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationRequired, "Debe indicar al menos una imputación");
 
         await using var transaction = _db.Database.IsRelational()
             ? await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable)
@@ -179,10 +180,10 @@ public class PaymentCommandService : IPaymentCommandService
         var payment = await _db.Payments
             .Include(item => item.Allocations)
             .SingleOrDefaultAsync(item => item.Id == paymentId)
-            ?? throw new KeyNotFoundException("Pago no encontrado");
+            ?? throw new BusinessNotFoundException(BusinessErrorCodes.PaymentNotFound, "Pago no encontrado");
 
         if (payment.IsVoided)
-            throw new PaymentAllocationValidationException("El pago está anulado");
+            throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationPaymentVoided, "El pago está anulado");
 
         var alreadyAllocated = payment.Allocations.Where(allocation => !allocation.IsReversed).Sum(allocation => allocation.Amount);
         var allocations = await _allocationService.PrepareAsync(
@@ -206,16 +207,16 @@ public class PaymentCommandService : IPaymentCommandService
     public async Task<PaymentDetailResponse> ReverseAllocationAsync(int paymentId, int allocationId, string? reason)
     {
         var normalizedReason = NormalizeOptional(reason)
-            ?? throw new PaymentAllocationValidationException("El motivo es requerido");
+            ?? throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationReasonRequired, "El motivo es requerido");
         if (normalizedReason.Length > MaxReversalReasonLength)
-            throw new PaymentAllocationValidationException($"El motivo no puede superar {MaxReversalReasonLength} caracteres");
+            throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationReasonTooLong, $"El motivo no puede superar {MaxReversalReasonLength} caracteres", MaxReversalReasonLength);
 
         var allocation = await _db.PaymentAllocations
             .SingleOrDefaultAsync(item => item.Id == allocationId && item.PaymentId == paymentId)
-            ?? throw new KeyNotFoundException("Imputación no encontrada");
+            ?? throw new BusinessNotFoundException(BusinessErrorCodes.AllocationNotFound, "Imputación no encontrada");
 
         if (allocation.IsReversed)
-            throw new PaymentAllocationValidationException("La imputación ya está revertida");
+            throw new PaymentAllocationValidationException(BusinessErrorCodes.AllocationAlreadyReversed, "La imputación ya está revertida");
 
         Reverse(allocation, normalizedReason, DateTime.Now);
         allocation.StampReversed(_currentUser, DateTime.UtcNow);
@@ -272,21 +273,21 @@ public class PaymentCommandService : IPaymentCommandService
     private async Task<PaymentDetailResponse> GetCreatedPaymentAsync(int paymentId)
     {
         return await _queryService.GetByIdAsync(paymentId)
-            ?? throw new InvalidOperationException("No se pudo recuperar el pago creado");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.PaymentNotRetrievable, "No se pudo recuperar el pago creado");
     }
 
     private static void ValidateRequest(CreatePaymentRequest request, string idempotencyKey)
     {
         if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Length > 128)
-            throw new InvalidOperationException("Idempotency-Key es requerido y no puede superar 128 caracteres");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentIdempotencyKeyInvalid, "Idempotency-Key es requerido y no puede superar 128 caracteres");
         if (request.Details.Count == 0)
-            throw new InvalidOperationException("El pago debe incluir al menos una forma de pago");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentMethodsRequired, "El pago debe incluir al menos una forma de pago");
         if (request.Details.Any(detail => detail.Amount <= 0))
-            throw new InvalidOperationException("Todos los importes deben ser positivos");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentAmountsNotPositive, "Todos los importes deben ser positivos");
         if (request.Details.Sum(detail => detail.Amount) <= 0)
-            throw new InvalidOperationException("El total del pago debe ser positivo");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentTotalNotPositive, "El total del pago debe ser positivo");
         if (request.PaymentDate == default)
-            throw new InvalidOperationException("La fecha de pago es requerida");
+            throw new BusinessRuleException(BusinessErrorCodes.PaymentDateRequired, "La fecha de pago es requerida");
     }
 
     private static AccountLineType ParseAppliesTo(string appliesTo)
@@ -296,7 +297,7 @@ public class PaymentCommandService : IPaymentCommandService
         if (string.Equals(appliesTo, "Budget", StringComparison.OrdinalIgnoreCase))
             return AccountLineType.Budget;
 
-        throw new InvalidOperationException("AppliesTo debe ser Billing o Budget");
+        throw new BusinessRuleException(BusinessErrorCodes.PaymentAppliesToInvalid, "AppliesTo debe ser Billing o Budget");
     }
 
     private static string CreateFingerprint(CreatePaymentRequest request)
@@ -341,9 +342,10 @@ public class PaymentCommandService : IPaymentCommandService
         }
 }
 
-public sealed class PaymentIdempotencyConflictException : InvalidOperationException
+public sealed class PaymentIdempotencyConflictException : BusinessRuleException
 {
-    public PaymentIdempotencyConflictException() : base("Idempotency-Key ya fue usado con una solicitud diferente")
+    public PaymentIdempotencyConflictException()
+        : base(BusinessErrorCodes.PaymentIdempotencyConflict, "Idempotency-Key ya fue usado con una solicitud diferente")
     {
     }
 }

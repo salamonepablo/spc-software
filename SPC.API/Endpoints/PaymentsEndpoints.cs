@@ -1,6 +1,7 @@
 using SPC.API.Contracts.Payments;
 using SPC.API.Services;
 using SPC.Shared.Models;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -23,7 +24,7 @@ public static class PaymentsEndpoints
             IPaymentCommandService commandService) =>
         {
             if (!httpRequest.Headers.TryGetValue("Idempotency-Key", out var header) || string.IsNullOrWhiteSpace(header))
-                return Results.BadRequest(new { error = "Idempotency-Key es requerido" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Idempotency-Key es requerido", BusinessErrorCodes.PaymentIdempotencyKeyRequired));
 
             try
             {
@@ -34,15 +35,15 @@ public static class PaymentsEndpoints
             }
             catch (PaymentIdempotencyConflictException ex)
             {
-                return Results.Conflict(new { error = ex.Message });
+                return Results.Conflict(BusinessErrorResponses.From(ex));
             }
             catch (PaymentAllocationValidationException ex)
             {
-                return Results.BadRequest(new { error = ex.Message, errors = ex.Errors });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         });
 
@@ -56,9 +57,9 @@ public static class PaymentsEndpoints
             IReceivableDocumentQueryService documentQueryService) =>
         {
             if (!customerId.HasValue)
-                return Results.BadRequest(new { error = "customerId es requerido" });
+                return Results.BadRequest(BusinessErrorResponses.Of("customerId es requerido", BusinessErrorCodes.PaymentCustomerIdRequired));
             if (!TryParseLine(appliesTo, out var line))
-                return Results.BadRequest(new { error = "AppliesTo debe ser Billing o Budget" });
+                return Results.BadRequest(BusinessErrorResponses.Of("AppliesTo debe ser Billing o Budget", BusinessErrorCodes.PaymentAppliesToInvalid));
 
             return Results.Ok(await documentQueryService.GetAllocatableDocumentsAsync(customerId.Value, line, includeHistorical ?? false));
         });
@@ -69,7 +70,7 @@ public static class PaymentsEndpoints
         group.MapGet("/search", async ([AsParameters] PaymentSearchRequest request, IPaymentQueryService queryService) =>
         {
             try { return Results.Ok(await queryService.SearchAsync(request)); }
-            catch (ArgumentException ex) { return Results.BadRequest(new { error = ex.Message }); }
+            catch (ArgumentException ex) { return Results.BadRequest(BusinessErrorResponses.From(ex)); }
         });
 
         var detail = group.MapGet("/{paymentNumber:long}", async (
@@ -79,7 +80,7 @@ public static class PaymentsEndpoints
             IPaymentQueryService queryService) =>
         {
             var payment = await queryService.GetByPaymentNumberAsync(paymentNumber, customerId, branchId);
-            return payment != null ? Results.Ok(payment) : Results.NotFound(new { error = "Pago no encontrado" });
+            return payment != null ? Results.Ok(payment) : Results.NotFound(BusinessErrorResponses.Of("Pago no encontrado", BusinessErrorCodes.PaymentNotFound));
         });
 
         if (includeMetadata)
@@ -124,11 +125,11 @@ public static class PaymentsEndpoints
                 }
                 catch (KeyNotFoundException ex)
                 {
-                    return Results.NotFound(new { error = ex.Message });
+                    return Results.NotFound(BusinessErrorResponses.From(ex));
                 }
                 catch (InvalidOperationException ex)
                 {
-                    return Results.BadRequest(new { error = ex.Message });
+                    return Results.BadRequest(BusinessErrorResponses.From(ex));
                 }
             });
 
@@ -163,11 +164,11 @@ public static class PaymentsEndpoints
     {
         var requestedFormat = ReceiptFormat.Official;
         if (format != null && !PaymentReceiptLayout.TryParseFormat(format, out requestedFormat))
-            return Results.BadRequest(new { error = "format debe ser Official o X" });
+            return Results.BadRequest(BusinessErrorResponses.Of("format debe ser Official o X", BusinessErrorCodes.PaymentReceiptFormatInvalid));
 
         var receipt = await query.GetByIdAsync(id, cancellationToken);
         if (receipt == null)
-            return Results.NotFound(new { error = "Pago no encontrado" });
+            return Results.NotFound(BusinessErrorResponses.Of("Pago no encontrado", BusinessErrorCodes.PaymentNotFound));
 
         var effectiveFormat = format == null ? PaymentReceiptLayout.DefaultFormatFor(receipt.AppliesTo) : requestedFormat;
         var fileName = $"recibo-{receipt.FormattedNumber}.pdf";
@@ -186,15 +187,15 @@ public static class PaymentsEndpoints
         }
         catch (KeyNotFoundException ex)
         {
-            return Results.NotFound(new { error = ex.Message });
+            return Results.NotFound(BusinessErrorResponses.From(ex));
         }
         catch (PaymentAllocationValidationException ex)
         {
-            return Results.BadRequest(new { error = ex.Message, errors = ex.Errors });
+            return Results.BadRequest(BusinessErrorResponses.From(ex));
         }
         catch (InvalidOperationException ex)
         {
-            return Results.BadRequest(new { error = ex.Message });
+            return Results.BadRequest(BusinessErrorResponses.From(ex));
         }
     }
 
