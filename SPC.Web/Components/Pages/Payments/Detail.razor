@@ -5,45 +5,46 @@
 @using SPC.Web.Components.Payments
 @using SPC.Shared.Formatting
 @inject IApiService Api
+@inject IStringLocalizer<PaymentsResource> T
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
-<PageTitle>Payment Detail - SPC</PageTitle>
+<PageTitle>@T["Detail_Title"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Payment @PaymentNumber</h3>
+        <h3 class="mb-0">@T["Detail_Heading", PaymentNumber]</h3>
         <div class="d-flex align-items-center gap-2">
-            <label class="visually-hidden" for="receipt-presentation">Formato del recibo</label>
+            <label class="visually-hidden" for="receipt-presentation">@T["Detail_ReceiptFormat"]</label>
             <select id="receipt-presentation" class="form-select" @bind="receiptPresentation">
-                <option value="Official">Official</option>
-                <option value="X">X</option>
+                <option value="Official">@T["Detail_FormatOfficial"]</option>
+                <option value="X">@T["Detail_FormatX"]</option>
             </select>
             @if (payment != null)
             {
-                <a class="btn btn-outline-primary" target="_blank" data-enhance-nav="false" href="@PrintRoutes.PaymentReceipt(payment.Id, receiptPresentation)">Imprimir recibo</a>
-                <a class="btn btn-outline-secondary" data-enhance-nav="false" href="@PrintRoutes.PaymentReceipt(payment.Id, receiptPresentation, download: true)">Descargar PDF</a>
+                <a class="btn btn-outline-primary" target="_blank" data-enhance-nav="false" href="@PrintRoutes.PaymentReceipt(payment.Id, receiptPresentation)">@T["Detail_PrintReceipt"]</a>
+                <a class="btn btn-outline-secondary" data-enhance-nav="false" href="@PrintRoutes.PaymentReceipt(payment.Id, receiptPresentation, download: true)">@T["Detail_DownloadPdf"]</a>
             }
             <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
                 <Authorized>
                     @if (payment is { IsVoided: false })
                         {
-                            <button class="btn btn-danger" @onclick="ShowVoidConfirmation">Anular pago</button>
+                            <button class="btn btn-danger" @onclick="ShowVoidConfirmation">@T["Detail_Void"]</button>
                         }
                 </Authorized>
             </AuthorizeView>
-                <button class="btn btn-outline-secondary" @onclick="GoBack">Volver</button>
+                <button class="btn btn-outline-secondary" @onclick="GoBack">@T["Back"]</button>
         </div>
     </div>
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando detalle de pago..." />
+        <LoadingSpinner Message="@T["Detail_Loading"]" />
     }
     else if (payment == null)
     {
         <div class="alert alert-warning">
-            No se encontro el pago solicitado.
+            @T["Detail_NotFound"]
         </div>
     }
     else
@@ -52,19 +53,23 @@
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <p class="mb-1"><strong>Cliente:</strong> @payment.CustomerName</p>
+                        <p class="mb-1"><strong>@T["Customer"]:</strong> @payment.CustomerName</p>
                         <p class="mb-1"><strong>CUIT:</strong> @(payment.CustomerCUIT ?? "-")</p>
-                        <p class="mb-1"><strong>Sucursal:</strong> @payment.BranchName</p>
+                        <p class="mb-1"><strong>@T["Branch"]:</strong> @payment.BranchName</p>
                     </div>
                     <div class="col-md-6 text-md-end">
-                        <p class="mb-1"><strong>Fecha:</strong> @payment.PaymentDate.ToString("dd/MM/yyyy")</p>
-                        <p class="mb-1"><strong>Linea:</strong> @payment.AppliesTo</p>
-                        <p class="mb-1"><strong>Formato del recibo:</strong> @receiptPresentation</p>
-                        <p class="mb-1"><strong>Total:</strong> <span class="text-nowrap">@payment.TotalAmount.ToString("C2")</span></p>
-                        <p class="mb-1"><strong>Importe en letras:</strong> @SpanishAmountInWords.Format(payment.TotalAmount)</p>
+                        <p class="mb-1"><strong>@T["Date"]:</strong> @payment.PaymentDate.ToString("d")</p>
+                        <p class="mb-1"><strong>@T["Line"]:</strong> @(payment.AppliesTo == "Budget" ? T["Line_Budget"] : T["Line_Billing"])</p>
+                        <p class="mb-1"><strong>@T["Detail_ReceiptFormat"]:</strong> @(receiptPresentation == "X" ? T["Detail_FormatX"] : T["Detail_FormatOfficial"])</p>
+                        <p class="mb-1"><strong>@T["Total"]:</strong> <span class="text-nowrap">@payment.TotalAmount.ToString("C2")</span></p>
+                        @if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es")
+                        {
+                            @* The amount in words is Spanish only: there is no English wording of it. *@
+                            <p class="mb-1"><strong>@T["Detail_AmountInWords"]</strong> @SpanishAmountInWords.Format(payment.TotalAmount)</p>
+                        }
                         @if (payment.IsVoided)
                         {
-                            <span class="badge bg-danger">IsVoided</span>
+                            <span class="badge bg-danger">@T["State_Voided"]</span>
                         }
                     </div>
                 </div>
@@ -72,7 +77,7 @@
                 @if (!string.IsNullOrWhiteSpace(payment.AppliesToDescription))
                 {
                     <div class="mt-3">
-                        <strong>Detalle:</strong>
+                        <strong>@T["Detail_Notes"]</strong>
                         <p class="text-muted mb-0">@payment.AppliesToDescription</p>
                     </div>
                 }
@@ -81,7 +86,7 @@
 
         <div class="card">
             <div class="card-header">
-                <strong>Formas de pago</strong>
+                <strong>@T["Detail_Methods"]</strong>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -89,10 +94,10 @@
                         <thead class="table-light">
                             <tr>
                                 <th>#</th>
-                                <th>Code</th>
-                                <th>Description</th>
-                                <th class="text-end">Amount</th>
-                                <th>Notes</th>
+                                <th>@T["Detail_Code"]</th>
+                                <th>@T["Detail_Description"]</th>
+                                <th class="text-end">@T["Amount"]</th>
+                                <th>@T["Detail_NotesColumn"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -114,12 +119,12 @@
 
         <div class="card mt-3">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <strong>Imputaciones</strong>
+                <strong>@T["Detail_Allocations"]</strong>
                 <AuthorizeView Policy="@Policies.WriteAccess" Context="writeAccess">
                     <Authorized>
                         @if (CanAllocateRemainder && !showAllocationPicker)
                         {
-                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="ShowAllocationPicker" disabled="@allocationBusy">Imputar saldo a cuenta</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="ShowAllocationPicker" disabled="@allocationBusy">@T["Detail_AllocateRemainder"]</button>
                         }
                     </Authorized>
                 </AuthorizeView>
@@ -127,7 +132,7 @@
             <div class="card-body p-0">
                 @if (payment.Allocations.Count == 0)
                 {
-                    <div class="p-3 text-muted">El pago no tiene imputaciones.</div>
+                    <div class="p-3 text-muted">@T["Detail_NoAllocations"]</div>
                 }
                 else
                 {
@@ -135,10 +140,10 @@
                         <table class="table table-sm table-striped mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Comprobante</th>
-                                    <th class="text-end">Importe</th>
-                                    <th>Fecha</th>
-                                    <th>Estado</th>
+                                    <th>@T["Alloc_Document"]</th>
+                                    <th class="text-end">@T["Amount"]</th>
+                                    <th>@T["Date"]</th>
+                                    <th>@T["Status"]</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -148,16 +153,16 @@
                                     <tr @key="allocation.Id">
                                         <td>@allocation.DocumentDescription</td>
                                         <td class="text-end text-nowrap">@allocation.Amount.ToString("C2")</td>
-                                        <td>@allocation.AllocatedAt.ToString("dd/MM/yyyy")</td>
+                                        <td>@allocation.AllocatedAt.ToString("d")</td>
                                         <td>
                                             @if (allocation.IsReversed)
                                             {
-                                                <span class="badge bg-secondary">Revertida</span>
-                                                <div class="small text-muted">@allocation.ReversedAt?.ToString("dd/MM/yyyy HH:mm") @allocation.ReversalReason</div>
+                                                <span class="badge bg-secondary">@T["Detail_Reversed"]</span>
+                                                <div class="small text-muted">@allocation.ReversedAt?.ToString("g") @allocation.ReversalReason</div>
                                             }
                                             else
                                             {
-                                                <span class="badge bg-success">Activa</span>
+                                                <span class="badge bg-success">@T["Detail_AllocationActive"]</span>
                                             }
                                         </td>
                                         <td class="text-end">
@@ -165,7 +170,7 @@
                                                 <Authorized>
                                                     @if (!allocation.IsReversed && reversingAllocationId != allocation.Id)
                                                     {
-                                                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => ShowReverse(allocation.Id)" disabled="@allocationBusy">Revertir</button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => ShowReverse(allocation.Id)" disabled="@allocationBusy">@T["Detail_Reverse"]</button>
                                                     }
                                                 </Authorized>
                                             </AuthorizeView>
@@ -175,11 +180,11 @@
                                     {
                                         <tr>
                                             <td colspan="5">
-                                                <label class="form-label" for="reverse-reason">Motivo de la reversión</label>
+                                                <label class="form-label" for="reverse-reason">@T["Detail_ReverseReason"]</label>
                                                 <input id="reverse-reason" class="form-control" maxlength="200" @bind="reverseReason" disabled="@allocationBusy" />
                                                 <div class="mt-2 d-flex gap-2">
-                                                    <button type="button" class="btn btn-sm btn-danger" @onclick="ReverseAllocationAsync" disabled="@allocationBusy">@(allocationBusy ? "Revirtiendo..." : "Confirmar reversión")</button>
-                                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CancelReverse" disabled="@allocationBusy">Cancelar</button>
+                                                    <button type="button" class="btn btn-sm btn-danger" @onclick="ReverseAllocationAsync" disabled="@allocationBusy">@(allocationBusy ? T["Detail_Reversing"] : T["Detail_ConfirmReversal"])</button>
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CancelReverse" disabled="@allocationBusy">@T["Cancel"]</button>
                                                 </div>
                                             </td>
                                         </tr>
@@ -191,8 +196,8 @@
                 }
             </div>
             <div class="card-footer">
-                <strong>Imputado:</strong> <span class="text-nowrap">@payment.AllocatedAmount.ToString("C2")</span> ·
-                <strong>Saldo a cuenta:</strong> <span class="text-nowrap">@payment.UnallocatedAmount.ToString("C2")</span>
+                <strong>@T["Detail_Allocated"]</strong> <span class="text-nowrap">@payment.AllocatedAmount.ToString("C2")</span> ·
+                <strong>@T["Alloc_OnAccount"]</strong> <span class="text-nowrap">@payment.UnallocatedAmount.ToString("C2")</span>
             </div>
         </div>
 
@@ -201,8 +206,8 @@
             <AllocationPicker State="allocationPicker" CustomerId="payment.CustomerId" AppliesTo="@payment.AppliesTo" AvailableAmount="payment.UnallocatedAmount"
                               Disabled="allocationBusy" OnChanged="StateHasChanged" />
             <div class="mt-2 d-flex gap-2">
-                <button type="button" class="btn btn-primary" @onclick="AllocateRemainderAsync" disabled="@(allocationBusy || !allocationPicker.HasSelection || !allocationPicker.IsValid)">@(allocationBusy ? "Imputando..." : "Confirmar imputación")</button>
-                <button type="button" class="btn btn-outline-secondary" @onclick="HideAllocationPicker" disabled="@allocationBusy">Cancelar</button>
+                <button type="button" class="btn btn-primary" @onclick="AllocateRemainderAsync" disabled="@(allocationBusy || !allocationPicker.HasSelection || !allocationPicker.IsValid)">@(allocationBusy ? T["Detail_Allocating"] : T["Detail_ConfirmAllocation"])</button>
+                <button type="button" class="btn btn-outline-secondary" @onclick="HideAllocationPicker" disabled="@allocationBusy">@T["Cancel"]</button>
             </div>
         }
 
@@ -218,13 +223,13 @@
         {
             <div class="card border-danger mt-3">
                 <div class="card-body">
-                    <h5 class="card-title">Confirmar anulación</h5>
-                    <p>Esta acción revertirá el movimiento de cuenta corriente del pago.</p>
-                    <label class="form-label" for="void-reason">Motivo (opcional)</label>
+                    <h5 class="card-title">@T["Detail_ConfirmVoidTitle"]</h5>
+                    <p>@T["Detail_VoidWarning"]</p>
+                    <label class="form-label" for="void-reason">@T["Detail_VoidReason"]</label>
                     <InputText id="void-reason" class="form-control" @bind-Value="voidReason" />
                     <div class="mt-3 d-flex gap-2">
-                        <button class="btn btn-danger" @onclick="VoidPaymentAsync" disabled="@voiding">@(voiding ? "Anulando..." : "Confirmar anulación")</button>
-                        <button class="btn btn-outline-secondary" @onclick="CancelVoid" disabled="@voiding">Cancelar</button>
+                        <button class="btn btn-danger" @onclick="VoidPaymentAsync" disabled="@voiding">@(voiding ? T["Detail_Voiding"] : T["Detail_ConfirmVoidTitle"])</button>
+                        <button class="btn btn-outline-secondary" @onclick="CancelVoid" disabled="@voiding">@T["Cancel"]</button>
                     </div>
                 </div>
             </div>
@@ -304,7 +309,7 @@
             if (result == null)
             {
                 voidError = true;
-                statusMessage = "No se pudo anular el pago.";
+                statusMessage = T["Detail_VoidFailed"];
                 return;
             }
 
@@ -313,14 +318,14 @@
             reversingAllocationId = null;
             showVoidConfirmation = false;
             voidError = false;
-            statusMessage = "El pago fue anulado correctamente.";
+            statusMessage = T["Detail_VoidOk"];
         }
 
         private void ShowAllocationPicker()
         {
             allocationMessage = null;
             reversingAllocationId = null;
-            allocationPicker = new AllocationPickerState();
+            allocationPicker = new AllocationPickerState(T);
             showAllocationPicker = true;
         }
 
@@ -339,14 +344,14 @@
             if (result.Value == null)
             {
                 allocationError = true;
-                allocationMessage = result.Error ?? "No se pudo imputar el pago.";
+                allocationMessage = result.Error ?? T["Detail_AllocateFailed"].Value;
                 return;
             }
 
             payment = result.Value;
             showAllocationPicker = false;
             allocationError = false;
-            allocationMessage = "La imputación se registró correctamente.";
+            allocationMessage = T["Detail_AllocateOk"];
         }
 
         private void ShowReverse(int allocationId)
@@ -367,7 +372,7 @@
             if (string.IsNullOrWhiteSpace(reverseReason))
             {
                 allocationError = true;
-                allocationMessage = "El motivo es requerido";
+                allocationMessage = T["Detail_ReasonRequired"];
                 return;
             }
 
@@ -379,14 +384,14 @@
             if (result.Value == null)
             {
                 allocationError = true;
-                allocationMessage = result.Error ?? "No se pudo revertir la imputación.";
+                allocationMessage = result.Error ?? T["Detail_ReverseFailed"].Value;
                 return;
             }
 
             payment = result.Value;
             reversingAllocationId = null;
             allocationError = false;
-            allocationMessage = "La imputación fue revertida; el importe volvió a saldo a cuenta.";
+            allocationMessage = T["Detail_ReverseOk"];
         }
 
         private void GoBack()
