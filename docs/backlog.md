@@ -21,3 +21,4 @@ Planned work not yet started. Each item becomes an ODD feature document under `o
 - Native review for the T7, T8 and T9 security commits never completed (provider blocked or consent declined).
 - Runtime-test the remaining grants (invoices, credit/debit notes, quotes, payments, delivery notes, stock) on a
   replica before deploying.
+- i18n review follow-ups (odd/tasks/i18n.md L21): make the `AuthService` logger required and test the unmapped-Identity Warning at the change-password and user-management call sites; comment the `Validation_MaxLength|{1}` convention on the DTOs.
