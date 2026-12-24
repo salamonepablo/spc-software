@@ -61,7 +61,7 @@
                     </div>
                     <div class="col-md-6 text-md-end">
                         <p class="mb-1"><strong>@T["Date"]:</strong> @payment.PaymentDate.ToString("d")</p>
-                        <p class="mb-1"><strong>@T["Line"]:</strong> @(payment.AppliesTo == "Budget" ? T["Line_Budget"] : T["Line_Billing"])</p>
+                        <p class="mb-1"><strong>@T["Line"]:</strong> @PaymentLineLabel.Of(T, payment.AppliesTo)</p>
                         <p class="mb-1"><strong>@T["Detail_ReceiptFormat"]:</strong> @(receiptPresentation == "X" ? T["Detail_FormatX"] : T["Detail_FormatOfficial"])</p>
                         <p class="mb-1"><strong>@T["Total"]:</strong> <span class="text-nowrap">@payment.TotalAmount.ToString("C2")</span></p>
                         @if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es")

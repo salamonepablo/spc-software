@@ -149,7 +149,7 @@ public sealed class ApiHardeningTests
 
         AssertStatus(HttpStatusCode.InternalServerError, response);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
-        Assert.Equal("{\"error\":\"An unexpected error occurred.\"}", await response.Content.ReadAsStringAsync());
+        Assert.Equal("{\"error\":\"An unexpected error occurred.\",\"code\":\"business.unexpected\"}", await response.Content.ReadAsStringAsync());
     }
 
     [Theory]

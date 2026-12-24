@@ -9,11 +9,11 @@
   <data name="Summary_Today" xml:space="preserve"><value>Hoy</value></data>
   <data name="Summary_ThisMonth" xml:space="preserve"><value>Este Mes</value></data>
   <data name="Summary_ThisYear" xml:space="preserve"><value>Este Año</value></data>
-  <data name="Summary_AllTime" xml:space="preserve"><value>Total Historico</value></data>
+  <data name="Summary_AllTime" xml:space="preserve"><value>Total histórico</value></data>
   <data name="Summary_QuotesCount" xml:space="preserve"><value>{0} presupuestos</value></data>
   <data name="Summary_Accumulated" xml:space="preserve"><value>total acumulado</value></data>
   <data name="Summary_Issued" xml:space="preserve"><value>presupuestos emitidos</value></data>
-  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Buscar por numero o cliente...</value></data>
+  <data name="List_SearchPlaceholder" xml:space="preserve"><value>Buscar por número o cliente...</value></data>
   <data name="List_Search" xml:space="preserve"><value>Buscar</value></data>
   <data name="List_From" xml:space="preserve"><value>Desde</value></data>
   <data name="List_To" xml:space="preserve"><value>Hasta</value></data>
@@ -22,7 +22,7 @@
   <data name="List_Empty" xml:space="preserve"><value>No se encontraron presupuestos con los criterios seleccionados.</value></data>
   <data name="List_Showing" xml:space="preserve"><value>Mostrando {0} presupuestos</value></data>
   <data name="List_LoadMore" xml:space="preserve"><value>Cargar mas...</value></data>
-  <data name="Col_Number" xml:space="preserve"><value>Numero</value></data>
+  <data name="Col_Number" xml:space="preserve"><value>Número</value></data>
   <data name="Col_Date" xml:space="preserve"><value>Fecha</value></data>
   <data name="Col_Customer" xml:space="preserve"><value>Cliente</value></data>
   <data name="Col_SalesRep" xml:space="preserve"><value>Vendedor</value></data>
@@ -66,8 +66,8 @@
   <data name="Create_BusinessUnit" xml:space="preserve"><value>Unidad de Negocio</value></data>
   <data name="Create_Optional" xml:space="preserve"><value>Opcional</value></data>
   <data name="Create_Items" xml:space="preserve"><value>Items</value></data>
-  <data name="Create_AddItem" xml:space="preserve"><value>+ Agregar Item</value></data>
-  <data name="Create_NoItems" xml:space="preserve"><value>No hay items agregados. Haga clic en "Agregar Item" para comenzar.</value></data>
+  <data name="Create_AddItem" xml:space="preserve"><value>+ Agregar ítem</value></data>
+  <data name="Create_NoItems" xml:space="preserve"><value>No hay ítems agregados. Haga clic en "Agregar ítem" para comenzar.</value></data>
   <data name="Create_Product" xml:space="preserve"><value>Producto</value></data>
   <data name="Create_ProductPlaceholder" xml:space="preserve"><value>Buscar producto...</value></data>
   <data name="Create_Quantity" xml:space="preserve"><value>Cant.</value></data>
@@ -83,7 +83,7 @@
   <data name="Create_DiscountLabel" xml:space="preserve"><value>Descuento ({0}%):</value></data>
   <data name="Create_TotalLabel" xml:space="preserve"><value>TOTAL:</value></data>
   <data name="Create_NoteLabel" xml:space="preserve"><value>Nota:</value></data>
-  <data name="Create_NoteBody" xml:space="preserve"><value>Los precios de presupuesto incluyen IVA. Este documento NO es fiscal y genera saldo en la linea de Presupuestos de la cuenta corriente del cliente.</value></data>
+  <data name="Create_NoteBody" xml:space="preserve"><value>Los precios de presupuesto incluyen IVA. Este documento NO es fiscal y genera saldo en la línea de presupuestos de la cuenta corriente del cliente.</value></data>
   <data name="Create_SelectedCustomer" xml:space="preserve"><value>Cliente Seleccionado</value></data>
   <data name="Create_TaxId" xml:space="preserve"><value>CUIT</value></data>
   <data name="Create_CustomerDiscount" xml:space="preserve"><value>Descuento cliente: {0}%</value></data>

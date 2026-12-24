@@ -357,6 +357,42 @@ public sealed class WebPaymentsStockUsersLocalizationTests : IDisposable
             .And.NotContain("IsVoided").And.NotContain("Voided");
     }
 
+    [Theory]
+    [InlineData("en-US", "Layaway", "Layaway")]
+    [InlineData("en-US", "", "—")]
+    [InlineData("es-AR", "Layaway", "Layaway")]
+    public async Task PaymentLine_WhenUnknownOrEmpty_IsLabelledTheSameOnTheListAndTheDetail(string language, string appliesTo, string label)
+    {
+        _factory.Api.OnJson("GET", "/api/payments/search", new
+        {
+            dateFrom = new DateTime(2026, 3, 1), dateTo = new DateTime(2026, 3, 31), totalCount = 1, page = 1, pageSize = 25,
+            items = new[]
+            {
+                new
+                {
+                    id = 14, branchId = 1, branchName = "Central", paymentNumber = 57, paymentDate = new DateTime(2026, 3, 5),
+                    customerId = 3, customerName = "Ferretería Norte", totalAmount = 100m, appliesTo, isVoided = false
+                }
+            }
+        });
+        _factory.Api.OnJson("GET", "/api/clientes/all", new[] { new { id = 3, companyName = "Ferretería Norte" } });
+        _factory.Api.OnJson("GET", "/api/sucursales", new[] { new { id = 1, code = "CEN", name = "Central", pointOfSale = 2 } });
+        _factory.Api.OnJson("GET", "/api/payments/57", new
+        {
+            id = 14, branchId = 1, branchName = "Central", paymentNumber = 57, paymentDate = new DateTime(2026, 3, 5),
+            customerId = 3, customerName = "Ferretería Norte", totalAmount = 100m, appliesTo, isVoided = false,
+            allocatedAmount = 0m, unallocatedAmount = 100m, details = Array.Empty<object>(), allocations = Array.Empty<object>()
+        });
+        using var browser = await SignedInBrowserAsync(language);
+
+        var list = await GetHtmlAsync(browser, PaymentsListUrl);
+        var detail = await GetHtmlAsync(browser, "/payments/57?branchId=1&customerId=3");
+
+        list.Should().Contain($"<td>{label}</td>").And.NotContain("<td>L1 / ").And.NotContain("<td>L2 / ");
+        detail.Should().MatchRegex($@"</strong>\s*{label}\s*</p>");
+        detail.Should().NotContain("L1 / Billing").And.NotContain("L1 / Facturación");
+    }
+
     // ---- Current account ----
 
     [Fact]

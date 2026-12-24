@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using SPC.API.Contracts.Users;
 using SPC.API.Data.Identity;
 using SPC.Shared.Security;
@@ -35,17 +36,19 @@ public sealed record UserManagementResult(
     UserManagementStatus Status,
     UserResponse? User = null,
     string? Error = null,
-    IReadOnlyList<string>? Errors = null,
     string? Code = null,
     IReadOnlyList<ErrorDetail>? Details = null)
 {
+    /// <summary>The texts of <see cref="Details"/>: derived, so the two lists can never disagree.</summary>
+    public IReadOnlyList<string>? Errors => Details?.Select(detail => detail.Text).ToList();
+
     public static UserManagementResult Ok(UserResponse user) => new(UserManagementStatus.Succeeded, user);
 
     public static UserManagementResult NotFound() =>
         new(UserManagementStatus.NotFound, Error: UserManagementMessages.UserNotFound, Code: AuthErrorCodes.UserNotFound);
 
     public static UserManagementResult Invalid(string error, string code, IReadOnlyList<ErrorDetail>? details = null) =>
-        new(UserManagementStatus.Invalid, Error: error, Errors: details?.Select(detail => detail.Text).ToList(), Code: code, Details: details);
+        new(UserManagementStatus.Invalid, Error: error, Code: code, Details: details);
 }
 
 /// <summary>
@@ -96,6 +99,7 @@ public class UserManagementService : IUserManagementService
     private readonly ITwoFactorManagementService _twoFactor;
     private readonly ISalesRepLookup _salesReps;
     private readonly TimeProvider _time;
+    private readonly ILogger<UserManagementService> _logger;
 
     public UserManagementService(
         UserManager<ApplicationUser> userManager,
@@ -103,7 +107,8 @@ public class UserManagementService : IUserManagementService
         IRememberedDeviceStore devices,
         ITwoFactorManagementService twoFactor,
         ISalesRepLookup salesReps,
-        TimeProvider time)
+        TimeProvider time,
+        ILogger<UserManagementService> logger)
     {
         _userManager = userManager;
         _refreshTokens = refreshTokens;
@@ -111,6 +116,7 @@ public class UserManagementService : IUserManagementService
         _twoFactor = twoFactor;
         _salesReps = salesReps;
         _time = time;
+        _logger = logger;
     }
 
     public async Task<IReadOnlyList<UserResponse>> ListAsync(CancellationToken cancellationToken = default)
@@ -372,7 +378,7 @@ public class UserManagementService : IUserManagementService
         return errors.Count == 0
             ? null
             : UserManagementResult.Invalid(
-                UserManagementMessages.PasswordPolicy, AuthErrorCodes.PasswordPolicy, AuthMessages.Describe(errors, _userManager.Options));
+                UserManagementMessages.PasswordPolicy, AuthErrorCodes.PasswordPolicy, AuthMessages.Describe(errors, _userManager.Options, _logger));
     }
 
     private async Task<bool> HasOtherActiveAdminAsync(string userId) =>
@@ -385,7 +391,7 @@ public class UserManagementService : IUserManagementService
     }
 
     private IReadOnlyList<ErrorDetail> Describe(IdentityResult result) =>
-        AuthMessages.Describe(result.Errors, _userManager.Options);
+        AuthMessages.Describe(result.Errors, _userManager.Options, _logger);
 
     private async Task<UserResponse> ToResponseAsync(ApplicationUser user)
     {

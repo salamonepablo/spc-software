@@ -88,12 +88,9 @@ public sealed class AuthApiClient(IHttpClientFactory httpClientFactory) : IAuthA
         if (response.IsSuccessStatusCode)
         {
             using var document = Parse(json);
-            var root = document?.RootElement;
-            if (root is { ValueKind: JsonValueKind.Object } element
-                && element.TryGetProperty("requiresTwoFactor", out var requires) && requires.ValueKind == JsonValueKind.True
-                && element.TryGetProperty("twoFactorToken", out var challenge))
+            if (TryReadTwoFactorChallenge(document?.RootElement, out var challengeToken))
             {
-                return new AuthApiResult { StatusCode = status, TwoFactorToken = challenge.GetString() };
+                return new AuthApiResult { StatusCode = status, TwoFactorToken = challengeToken };
             }
 
             var tokens = Deserialize<AuthTokensDto>(json);
@@ -111,6 +108,25 @@ public sealed class AuthApiClient(IHttpClientFactory httpClientFactory) : IAuthA
             Detail = ApiError.From(error),
             Unavailable = status >= 500
         };
+    }
+
+    /// <summary>A 200 body that asks for the second step: <c>requiresTwoFactor: true</c> with a <c>twoFactorToken</c>.</summary>
+    private static bool TryReadTwoFactorChallenge(JsonElement? root, out string? token)
+    {
+        token = null;
+        if (root is not { ValueKind: JsonValueKind.Object } body)
+        {
+            return false;
+        }
+
+        var requiresTwoFactor = body.TryGetProperty("requiresTwoFactor", out var requires) && requires.ValueKind == JsonValueKind.True;
+        if (!requiresTwoFactor || !body.TryGetProperty("twoFactorToken", out var challenge))
+        {
+            return false;
+        }
+
+        token = challenge.GetString();
+        return true;
     }
 
     private static JsonDocument? Parse(string json)

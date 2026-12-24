@@ -7,36 +7,36 @@ namespace SPC.Web.Services.Models;
 /// </summary>
 public class UpdateCustomerDto
 {
-    [Required(ErrorMessage = "La Razón Social es requerida")]
-    [StringLength(200, ErrorMessage = "Máximo 200 caracteres")]
+    [Required(ErrorMessage = "Validation_CompanyNameRequired")]
+    [StringLength(200, ErrorMessage = "Validation_MaxLength|{1}")]
     public string CompanyName { get; set; } = "";
     
-    [StringLength(200, ErrorMessage = "Máximo 200 caracteres")]
+    [StringLength(200, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? TradeName { get; set; }
     
-    [StringLength(13, ErrorMessage = "Máximo 13 caracteres")]
+    [StringLength(13, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? CUIT { get; set; }
     
-    [StringLength(300, ErrorMessage = "Máximo 300 caracteres")]
+    [StringLength(300, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? Address { get; set; }
     
-    [StringLength(100, ErrorMessage = "Máximo 100 caracteres")]
+    [StringLength(100, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? City { get; set; }
     
-    [StringLength(100, ErrorMessage = "Máximo 100 caracteres")]
+    [StringLength(100, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? Province { get; set; }
     
-    [StringLength(10, ErrorMessage = "Máximo 10 caracteres")]
+    [StringLength(10, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? PostalCode { get; set; }
     
-    [StringLength(50, ErrorMessage = "Máximo 50 caracteres")]
+    [StringLength(50, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? Phone { get; set; }
     
-    [StringLength(50, ErrorMessage = "Máximo 50 caracteres")]
+    [StringLength(50, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? Mobile { get; set; }
     
-    [StringLength(200, ErrorMessage = "Máximo 200 caracteres")]
-    [EmailAddress(ErrorMessage = "Email inválido")]
+    [StringLength(200, ErrorMessage = "Validation_MaxLength|{1}")]
+    [EmailAddress(ErrorMessage = "Validation_Email")]
     public string? Email { get; set; }
     
     public int? TaxConditionId { get; set; }
@@ -45,12 +45,12 @@ public class UpdateCustomerDto
     
     public int? SalesZoneId { get; set; }
     
-    [Range(0, 100, ErrorMessage = "Debe estar entre 0 y 100")]
+    [Range(0, 100, ErrorMessage = "Validation_Percent")]
     public decimal DiscountPercent { get; set; } = 0;
     
-    [Range(0, double.MaxValue, ErrorMessage = "Debe ser mayor o igual a 0")]
+    [Range(0, double.MaxValue, ErrorMessage = "Validation_NonNegative")]
     public decimal CreditLimit { get; set; } = 0;
     
-    [StringLength(500, ErrorMessage = "Máximo 500 caracteres")]
+    [StringLength(500, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? Notes { get; set; }
 }

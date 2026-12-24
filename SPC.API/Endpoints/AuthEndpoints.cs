@@ -115,8 +115,8 @@ public static class AuthEndpoints
             return Results.Ok(result.TwoFactor);
         }
 
-        var failure = AuthMessages.Describe(result.Failure ?? AuthFailure.InvalidCredentials);
-        return Results.Json(AuthErrorResponses.Of(failure), statusCode: StatusCodes.Status401Unauthorized);
+        var errorDetail = AuthMessages.Describe(result.Failure ?? AuthFailure.InvalidCredentials);
+        return Results.Json(AuthErrorResponses.Of(errorDetail), statusCode: StatusCodes.Status401Unauthorized);
     }
 
     private static IResult ToResult<T>(TwoFactorResult<T> result)

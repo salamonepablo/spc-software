@@ -101,6 +101,8 @@ public class SharedResourceConsistencyTests
             var key = "ApiError_" + code.Replace('.', '_');
             texts.Should().ContainKey(key);
             texts[key].Should().NotBeNullOrWhiteSpace();
+            // Keep in sync with AuthMessages.Describe (SPC.API): these are the only codes whose ErrorDetail carries a
+            // Parameter (minimum length, distinct characters), so only their texts have the {0} placeholder.
             var parameterized = code is AuthErrorCodes.PasswordTooShort or AuthErrorCodes.PasswordRequiresUniqueChars;
             texts[key]!.Contains("{0}").Should().Be(parameterized, "only the parameterized codes take a value ({0})", key);
         }

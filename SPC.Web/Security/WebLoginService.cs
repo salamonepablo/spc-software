@@ -152,7 +152,7 @@ public sealed class WebLoginService(
         var sessionId = NewSessionId();
         await tokenStore.SetAsync(sessionId, new UserSessionTokens(tokens.AccessToken, tokens.AccessTokenExpiresAtUtc, tokens.RefreshToken));
 
-        var pickedLanguage = await SavePickedLanguageAsync(http, tokens);
+        var pickedLanguage = await StorePickedLanguageAsPreferenceAsync(http, tokens);
         var principal = CreatePrincipal(tokens, sessionId);
         await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
             new AuthenticationProperties { IsPersistent = false, AllowRefresh = true });
@@ -187,18 +187,31 @@ public sealed class WebLoginService(
     }
 
     /// <summary>
-    /// A user without a stored preference who just picked a language on the login page (marker cookie of
-    /// <c>POST /language</c>) gets that choice saved as the preference. Returns the picked language only when the API
-    /// could not store it (the culture cookie then keeps it for this browser); null when saved or nothing was picked.
-    /// A culture cookie without the marker was not picked in this browser session and is cleared by the caller.
+    /// Reads the language picked on the login page (marker cookie of <c>POST /language</c>) and deletes the marker, so
+    /// it applies to this sign-in only. Side effect: the response deletes the cookie.
     /// </summary>
-    private async Task<string?> SavePickedLanguageAsync(HttpContext http, AuthTokensDto tokens)
+    private string? TakePickedLanguage(HttpContext http)
     {
         var picked = PickedLanguageCookie.Read(http);
         if (PickedLanguageCookie.IsPresent(http))
         {
             PickedLanguageCookie.Delete(http, Secure(http));
         }
+
+        return picked;
+    }
+
+    /// <summary>
+    /// A user without a stored preference who just picked a language on the login page gets that choice saved as the
+    /// preference. Side effects: consumes the picked-language marker cookie (<see cref="TakePickedLanguage"/>), calls
+    /// the API to store the preference and, when stored, updates <c>tokens.User.PreferredLanguage</c>. Returns the
+    /// picked language only when the API could not store it (the culture cookie then keeps it for this browser); null
+    /// when saved or nothing was picked. A culture cookie without the marker was not picked in this browser session and
+    /// is cleared by the caller.
+    /// </summary>
+    private async Task<string?> StorePickedLanguageAsPreferenceAsync(HttpContext http, AuthTokensDto tokens)
+    {
+        var picked = TakePickedLanguage(http);
 
         if (picked is null || SupportedLanguages.TryNormalize(tokens.User.PreferredLanguage, out _))
         {

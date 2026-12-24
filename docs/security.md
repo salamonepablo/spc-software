@@ -122,6 +122,8 @@ Every error body of these routes keeps its Spanish `error` (and `errors`) text a
 (`parameters[i]` is the number inside a parameterized message such as the minimum length, otherwise `null`). Codes never
 change once released; clients translate by code and fall back to `error` when the code is unknown or missing. An Identity
 error without a specific mapping gets `auth.unknown_error` and a Spanish text, never Identity's English description.
+The original Identity error code of every unmapped error is logged at Warning (`Identity error {IdentityErrorCode} has no
+mapping...`; only the code: not the description, not user input) by the user management service and by the change-password path in `AuthService`, so support can diagnose it.
 The login rate limit (429) has no body; the Web maps it to `auth.too_many_attempts` itself.
 
 | Code | Where (Spanish `error`) |

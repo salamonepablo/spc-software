@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.Extensions.Options;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Security;
 
@@ -63,7 +64,7 @@ internal static class ApiHardening
             app.UseExceptionHandler(errors =>
             {
                 if (enforceTransport) errors.UseHsts();
-                errors.Run(context => Results.Json(new { error = "An unexpected error occurred." },
+                errors.Run(context => Results.Json(new { error = "An unexpected error occurred.", code = BusinessErrorCodes.Unexpected },
                     statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context));
             });
         }

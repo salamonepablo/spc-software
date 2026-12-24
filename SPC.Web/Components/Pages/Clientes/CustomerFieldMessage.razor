@@ -1,12 +1,12 @@
-@* Like ValidationMessage, but the request DTOs carry Spanish messages in their attributes: the known ones are shown
-   in the request language (DtoValidationTexts); any other message is shown as it is. *@
+@* Like ValidationMessage, but the message set in the DTO validation attribute is a resource name (attributes cannot call
+   the localizer): it is shown in the request language (ValidationMessageTexts); any other message is shown as it is. *@
 @typeparam TValue
 @implements IDisposable
 @inject IStringLocalizer<CustomersResource> T
 
 @foreach (var message in CurrentMessages())
 {
-    <div class="validation-message text-danger">@DtoValidationTexts.Translate(T, message)</div>
+    <div class="validation-message text-danger">@ValidationMessageTexts.Translate(T, message)</div>
 }
 
 @code {

@@ -21,17 +21,18 @@
                 aria-pressed="@(isCurrent ? "true" : "false")">@UiCultures.ShortLabel(language)</button>
     }
 </form>
-@if (LanguageReturnUrl.HasFlag(HttpContext))
+@if (LanguageReturnUrl.HasFlag(RequestContext))
 {
     <span class="text-danger small ms-2" role="alert">@L["Language_SaveFailed"]</span>
 }
 
 @code {
+    /// <summary>The request being rendered (cascaded by type; null in an interactive circuit).</summary>
     [CascadingParameter]
-    private HttpContext? HttpContext { get; set; }
+    private HttpContext? RequestContext { get; set; }
 
-    private string ReturnUrl => HttpContext is not null
-        ? LanguageReturnUrl.ForRequest(HttpContext)
+    private string ReturnUrl => RequestContext is not null
+        ? LanguageReturnUrl.ForRequest(RequestContext)
         : LanguageReturnUrl.WithoutFlag("/" + Navigation.ToBaseRelativePath(Navigation.Uri));
 
     private string CurrentLanguage =>

@@ -154,9 +154,10 @@ public sealed class WebDeliveryNotesQuotesLocalizationTests : IDisposable
         var html = await GetHtmlAsync(await SignedInBrowserAsync(), "/quotes", "es-AR");
 
         html.Should().Contain("<title>Presupuestos - SPC</title>").And.Contain(">Presupuestos</h3>").And.Contain("+ Nuevo Presupuesto")
-            .And.Contain("2 presupuestos").And.Contain("placeholder=\"Buscar por numero o cliente...\"").And.Contain(">Desde</span>")
+            .And.Contain("2 presupuestos").And.Contain("placeholder=\"Buscar por número o cliente...\"").And.Contain(">Desde</span>")
             .And.Contain(">Hasta</span>").And.Contain(">Estado</th>").And.Contain(">Acciones</th>")
-            .And.Contain("<td>23/12/2026</td>").And.Contain(">Vigente</span>").And.Contain("1.234,56");
+            .And.Contain("<td>23/12/2026</td>").And.Contain(">Vigente</span>").And.Contain("1.234,56")
+            .And.Contain("Total histórico").And.Contain(">Número</th>").And.NotContain("Total Historico").And.NotContain(">Numero</th>");
     }
 
     [Fact]
@@ -178,7 +179,9 @@ public sealed class WebDeliveryNotesQuotesLocalizationTests : IDisposable
 
         html.Should().Contain("<title>Nuevo Presupuesto - SPC</title>").And.Contain(">Nuevo Presupuesto</h3>").And.Contain(">Cancelar</button>")
             .And.Contain(">Datos del Presupuesto</h5>").And.Contain(">Sucursal</label>").And.Contain(">Descuento General (%)</label>")
-            .And.Contain(">Unidad de Negocio</label>").And.Contain("placeholder=\"Opcional\"").And.Contain("+ Agregar Item")
+            .And.Contain(">Unidad de Negocio</label>").And.Contain("placeholder=\"Opcional\"").And.Contain("+ Agregar ítem").And.NotContain("Agregar Item")
+            .And.Contain("No hay ítems agregados. Haga clic en \"Agregar ítem\" para comenzar.").And.NotContain("No hay items")
+            .And.Contain("saldo en la línea de presupuestos de la cuenta corriente").And.NotContain("linea de Presupuestos")
             .And.Contain(">Totales (IVA Incluido)</h5>").And.Contain("placeholder=\"Notas adicionales (opcional)\"")
             .And.Contain("Guardar Presupuesto");
     }

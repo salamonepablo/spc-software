@@ -84,6 +84,26 @@ The goal is to migrate the legacy architecture to a modern backend while preserv
 
 ---
 
+## Languages
+
+- **Supported:** Spanish (Argentina, `es-AR`, the default) and English (United States, `en-US`).
+- **How the language is chosen:** a user's saved preference (set in "Mi cuenta" or with the `ES | EN` selector at the top
+  right, stored on the user and used on every device) wins; otherwise the browser language (`Accept-Language`: any `en-*`
+  is English, anything else Spanish); otherwise `es-AR`. Dates, numbers and amounts follow the language
+  (`1.234,56` in Spanish, `1,234.56` in English); amounts stay in pesos.
+- **Printed documents are always in Spanish** (delivery notes, payment receipts and any future invoice or credit/debit
+  note), with Argentine number, date and currency formats, whatever the user's language: Ley 24.240 art. 10 requires
+  sale documents to be written in Spanish and ARCA RG 1415 fixes the mandatory legends in Spanish. This is not legal
+  advice: confirm with the company's accountant.
+- **API messages:** the API keeps its Spanish texts and adds a stable `code`; the Web translates by code and falls back
+  to the API text. See [docs/api-errors.md](docs/api-errors.md) and [docs/security.md](docs/security.md#language-i18n).
+- **Adding a language:** add the `.resx` files of every resource group in `SPC.Web/Resources` (for example
+  `SharedResource.fr.resx`, `CustomersResource.fr.resx`, ...) and one entry in `SupportedLanguages.All`
+  (`SPC.Shared/Security/SupportedLanguages.cs`) plus its `Language_<tag>` name in the resources. The selectors, the
+  culture handling and the API validation are built from that list. Printed documents do not change.
+
+---
+
 ## Architecture
 
 The project follows **Clean Architecture principles** with clear separation of concerns.

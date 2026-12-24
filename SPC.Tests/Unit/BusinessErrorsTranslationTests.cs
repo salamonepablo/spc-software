@@ -145,6 +145,30 @@ public class BusinessErrorsTranslationTests
             .Be("The allocated amount (1,234.50) exceeds the document's outstanding balance (100.00)");
     }
 
+    [Theory]
+    [InlineData("99999999999999999999999999999999.99")]
+    [InlineData("-99999999999999999999999999999999.99")]
+    public void Message_AnOutOfRangeAmountParameter_DoesNotThrowAndFallsBackToTheApiText(string amount)
+    {
+        var error = new BusinessApiError("El importe es enorme", BusinessErrorCodes.AllocationExceedsBalance, [amount, "100.00"], []);
+
+        InCulture("en-US", () => BusinessErrorTexts.Message(Localizer(), error, null)).Should().Be("El importe es enorme");
+        InCulture("es-AR", () => BusinessErrorTexts.Message(Localizer(), error, null)).Should().Be("El importe es enorme");
+    }
+
+    [Fact]
+    public void Message_AnOutOfRangeAmountInAListItem_FallsBackToThatItemsApiText()
+    {
+        var error = new BusinessApiError("a; b", BusinessErrorCodes.AllocationInvalid, [],
+        [
+            new BusinessApiErrorItem("a", BusinessErrorCodes.AllocationExceedsBalance, ["99999999999999999999999999999999.99", "100.00"]),
+            new BusinessApiErrorItem("b", BusinessErrorCodes.AllocationExceedsBalance, ["120.00", "100.00"])
+        ]);
+
+        InCulture("en-US", () => BusinessErrorTexts.Message(Localizer(), error, null)).Should()
+            .Be("a; The allocated amount (120.00) exceeds the document's outstanding balance (100.00)");
+    }
+
     [Fact]
     public void Message_WithAListOfCodedErrors_TranslatesEachAndJoinsThemLikeTheApi()
     {

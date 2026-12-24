@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 using SPC.Shared.Security;
 
 namespace SPC.API.Services.Security;
@@ -48,26 +49,51 @@ public static class AuthMessages
     /// <see cref="AuthErrorCodes.Unknown"/> code instead of Identity's English description.
     /// </summary>
     public static IReadOnlyList<ErrorDetail> Describe(IEnumerable<IdentityError> errors, IdentityOptions options) =>
-        errors.Select(error => error.Code switch
+        errors.Select(error => DescribeError(error, options)).ToList();
+
+    /// <summary>
+    /// Like <see cref="Describe(IEnumerable{IdentityError}, IdentityOptions)"/>, and logs at Warning the original
+    /// Identity error code of every error that has no mapping (the generic text hides it from the user, so support
+    /// needs it to diagnose). Only the code is logged: not Identity's description and nothing the user typed.
+    /// </summary>
+    public static IReadOnlyList<ErrorDetail> Describe(IEnumerable<IdentityError> errors, IdentityOptions options, ILogger logger)
+    {
+        var details = new List<ErrorDetail>();
+        foreach (var error in errors)
         {
-            "PasswordMismatch" => new ErrorDetail("La contraseña actual es incorrecta.", AuthErrorCodes.PasswordMismatch),
-            "PasswordTooShort" => new ErrorDetail(
-                $"La contraseña debe tener al menos {options.Password.RequiredLength} caracteres.",
-                AuthErrorCodes.PasswordTooShort, options.Password.RequiredLength),
-            "PasswordRequiresUpper" => new ErrorDetail("La contraseña debe contener al menos una mayúscula.", AuthErrorCodes.PasswordRequiresUpper),
-            "PasswordRequiresLower" => new ErrorDetail("La contraseña debe contener al menos una minúscula.", AuthErrorCodes.PasswordRequiresLower),
-            "PasswordRequiresDigit" => new ErrorDetail("La contraseña debe contener al menos un número.", AuthErrorCodes.PasswordRequiresDigit),
-            "PasswordRequiresNonAlphanumeric" => new ErrorDetail("La contraseña debe contener al menos un símbolo.", AuthErrorCodes.PasswordRequiresNonAlphanumeric),
-            "PasswordRequiresUniqueChars" => new ErrorDetail(
-                $"La contraseña debe tener al menos {options.Password.RequiredUniqueChars} caracteres distintos.",
-                AuthErrorCodes.PasswordRequiresUniqueChars, options.Password.RequiredUniqueChars),
-            "DuplicateUserName" => new ErrorDetail(UserManagementMessages.DuplicateUserName, AuthErrorCodes.DuplicateUserName),
-            "InvalidUserName" => new ErrorDetail("El nombre de usuario no es válido.", AuthErrorCodes.InvalidUserName),
-            "InvalidEmail" => new ErrorDetail("El correo electrónico no es válido.", AuthErrorCodes.InvalidEmail),
-            "DuplicateEmail" => new ErrorDetail("El correo electrónico ya está en uso.", AuthErrorCodes.DuplicateEmail),
-            "ConcurrencyFailure" => new ErrorDetail("Otro usuario modificó el registro. Intente nuevamente.", AuthErrorCodes.ConcurrencyFailure),
-            _ => new ErrorDetail(UnknownError, AuthErrorCodes.Unknown)
-        }).ToList();
+            var detail = DescribeError(error, options);
+            if (detail.Code == AuthErrorCodes.Unknown)
+            {
+                logger.LogWarning("Identity error {IdentityErrorCode} has no mapping and was reported as {AuthErrorCode}",
+                    error.Code, AuthErrorCodes.Unknown);
+            }
+
+            details.Add(detail);
+        }
+
+        return details;
+    }
+
+    private static ErrorDetail DescribeError(IdentityError error, IdentityOptions options) => error.Code switch
+    {
+        "PasswordMismatch" => new ErrorDetail("La contraseña actual es incorrecta.", AuthErrorCodes.PasswordMismatch),
+        "PasswordTooShort" => new ErrorDetail(
+            $"La contraseña debe tener al menos {options.Password.RequiredLength} caracteres.",
+            AuthErrorCodes.PasswordTooShort, options.Password.RequiredLength),
+        "PasswordRequiresUpper" => new ErrorDetail("La contraseña debe contener al menos una mayúscula.", AuthErrorCodes.PasswordRequiresUpper),
+        "PasswordRequiresLower" => new ErrorDetail("La contraseña debe contener al menos una minúscula.", AuthErrorCodes.PasswordRequiresLower),
+        "PasswordRequiresDigit" => new ErrorDetail("La contraseña debe contener al menos un número.", AuthErrorCodes.PasswordRequiresDigit),
+        "PasswordRequiresNonAlphanumeric" => new ErrorDetail("La contraseña debe contener al menos un símbolo.", AuthErrorCodes.PasswordRequiresNonAlphanumeric),
+        "PasswordRequiresUniqueChars" => new ErrorDetail(
+            $"La contraseña debe tener al menos {options.Password.RequiredUniqueChars} caracteres distintos.",
+            AuthErrorCodes.PasswordRequiresUniqueChars, options.Password.RequiredUniqueChars),
+        "DuplicateUserName" => new ErrorDetail(UserManagementMessages.DuplicateUserName, AuthErrorCodes.DuplicateUserName),
+        "InvalidUserName" => new ErrorDetail("El nombre de usuario no es válido.", AuthErrorCodes.InvalidUserName),
+        "InvalidEmail" => new ErrorDetail("El correo electrónico no es válido.", AuthErrorCodes.InvalidEmail),
+        "DuplicateEmail" => new ErrorDetail("El correo electrónico ya está en uso.", AuthErrorCodes.DuplicateEmail),
+        "ConcurrencyFailure" => new ErrorDetail("Otro usuario modificó el registro. Intente nuevamente.", AuthErrorCodes.ConcurrencyFailure),
+        _ => new ErrorDetail(UnknownError, AuthErrorCodes.Unknown)
+    };
 
     /// <summary>
     /// Spanish texts of <see cref="Describe(IEnumerable{IdentityError}, IdentityOptions)"/>.

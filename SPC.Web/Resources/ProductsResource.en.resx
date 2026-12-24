@@ -59,4 +59,5 @@
   <data name="Validation_NonNegative" xml:space="preserve"><value>Must be greater than or equal to 0</value></data>
   <data name="Validation_Percent" xml:space="preserve"><value>Must be between 0 and 100</value></data>
   <data name="Validation_Email" xml:space="preserve"><value>Invalid email</value></data>
+  <data name="Breadcrumb_Label" xml:space="preserve"><value>Breadcrumb</value></data>
 </root>

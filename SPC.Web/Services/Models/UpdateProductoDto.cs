@@ -7,33 +7,33 @@ namespace SPC.Web.Services.Models;
 /// </summary>
 public class UpdateProductDto
 {
-    [Required(ErrorMessage = "El código es requerido")]
-    [StringLength(50, ErrorMessage = "Máximo 50 caracteres")]
+    [Required(ErrorMessage = "Validation_CodeRequired")]
+    [StringLength(50, ErrorMessage = "Validation_MaxLength|{1}")]
     public string Code { get; set; } = "";
     
-    [Required(ErrorMessage = "La descripción es requerida")]
-    [StringLength(300, ErrorMessage = "Máximo 300 caracteres")]
+    [Required(ErrorMessage = "Validation_DescriptionRequired")]
+    [StringLength(300, ErrorMessage = "Validation_MaxLength|{1}")]
     public string Description { get; set; } = "";
     
-    [StringLength(100, ErrorMessage = "Máximo 100 caracteres")]
+    [StringLength(100, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? SupplierCode { get; set; }
     
     public int? CategoryId { get; set; }
     
     public int? UnitOfMeasureId { get; set; }
     
-    [Range(0, double.MaxValue, ErrorMessage = "Debe ser mayor o igual a 0")]
+    [Range(0, double.MaxValue, ErrorMessage = "Validation_NonNegative")]
     public decimal SalePrice { get; set; } = 0;
     
-    [Range(0, double.MaxValue, ErrorMessage = "Debe ser mayor o igual a 0")]
+    [Range(0, double.MaxValue, ErrorMessage = "Validation_NonNegative")]
     public decimal CostPrice { get; set; } = 0;
     
-    [Range(0, 100, ErrorMessage = "Debe estar entre 0 y 100")]
+    [Range(0, 100, ErrorMessage = "Validation_Percent")]
     public decimal VATPercent { get; set; } = 21;
     
-    [Range(0, int.MaxValue, ErrorMessage = "Debe ser mayor o igual a 0")]
+    [Range(0, int.MaxValue, ErrorMessage = "Validation_NonNegative")]
     public int MinimumStock { get; set; } = 0;
     
-    [StringLength(500, ErrorMessage = "Máximo 500 caracteres")]
+    [StringLength(500, ErrorMessage = "Validation_MaxLength|{1}")]
     public string? Notes { get; set; }
 }

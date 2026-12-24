@@ -1,11 +1,13 @@
 extern alias SPCWEB;
 
 using System.Collections;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Reflection;
 using System.Resources;
 using FluentAssertions;
 using CustomersResource = SPCWEB::SPC.Web.CustomersResource;
-using DtoValidationTexts = SPCWEB::SPC.Web.Localization.DtoValidationTexts;
+using ValidationMessageTexts = SPCWEB::SPC.Web.Localization.ValidationMessageTexts;
 using ProductsResource = SPCWEB::SPC.Web.ProductsResource;
 
 namespace SPC.Tests.Unit;
@@ -60,28 +62,33 @@ public class CustomersProductsResourceConsistencyTests
     }
 
     [Theory]
-    [InlineData("Máximo 50 caracteres", "Validation_MaxLength", "50")]
-    [InlineData("Debe ser mayor o igual a 0", "Validation_NonNegative", null)]
-    [InlineData("Debe estar entre 0 y 100", "Validation_Percent", null)]
-    [InlineData("Email inválido", "Validation_Email", null)]
-    [InlineData("La Razón Social es requerida", "Validation_CompanyNameRequired", null)]
-    [InlineData("El código es requerido", "Validation_CodeRequired", null)]
-    [InlineData("La descripción es requerida", "Validation_DescriptionRequired", null)]
-    public void DtoValidationTexts_MapsTheSpanishDtoMessagesToResourceNames(string message, string name, string? argument)
+    [InlineData(typeof(SPCWEB::SPC.Web.Services.Models.CreateCustomerDto), "CustomersResource")]
+    [InlineData(typeof(SPCWEB::SPC.Web.Services.Models.UpdateCustomerDto), "CustomersResource")]
+    [InlineData(typeof(SPCWEB::SPC.Web.Services.Models.CreateProductDto), "ProductsResource")]
+    [InlineData(typeof(SPCWEB::SPC.Web.Services.Models.UpdateProductDto), "ProductsResource")]
+    public void DtoValidationMessages_AreResourceNamesPresentInBothLanguages(Type dto, string group)
     {
-        var mapped = DtoValidationTexts.Find(message);
+        var names = dto.GetProperties()
+            .SelectMany(property => property.GetCustomAttributes<ValidationAttribute>())
+            .Select(attribute => attribute.ErrorMessage)
+            .Where(message => message is not null)
+            .Select(message => ValidationMessageTexts.Find(message!).Name)
+            .Distinct()
+            .ToList();
 
-        mapped.Should().NotBeNull();
-        mapped!.Value.Name.Should().Be(name);
-        mapped.Value.Argument.Should().Be(argument);
-        var known = TextsOf("CustomersResource", CultureInfo.InvariantCulture).Keys
-            .Concat(TextsOf("ProductsResource", CultureInfo.InvariantCulture).Keys);
-        known.Should().Contain(name);
+        names.Should().NotBeEmpty();
+        TextsOf(group, CultureInfo.InvariantCulture).Keys.Should().Contain(names);
+        EnglishTextsOf(group).Keys.Should().Contain(names);
     }
 
-    [Fact]
-    public void DtoValidationTexts_LeavesOtherMessagesAlone()
+    [Theory]
+    [InlineData("Validation_MaxLength|50", "Validation_MaxLength", "50")]
+    [InlineData("Validation_Email", "Validation_Email", null)]
+    public void ValidationMessageTexts_SplitsTheResourceNameFromItsArgument(string message, string name, string? argument)
     {
-        DtoValidationTexts.Find("The field Price must be a number.").Should().BeNull();
+        var found = ValidationMessageTexts.Find(message);
+
+        found.Name.Should().Be(name);
+        found.Argument.Should().Be(argument);
     }
 }

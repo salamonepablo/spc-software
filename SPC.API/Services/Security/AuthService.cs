@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.AspNetCore.Identity;
 using SPC.API.Contracts.Auth;
 using SPC.API.Data.Identity;
@@ -78,6 +80,7 @@ public class AuthService : IAuthService
     private readonly IRefreshTokenStore _refreshTokens;
     private readonly IRememberedDeviceStore _devices;
     private readonly ITwoFactorChallengeStore _challenges;
+    private readonly ILogger<AuthService> _logger;
 
     // Hash of a random secret, computed once with the configured hasher, used to spend comparable hashing work
     // when the user does not exist or is inactive (S2: login must not reveal account existence).
@@ -88,13 +91,15 @@ public class AuthService : IAuthService
         ITokenService tokens,
         IRefreshTokenStore refreshTokens,
         IRememberedDeviceStore devices,
-        ITwoFactorChallengeStore challenges)
+        ITwoFactorChallengeStore challenges,
+        ILogger<AuthService>? logger = null)
     {
         _userManager = userManager;
         _tokens = tokens;
         _refreshTokens = refreshTokens;
         _devices = devices;
         _challenges = challenges;
+        _logger = logger ?? NullLogger<AuthService>.Instance;
     }
 
     public async Task<AuthResult> LoginAsync(LoginRequest request, string? clientIp, CancellationToken cancellationToken = default)
@@ -201,7 +206,7 @@ public class AuthService : IAuthService
         var changed = await _userManager.ChangePasswordAsync(user, request.CurrentPassword ?? string.Empty, request.NewPassword ?? string.Empty);
         if (!changed.Succeeded)
         {
-            var details = AuthMessages.Describe(changed.Errors, _userManager.Options);
+            var details = AuthMessages.Describe(changed.Errors, _userManager.Options, _logger);
             return new PasswordChangeResult(null, details.Select(detail => detail.Text).ToList(), Details: details);
         }
 

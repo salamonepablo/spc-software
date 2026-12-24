@@ -57,8 +57,20 @@ public static partial class BusinessErrorTexts
     public static string Unexpected(IStringLocalizer localizer) =>
         LookupWith(localizer, BusinessErrorCodes.Unexpected, []) ?? "No se pudo completar la operación. Intente nuevamente.";
 
-    private static string? Lookup(IStringLocalizer localizer, string? code, IReadOnlyList<string> parameters) =>
-        LookupWith(localizer, code, parameters.Select(Localized).ToArray());
+    /// <summary>The translated text; null (so the caller shows the API text) when the code is unknown or a parameter cannot be shown.</summary>
+    private static string? Lookup(IStringLocalizer localizer, string? code, IReadOnlyList<string> parameters)
+    {
+        var arguments = new object[parameters.Count];
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            if (!TryLocalize(parameters[index], out arguments[index]))
+            {
+                return null;
+            }
+        }
+
+        return LookupWith(localizer, code, arguments);
+    }
 
     private static string? LookupWith(IStringLocalizer localizer, string? code, object[] arguments)
     {
@@ -75,10 +87,23 @@ public static partial class BusinessErrorTexts
     /// Amounts arrive as culture independent "1234.50" strings; they are shown with the language's number format.
     /// Everything else (ids, names, codes) is shown as sent.
     /// </summary>
-    private static object Localized(string parameter) =>
-        AmountPattern().IsMatch(parameter)
-            ? decimal.Parse(parameter, NumberStyles.Number, CultureInfo.InvariantCulture).ToString("N2", CultureInfo.CurrentCulture)
-            : parameter;
+    private static bool TryLocalize(string parameter, out object argument)
+    {
+        argument = parameter;
+        if (!AmountPattern().IsMatch(parameter))
+        {
+            return true;
+        }
+
+        // An amount beyond decimal range is not a real amount: the caller falls back to the API text.
+        if (!decimal.TryParse(parameter, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount))
+        {
+            return false;
+        }
+
+        argument = amount.ToString("N2", CultureInfo.CurrentCulture);
+        return true;
+    }
 
     [GeneratedRegex(@"^-?\d+\.\d{2}$")]
     private static partial Regex AmountPattern();

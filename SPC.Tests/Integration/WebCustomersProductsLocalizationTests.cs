@@ -147,6 +147,24 @@ public sealed class WebCustomersProductsLocalizationTests : IDisposable
         html.Should().Contain(expected);
     }
 
+    [Theory]
+    [InlineData("/clientes/nuevo", "es-AR", "Ruta de navegación")]
+    [InlineData("/clientes/nuevo", "en-US", "Breadcrumb")]
+    [InlineData("/clientes/editar/5", "es-AR", "Ruta de navegación")]
+    [InlineData("/clientes/editar/5", "en-US", "Breadcrumb")]
+    [InlineData("/productos/nuevo", "es-AR", "Ruta de navegación")]
+    [InlineData("/productos/nuevo", "en-US", "Breadcrumb")]
+    [InlineData("/productos/editar/7", "es-AR", "Ruta de navegación")]
+    [InlineData("/productos/editar/7", "en-US", "Breadcrumb")]
+    public async Task Forms_LabelTheBreadcrumbNavigationInTheRequestLanguage(string path, string language, string label)
+    {
+        var browser = await SignedInBrowserAsync();
+
+        var html = await GetHtmlAsync(browser, path, language);
+
+        html.Should().Contain($"<nav aria-label=\"{label}\">").And.NotContain("aria-label=\"breadcrumb\"");
+    }
+
     // ---- Products ----
 
     [Fact]

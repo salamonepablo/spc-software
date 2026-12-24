@@ -51,7 +51,7 @@
             <thead><tr><th>@T["Date"]</th><th>@T["List_Receipt"]</th><th>@T["Branch"]</th><th>@T["Customer"]</th><th>@T["Line"]</th><th>@T["Status"]</th><th class="text-end">@T["Total"]</th><th></th></tr></thead>
             <tbody>@foreach (var payment in result.Items)
             {
-                <tr><td>@payment.PaymentDate.ToString("d")</td><td>@payment.PaymentNumber</td><td>@payment.BranchName</td><td>@payment.CustomerName</td><td>@(payment.AppliesTo == "Billing" ? T["Line_Billing"] : T["Line_Budget"])</td><td>@(payment.IsVoided ? T["State_Voided"] : T["State_Active"])</td><td class="text-end">@payment.TotalAmount.ToString("C2")</td><td><a href="@DetailUrl(payment)">@T["List_ViewPrint"]</a></td></tr>
+                <tr><td>@payment.PaymentDate.ToString("d")</td><td>@payment.PaymentNumber</td><td>@payment.BranchName</td><td>@payment.CustomerName</td><td>@PaymentLineLabel.Of(T, payment.AppliesTo)</td><td>@(payment.IsVoided ? T["State_Voided"] : T["State_Active"])</td><td class="text-end">@payment.TotalAmount.ToString("C2")</td><td><a href="@DetailUrl(payment)">@T["List_ViewPrint"]</a></td></tr>
             }</tbody>
         </table></div>
         <div class="d-flex justify-content-between align-items-center"><span>@T["List_Count", result.TotalCount]</span><div class="btn-group"><button class="btn btn-outline-secondary" disabled="@(currentPage <= 1)" @onclick="PreviousAsync">@T["Previous"]</button><span class="btn btn-light">@T["Page", currentPage]</span><button class="btn btn-outline-secondary" disabled="@(currentPage * result.PageSize >= result.TotalCount)" @onclick="NextAsync">@T["Next"]</button></div></div>

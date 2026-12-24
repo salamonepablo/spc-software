@@ -19,7 +19,8 @@ Status codes, field names and Spanish texts are unchanged: the change is purely 
   `errorParameters`, parallel to `errors`. With one error `code`/`parameters` are that error's; with several, `code` is
   `payments.allocation_invalid` and `error` joins the texts with `; `.
 - Any other exception without a code is answered with `business.unexpected` and its message untouched. The generic
-  500 handler of `SPC.API/Security/ApiHardening.cs` (`An unexpected error occurred.`) does not add a code yet.
+  500 handler of `SPC.API/Security/ApiHardening.cs` answers `{"error":"An unexpected error occurred.","code":"business.unexpected"}`
+  (the same status and `error` text as before, plus the code).
 - The current account guardrails keep the codes they always had (`INVALID_RANGE` in the rejected range response's `code`,
   `LARGE_RESULT` in `warningCode`).
 
