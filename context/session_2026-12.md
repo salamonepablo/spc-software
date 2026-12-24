@@ -57,3 +57,11 @@
 - **Tests added/updated:** localization, resource parity, password fields, API error codes; suite 1169 passed / 6 skipped / 0 failed.
 - **Validation:** native reviews approved for T1, T2, T3 (advisories folded into later tasks); browser checks for T1-T3 and T2b done; T4-T6 browser check pending.
 - **Follow-ups:** T7, T8, T9 in the tracker; Gentle Shell Agents panel bug reported on issue #1446 (comment added).
+
+### 2026-12-24 — Multi-language UI completed (T7, T7b, T8, T9)
+
+- **Scope:** payments, current account, stock and users screens; business API error codes translated by the Web; printed documents pinned to es-AR; review follow-ups and README "Languages".
+- **Architectural impact:** coded business exceptions in `SPC.Shared/Errors` (framework-free, subclass existing exceptions); additive `code`/`parameters` on business error responses and the 500 handler; per-group resources for every screen group.
+- **Tests:** suite 1312 passed / 6 skipped / 0 failed.
+- **Validation:** native reviews per commit (the full range exceeded the review context budget, so commits were split); browser verification of every screen in es-AR and en-US.
+- **Follow-ups:** see `docs/backlog.md` (D2 document type descriptions, AuthService logger, customer field messages, Home accent, flaky LocalDB test).

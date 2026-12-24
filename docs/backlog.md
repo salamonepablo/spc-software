@@ -22,3 +22,5 @@ Planned work not yet started. Each item becomes an ODD feature document under `o
 - Runtime-test the remaining grants (invoices, credit/debit notes, quotes, payments, delivery notes, stock) on a
   replica before deploying.
 - i18n review follow-ups (odd/tasks/i18n.md L21): make the `AuthService` logger required and test the unmapped-Identity Warning at the change-password and user-management call sites; comment the `Validation_MaxLength|{1}` convention on the DTOs.
+- i18n D2 (odd/tasks/i18n.md L22): document type descriptions from the API ("Factura A 0002-…", "Presupuesto 142303", current account "PG Pago") stay Spanish in English mode; add a stable document type code to those responses and translate it in the Web.
+- Customer form: postal code and credit limit show a red border without a validation message (pre-existing); Home title "Sistema de Gestion" lacks the accent.
