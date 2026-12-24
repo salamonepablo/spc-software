@@ -56,3 +56,10 @@ query names come from `docs/doc_DB_SPC_SI_Tables.txt` and `docs/doc_DB_SPC_SI_Qu
 - The legacy ARCA mechanism (`ActualizarCAE`, `FEAFIP.cache`, "SIN ARCA" mode in `FormFactura.frm`) was not traced to the service call.
 - Whether SPC 2.0 issues CAE some other way (no WSFE client found in `SPC.API`).
 - Price lists, `RemitoTemp` ↔ `CasualDeliveryNote` mapping, cash/banks, extra modules in `SPC-Retail`/`SPC-Minimal`, whether invoice modification is a deliberate rule, and how backups are done.
+
+## Agreed order (2026-12-24)
+
+1. Printing invoices, credit/debit notes and quotes.
+2. Stock movements and consignments.
+3. Suppliers, purchases and payment orders.
+4. ARCA electronic invoicing (CAE).
