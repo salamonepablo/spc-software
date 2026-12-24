@@ -3,22 +3,23 @@
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @inject IApiService Api
+@inject IStringLocalizer<StockResource> T
 @rendermode InteractiveServer
 
 <PageTitle>Stock - SPC</PageTitle>
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Consulta de Stock</h3>
+        <h3 class="mb-0">@T["Heading"]</h3>
         <div>
             <button class="btn @(soloMinimos ? "btn-warning" : "btn-outline-warning")" @onclick="ToggleBajoMinimo">
                 @if (soloMinimos)
                 {
-                    <span>Ver Todos</span>
+                    <span>@T["ShowAll"]</span>
                 }
                 else
                 {
-                    <span>Solo Bajo Minimo</span>
+                    <span>@T["OnlyBelowMinimum"]</span>
                 }
             </button>
         </div>
@@ -31,17 +32,17 @@
                     <div class="input-group">
                         <input type="text" 
                                class="form-control" 
-                               placeholder="Buscar por Code o Description..."
+                               placeholder="@T["SearchPlaceholder"]"
                                @bind="searchTerm"
                                @bind:event="oninput"
                                @onkeyup="HandleSearchKeyUp" />
                         <button class="btn btn-outline-secondary" type="button" @onclick="Search">
-                            Buscar
+                            @T["Search"]
                         </button>
                         @if (!string.IsNullOrEmpty(searchTerm))
                         {
                             <button class="btn btn-outline-secondary" type="button" @onclick="ClearSearch">
-                                Limpiar
+                                @T["Clear"]
                             </button>
                         }
                     </div>
@@ -49,11 +50,11 @@
                 <div class="col-md-6 text-end">
                     @if (stock != null)
                     {
-                        <span class="text-muted">@stock.Count producto(s)</span>
+                        <span class="text-muted">@T["Count", stock.Count]</span>
                         @if (stock.Any())
                         {
                             <span class="ms-3 text-muted">
-                                Valor total: <strong class="text-success">@stock.Sum(s => s.ValorStock).ToString("C2")</strong>
+                                @T["TotalValue"] <strong class="text-success">@stock.Sum(s => s.ValorStock).ToString("C2")</strong>
                             </span>
                         }
                     }
@@ -64,22 +65,22 @@
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando stock..." />
+        <LoadingSpinner Message="@T["Loading"]" />
     }
     else if (stock == null || stock.Count == 0)
     {
         <div class="alert alert-info">
             @if (soloMinimos)
             {
-                <span>No hay productos con stock bajo minimo.</span>
+                <span>@T["EmptyBelowMinimum"]</span>
             }
             else if (!string.IsNullOrEmpty(searchTerm))
             {
-                <span>No se encontraron productos con el termino "@searchTerm"</span>
+                <span>@T["EmptySearch", searchTerm]</span>
             }
             else
             {
-                <span>No hay stock registrado.</span>
+                <span>@T["EmptyAll"]</span>
             }
         </div>
     }
@@ -91,14 +92,14 @@
                     <table class="table table-striped table-hover mb-0">
                         <thead class="table-dark">
                             <tr>
-                                <th>Code</th>
-                                <th>Description</th>
-                                <th>Category</th>
-                                <th class="text-end">Stock</th>
-                                <th class="text-end">Minimo</th>
-                                <th class="text-end">Precio</th>
-                                <th class="text-end">Valor</th>
-                                <th>Estado</th>
+                                <th>@T["Code"]</th>
+                                <th>@T["Description"]</th>
+                                <th>@T["Category"]</th>
+                                <th class="text-end">@T["Stock"]</th>
+                                <th class="text-end">@T["Minimum"]</th>
+                                <th class="text-end">@T["Price"]</th>
+                                <th class="text-end">@T["Value"]</th>
+                                <th>@T["Status"]</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -121,7 +122,7 @@
                                     <td>
                                         @if (item.BajoMinimo)
                                         {
-                                            <span class="badge bg-danger">Bajo Minimo</span>
+                                            <span class="badge bg-danger">@T["BelowMinimum"]</span>
                                         }
                                         else
                                         {
@@ -133,7 +134,7 @@
                         </tbody>
                         <tfoot class="table-light">
                             <tr>
-                                <td colspan="3"><strong>TOTALES</strong></td>
+                                <td colspan="3"><strong>@T["Totals"]</strong></td>
                                 <td class="text-end"><strong>@stock.Sum(s => s.StockTotal).ToString("N0")</strong></td>
                                 <td></td>
                                 <td></td>

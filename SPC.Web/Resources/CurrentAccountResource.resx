@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Cuenta corriente</value></data>
+  <data name="SelectCustomer" xml:space="preserve"><value>Seleccionar cliente</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Buscar por código o razón social...</value></data>
+  <data name="Cuit" xml:space="preserve"><value>CUIT: {0}</value></data>
+  <data name="Loading" xml:space="preserve"><value>Cargando cuenta corriente...</value></data>
+  <data name="SelectPrompt" xml:space="preserve"><value>Seleccione un cliente para ver su cuenta corriente.</value></data>
+  <data name="NoAccountMovements" xml:space="preserve"><value>El cliente no tiene movimientos en su cuenta corriente.</value></data>
+  <data name="Billing" xml:space="preserve"><value>Facturación (L1)</value></data>
+  <data name="Quotes" xml:space="preserve"><value>Presupuestos (L2)</value></data>
+  <data name="TotalBalance" xml:space="preserve"><value>Saldo total</value></data>
+  <data name="From" xml:space="preserve"><value>Desde</value></data>
+  <data name="To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="Line" xml:space="preserve"><value>Línea</value></data>
+  <data name="AllLines" xml:space="preserve"><value>Todas</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Hint_Before" xml:space="preserve"><value>Ajuste los filtros y haga clic en </value></data>
+  <data name="Hint_After" xml:space="preserve"><value> para cargar movimientos.</value></data>
+  <data name="TooBroad" xml:space="preserve"><value>Búsqueda demasiado amplia.</value></data>
+  <data name="TooBroadDefault" xml:space="preserve"><value>Ajuste el rango de fechas y vuelva a intentar.</value></data>
+  <data name="NoMovements" xml:space="preserve"><value>No se encontraron movimientos con los filtros seleccionados.</value></data>
+  <data name="Movements" xml:space="preserve"><value>Movimientos</value></data>
+  <data name="Records" xml:space="preserve"><value>{0} registros</value></data>
+  <data name="InitialBalance" xml:space="preserve"><value>Saldo inicial del período:</value></data>
+  <data name="FinalBalance" xml:space="preserve"><value>Saldo final del período:</value></data>
+  <data name="Total" xml:space="preserve"><value>Total:</value></data>
+  <data name="Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="DocumentType" xml:space="preserve"><value>Tipo doc.</value></data>
+  <data name="DocumentNumber" xml:space="preserve"><value>Nro. doc.</value></data>
+  <data name="AmountL1" xml:space="preserve"><value>Importe L1</value></data>
+  <data name="AmountL2" xml:space="preserve"><value>Importe L2</value></data>
+  <data name="RunningBalance" xml:space="preserve"><value>Saldo parcial</value></data>
+  <data name="Notes" xml:space="preserve"><value>Obs.</value></data>
+  <data name="OpenDocument" xml:space="preserve"><value>Ver documento en nueva pestaña</value></data>
+  <data name="NoNavigationData" xml:space="preserve"><value>No hay metadata de navegación para este movimiento</value></data>
+</root>

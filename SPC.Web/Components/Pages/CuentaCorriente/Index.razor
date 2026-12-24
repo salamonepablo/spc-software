@@ -4,13 +4,14 @@
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @inject IApiService Api
+@inject IStringLocalizer<CurrentAccountResource> T
 @rendermode InteractiveServer
 
-<PageTitle>Cuenta Corriente - SPC</PageTitle>
+<PageTitle>@T["Title"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Cuenta Corriente</h3>
+        <h3 class="mb-0">@T["Title"]</h3>
     </div>
 
     @* Customer selector *@
@@ -18,12 +19,12 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-6">
-                    <label class="form-label">Seleccionar Cliente</label>
+                    <label class="form-label">@T["SelectCustomer"]</label>
                     <TypeaheadInput TItem="CustomerDto"
                                     SearchAsync="SearchCustomers"
                                     DisplaySelector="@(c => $"{c.Id} - {c.CompanyName}")"
                                     OnSelected="HandleCustomerSelected"
-                                    Placeholder="Buscar por codigo o razon social..."
+                                    Placeholder="@T["SearchPlaceholder"]"
                                     MinLength="1" />
                 </div>
                 @if (selectedCustomer != null)
@@ -33,7 +34,7 @@
                             <strong>@selectedCustomer.CompanyName</strong>
                             @if (!string.IsNullOrEmpty(selectedCustomer.CUIT))
                             {
-                                <span class="text-muted ms-2">CUIT: @selectedCustomer.CUIT</span>
+                                <span class="text-muted ms-2">@T["Cuit", selectedCustomer.CUIT]</span>
                             }
                         </div>
                     </div>
@@ -44,18 +45,18 @@
 
     @if (loading)
     {
-        <LoadingSpinner Message="Cargando cuenta corriente..." />
+        <LoadingSpinner Message="@T["Loading"]" />
     }
     else if (selectedCustomer == null)
     {
         <div class="alert alert-info">
-            Seleccione un cliente para ver su cuenta corriente.
+            @T["SelectPrompt"]
         </div>
     }
     else if (account == null)
     {
         <div class="alert alert-warning">
-            El cliente no tiene movimientos en su cuenta corriente.
+            @T["NoAccountMovements"]
         </div>
     }
     else
@@ -66,7 +67,7 @@
                 <div class="card card-balance border-0 shadow-sm">
                     <div class="card-body py-2 px-3">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="text-muted small">Facturación (L1)</span>
+                            <span class="text-muted small">@T["Billing"]</span>
                             <span class="fw-bold @(account.BillingBalance >= 0 ? "text-success" : "text-danger")">
                                 @account.BillingBalance.ToString("C2")
                             </span>
@@ -78,7 +79,7 @@
                 <div class="card card-balance border-0 shadow-sm">
                     <div class="card-body py-2 px-3">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="text-muted small">Presupuestos (L2)</span>
+                            <span class="text-muted small">@T["Quotes"]</span>
                             <span class="fw-bold @(account.BudgetBalance >= 0 ? "text-info" : "text-warning")">
                                 @account.BudgetBalance.ToString("C2")
                             </span>
@@ -90,7 +91,7 @@
                 <div class="card card-balance border-0 shadow-sm bg-light">
                     <div class="card-body py-2 px-3">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="text-muted small">Saldo Total</span>
+                            <span class="text-muted small">@T["TotalBalance"]</span>
                             <span class="fw-bold fs-6 @(account.TotalBalance >= 0 ? "text-primary" : "text-danger")">
                                 @account.TotalBalance.ToString("C2")
                             </span>
@@ -105,24 +106,24 @@
             <div class="card-body py-2">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-3">
-                        <label class="form-label small mb-1">Desde</label>
+                        <label class="form-label small mb-1">@T["From"]</label>
                         <input type="date" class="form-control form-control-sm" @bind="dateFrom" />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small mb-1">Hasta</label>
+                        <label class="form-label small mb-1">@T["To"]</label>
                         <input type="date" class="form-control form-control-sm" @bind="dateTo" />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small mb-1">Línea</label>
+                        <label class="form-label small mb-1">@T["Line"]</label>
                         <select class="form-select form-select-sm" @bind="lineFilter">
-                            <option value="">Todas</option>
-                            <option value="1">Facturación (L1)</option>
-                            <option value="2">Presupuestos (L2)</option>
+                            <option value="">@T["AllLines"]</option>
+                            <option value="1">@T["Billing"]</option>
+                            <option value="2">@T["Quotes"]</option>
                         </select>
                     </div>
                     <div class="col-md-3">
                         <button class="btn btn-primary btn-sm w-100" @onclick="SearchMovements">
-                            Buscar
+                            @T["Search"]
                         </button>
                     </div>
                 </div>
@@ -133,20 +134,20 @@
         @if (movements == null)
         {
             <div class="alert alert-info">
-                Ajuste los filtros y haga clic en <strong>Buscar</strong> para cargar movimientos.
+                @T["Hint_Before"]<strong>@T["Search"]</strong>@T["Hint_After"]
             </div>
         }
         else if (movements.GuardrailMode == "rejected")
         {
             <div class="alert alert-warning">
-                <strong>Búsqueda demasiado amplia.</strong>
-                @(movements.WarningMessage ?? "Ajuste el rango de fechas y vuelva a intentar.")
+                <strong>@T["TooBroad"]</strong>
+                @(movements.WarningMessage ?? T["TooBroadDefault"].Value)
             </div>
         }
         else if (movements.Movements.Count == 0)
         {
             <div class="alert alert-info">
-                No se encontraron movimientos con los filtros seleccionados.
+                @T["NoMovements"]
             </div>
         }
         else
@@ -160,18 +161,18 @@
 
             <div class="card border-0 shadow-sm">
                 <div class="card-header py-2 d-flex justify-content-between align-items-center bg-light">
-                    <span class="small fw-semibold">Movimientos</span>
-                    <span class="text-muted small">@movements.TotalCount registros</span>
+                    <span class="small fw-semibold">@T["Movements"]</span>
+                    <span class="text-muted small">@T["Records", movements.TotalCount]</span>
                 </div>
 
                 @* Initial balance row (saldos al inicio del período) *@
                 <div class="bg-light border-bottom px-3 py-2">
                     <div class="row small">
-                        <div class="col text-muted">Saldo Inicial del Período:</div>
+                        <div class="col text-muted">@T["InitialBalance"]</div>
                         <div class="col-auto text-end">
                             <span class="me-3">L1: <strong>@movements.InitialBillingBalance.ToString("N2")</strong></span>
                             <span class="me-3">L2: <strong>@movements.InitialBudgetBalance.ToString("N2")</strong></span>
-                            <span>Total: <strong class="text-primary">@movements.InitialTotalBalance.ToString("N2")</strong></span>
+                            <span>@T["Total"] <strong class="text-primary">@movements.InitialTotalBalance.ToString("N2")</strong></span>
                         </div>
                     </div>
                 </div>
@@ -181,20 +182,20 @@
                         <table class="table table-sm table-striped table-hover mb-0 small align-middle">
                             <thead class="table-secondary">
                                 <tr>
-                                    <th class="py-2 text-nowrap">Fecha</th>
-                                    <th class="py-2 text-nowrap">Tipo Doc.</th>
-                                    <th class="py-2 text-nowrap">Nro. Doc.</th>
-                                    <th class="py-2 text-end text-nowrap">Importe L1</th>
-                                    <th class="py-2 text-end text-nowrap">Importe L2</th>
-                                    <th class="py-2 text-end text-nowrap">Saldo Parcial</th>
-                                    <th class="py-2">OBS</th>
+                                    <th class="py-2 text-nowrap">@T["Date"]</th>
+                                    <th class="py-2 text-nowrap">@T["DocumentType"]</th>
+                                    <th class="py-2 text-nowrap">@T["DocumentNumber"]</th>
+                                    <th class="py-2 text-end text-nowrap">@T["AmountL1"]</th>
+                                    <th class="py-2 text-end text-nowrap">@T["AmountL2"]</th>
+                                    <th class="py-2 text-end text-nowrap">@T["RunningBalance"]</th>
+                                    <th class="py-2">@T["Notes"]</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var mov in movements.Movements)
                                 {
                                     <tr>
-                                        <td class="py-1 text-nowrap">@mov.MovementDate.ToString("dd/MM/yyyy")</td>
+                                        <td class="py-1 text-nowrap">@mov.MovementDate.ToString("d")</td>
                                         <td class="py-1">
                                             <div class="d-inline-flex align-items-center gap-1">
                                                 <span class="badge badge-sm @GetDocumentTypeBadgeClass(mov.DocumentTypeShortCode)"
@@ -214,7 +215,7 @@
                                                    href="@mov.Navigation!.TargetRoute"
                                                    target="_blank"
                                                    rel="noopener noreferrer"
-                                                   title="Ver documento en nueva pestaña">
+                                                   title="@T["OpenDocument"]">
                                                     <code class="small">@mov.DocumentNumber</code>
                                                 </a>
                                             }
@@ -260,11 +261,11 @@
                 @* Final balance row (saldos al final del período) *@
                 <div class="bg-light border-top px-3 py-2">
                     <div class="row small">
-                        <div class="col text-muted">Saldo Final del Período:</div>
+                        <div class="col text-muted">@T["FinalBalance"]</div>
                         <div class="col-auto text-end">
                             <span class="me-3">L1: <strong>@movements.FinalBillingBalance.ToString("N2")</strong></span>
                             <span class="me-3">L2: <strong>@movements.FinalBudgetBalance.ToString("N2")</strong></span>
-                            <span>Total: <strong class="text-primary">@movements.FinalTotalBalance.ToString("N2")</strong></span>
+                            <span>@T["Total"] <strong class="text-primary">@movements.FinalTotalBalance.ToString("N2")</strong></span>
                         </div>
                     </div>
                 </div>
@@ -353,13 +354,13 @@
             && !string.IsNullOrWhiteSpace(movement.Navigation.TargetRoute);
     }
 
-    private static string GetUnavailableDocumentHint(CurrentAccountMovementDto movement)
+    private string GetUnavailableDocumentHint(CurrentAccountMovementDto movement)
     {
         if (!string.IsNullOrWhiteSpace(movement.Navigation?.DisabledReason))
         {
             return movement.Navigation!.DisabledReason!;
         }
 
-        return "No hay metadata de navegacion para este movimiento";
+        return T["NoNavigationData"];
     }
 }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Heading" xml:space="preserve"><value>Stock inquiry</value></data>
+  <data name="ShowAll" xml:space="preserve"><value>Show all</value></data>
+  <data name="OnlyBelowMinimum" xml:space="preserve"><value>Below minimum only</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search by code or description...</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Count" xml:space="preserve"><value>{0} product(s)</value></data>
+  <data name="TotalValue" xml:space="preserve"><value>Total value:</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading stock...</value></data>
+  <data name="EmptyBelowMinimum" xml:space="preserve"><value>There are no products below the minimum stock.</value></data>
+  <data name="EmptySearch" xml:space="preserve"><value>No products found for the term "{0}"</value></data>
+  <data name="EmptyAll" xml:space="preserve"><value>No stock recorded.</value></data>
+  <data name="Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Stock" xml:space="preserve"><value>Stock</value></data>
+  <data name="Minimum" xml:space="preserve"><value>Minimum</value></data>
+  <data name="Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="BelowMinimum" xml:space="preserve"><value>Below minimum</value></data>
+  <data name="Totals" xml:space="preserve"><value>TOTALS</value></data>
+</root>
