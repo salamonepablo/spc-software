@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DocType_invoice" xml:space="preserve"><value>Factura</value></data>
+  <data name="DocType_debit_note" xml:space="preserve"><value>Nota de Débito</value></data>
+  <data name="DocType_credit_note" xml:space="preserve"><value>Nota de Crédito</value></data>
+  <data name="DocType_quote" xml:space="preserve"><value>Presupuesto</value></data>
+  <data name="DocType_internal_debit_note" xml:space="preserve"><value>NDI</value></data>
+  <data name="DocType_delivery_note" xml:space="preserve"><value>Remito</value></data>
+  <data name="DocType_payment" xml:space="preserve"><value>Pago</value></data>
+  <data name="Movement_FA" xml:space="preserve"><value>Factura A</value></data>
+  <data name="Movement_FB" xml:space="preserve"><value>Factura B</value></data>
+  <data name="Movement_NCA" xml:space="preserve"><value>Nota de Crédito A</value></data>
+  <data name="Movement_NCB" xml:space="preserve"><value>Nota de Crédito B</value></data>
+  <data name="Movement_NDA" xml:space="preserve"><value>Nota de Débito A</value></data>
+  <data name="Movement_NDB" xml:space="preserve"><value>Nota de Débito B</value></data>
+  <data name="Movement_PR" xml:space="preserve"><value>Presupuesto</value></data>
+  <data name="Movement_PG" xml:space="preserve"><value>Pago</value></data>
+  <data name="Movement_SI" xml:space="preserve"><value>Saldo inicial</value></data>
+  <data name="Movement_OT" xml:space="preserve"><value>Otros</value></data>
+</root>

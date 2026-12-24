@@ -1,5 +1,6 @@
 using System.Resources;
 using Microsoft.Extensions.Localization;
+using SPC.Web.Localization;
 using SPC.Web.Services.Models;
 
 namespace SPC.Web.Components.Payments;
@@ -41,6 +42,14 @@ public sealed class AllocationPickerState
     public bool HasSelection => rows.Any(row => row.IsSelected);
     public IReadOnlyList<string> Errors => Validate();
     public bool IsValid => Errors.Count == 0;
+
+    /// <summary>
+    /// Name of the document in the user's language (from its type code and parts), or the API description when the code
+    /// is unknown. A state without localizer names documents in the default (Spanish) language.
+    /// </summary>
+    public string Describe(ReceivableDocumentDto document) => DocumentTypeTexts.Describe(
+        document.DocumentTypeCode, document.DocumentLetter, document.PointOfSale, document.Number, document.Description,
+        localizer is null ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.CurrentUICulture);
 
     public void SetAvailableAmount(decimal amount) => AvailableAmount = amount;
 
@@ -107,7 +116,7 @@ public sealed class AllocationPickerState
         var errors = new List<string>();
         foreach (var row in rows.Where(row => row.IsSelected))
         {
-            var description = row.Document.Description;
+            var description = Describe(row.Document);
             if (row.Amount <= 0)
                 errors.Add(PaymentTexts.Get(localizer, "Alloc_Error_AmountPositive", description));
             else if (decimal.Round(row.Amount, 2) != row.Amount)

@@ -47,8 +47,8 @@
                         {
                             var inputId = $"allocation-{row.Document.DocumentKind}-{row.Document.DocumentId}";
                             <tr @key="inputId">
-                                <td><input class="form-check-input" type="checkbox" aria-label="@T["Alloc_Select", row.Document.Description]" checked="@row.IsSelected" disabled="@Disabled" @onchange="e => OnSelectedChanged(row, e)" /></td>
-                                <td>@row.Document.Description</td>
+                                <td><input class="form-check-input" type="checkbox" aria-label="@T["Alloc_Select", State.Describe(row.Document)]" checked="@row.IsSelected" disabled="@Disabled" @onchange="e => OnSelectedChanged(row, e)" /></td>
+                                <td>@State.Describe(row.Document)</td>
                                 <td>@row.Document.Date.ToString("d")</td>
                                 <td class="text-end text-nowrap">@row.Document.Total.ToString("C2")</td>
                                 <td class="text-end text-nowrap">@row.Document.Outstanding.ToString("C2")</td>

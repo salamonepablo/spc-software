@@ -3,6 +3,7 @@ using SPC.API.Contracts.Payments;
 using SPC.API.Data;
 using SPC.Shared.Models;
 using SPC.Shared.Errors;
+using SPC.Shared.Settlement;
 
 namespace SPC.API.Services;
 
@@ -117,21 +118,31 @@ public class PaymentQueryService : IPaymentQueryService
     {
         var allocatedAmount = payment.Allocations.Where(allocation => !allocation.IsReversed).Sum(allocation => allocation.Amount);
         var response = MapHeaderAndDetails(payment);
-        response.Allocations = payment.Allocations.OrderBy(allocation => allocation.Id).Select(allocation => new PaymentAllocationResponse
+        response.Allocations = payment.Allocations.OrderBy(allocation => allocation.Id).Select(allocation => ToAllocationResponse(allocation)).ToList();
+        response.AllocatedAmount = allocatedAmount;
+        response.UnallocatedAmount = payment.IsVoided ? 0m : payment.TotalAmount - allocatedAmount;
+        return response;
+    }
+
+    private static PaymentAllocationResponse ToAllocationResponse(PaymentAllocation allocation)
+    {
+        var parts = ReceivableDocumentParts.For(allocation);
+        return new PaymentAllocationResponse
         {
             Id = allocation.Id,
             DocumentKind = allocation.DocumentKind.ToString(),
             DocumentId = allocation.DocumentId,
             DocumentDescription = ReceivableDocumentFormat.For(allocation),
+            DocumentTypeCode = parts?.TypeCode ?? "",
+            DocumentLetter = parts?.Letter,
+            PointOfSale = parts?.PointOfSale,
+            Number = parts?.Number ?? 0,
             Amount = allocation.Amount,
             AllocatedAt = allocation.AllocatedAt,
             IsReversed = allocation.IsReversed,
             ReversedAt = allocation.ReversedAt,
             ReversalReason = allocation.ReversalReason
-        }).ToList();
-        response.AllocatedAmount = allocatedAmount;
-        response.UnallocatedAmount = payment.IsVoided ? 0m : payment.TotalAmount - allocatedAmount;
-        return response;
+        };
     }
 
     private static PaymentDetailResponse MapHeaderAndDetails(Payment payment) => new()

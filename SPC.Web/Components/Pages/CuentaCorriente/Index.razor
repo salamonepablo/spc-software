@@ -201,12 +201,12 @@
                                         <td class="py-1">
                                             <div class="d-inline-flex align-items-center gap-1">
                                                 <span class="badge badge-sm @GetDocumentTypeBadgeClass(mov.DocumentTypeShortCode)"
-                                                      title="@(mov.DocumentTypeTooltip ?? mov.DocumentTypeLabel)">
+                                                      title="@(DocumentTypeTexts.MovementLabel(mov.DocumentTypeShortCode, mov.DocumentTypeTooltip ?? mov.DocumentTypeLabel))">
                                                     @mov.DocumentTypeShortCode
                                                 </span>
-                                                @if (!string.IsNullOrWhiteSpace(mov.DocumentTypeLabel))
+                                                @if (DocumentTypeTexts.MovementLabel(mov.DocumentTypeShortCode, mov.DocumentTypeLabel) is { Length: > 0 } movementLabel)
                                                 {
-                                                    <span class="text-muted small">@mov.DocumentTypeLabel</span>
+                                                    <span class="text-muted small">@movementLabel</span>
                                                 }
                                             </div>
                                         </td>

@@ -29,6 +29,19 @@ public class PaymentAllocationResponse
     public string DocumentKind { get; set; } = "";
     public int DocumentId { get; set; }
     public string DocumentDescription { get; set; } = "";
+
+    /// <summary>Stable document type code (invoice, debit_note, quote, internal_debit_note); empty when the document is unknown.</summary>
+    public string DocumentTypeCode { get; set; } = "";
+
+    /// <summary>Voucher letter (A/B) when the document has one.</summary>
+    public string? DocumentLetter { get; set; }
+
+    /// <summary>Point of sale, only for fiscal vouchers.</summary>
+    public int? PointOfSale { get; set; }
+
+    /// <summary>Document number.</summary>
+    public long Number { get; set; }
+
     public decimal Amount { get; set; }
     public DateTime AllocatedAt { get; set; }
     public bool IsReversed { get; set; }

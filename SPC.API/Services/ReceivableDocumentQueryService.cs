@@ -54,6 +54,10 @@ public class ReceivableDocumentQueryService : IReceivableDocumentQueryService
                 BranchId = row.BranchId,
                 CustomerId = row.CustomerId,
                 Description = row.Description,
+                DocumentTypeCode = row.Parts.TypeCode,
+                DocumentLetter = row.Parts.Letter,
+                PointOfSale = row.Parts.PointOfSale,
+                Number = row.Parts.Number,
                 Date = row.Date,
                 Total = row.Total,
                 LinkedCreditNotes = creditNotes,
@@ -78,6 +82,7 @@ public class ReceivableDocumentQueryService : IReceivableDocumentQueryService
                 var items = await query.Select(item => new { item.Id, item.BranchId, item.CustomerId, item.InvoiceType, item.PointOfSale, item.InvoiceNumber, item.InvoiceDate, item.Total, item.IsVoided, item.IsHistoricalSettlement }).ToListAsync();
                 return items.Select(item => new DocumentRow(item.Id, item.BranchId, item.CustomerId,
                     ReceivableDocumentFormat.Invoice(item.InvoiceType, item.PointOfSale, item.InvoiceNumber),
+                    ReceivableDocumentParts.Invoice(item.InvoiceType, item.PointOfSale, item.InvoiceNumber),
                     item.InvoiceDate, item.Total, item.IsVoided, item.IsHistoricalSettlement)).ToList();
             }
             case AllocatableDocumentKind.DebitNote:
@@ -88,6 +93,7 @@ public class ReceivableDocumentQueryService : IReceivableDocumentQueryService
                 var items = await query.Select(item => new { item.Id, item.BranchId, item.CustomerId, item.VoucherType, item.PointOfSale, item.DebitNoteNumber, item.DebitNoteDate, item.Total, item.IsVoided, item.IsHistoricalSettlement }).ToListAsync();
                 return items.Select(item => new DocumentRow(item.Id, item.BranchId, item.CustomerId,
                     ReceivableDocumentFormat.DebitNote(item.VoucherType, item.PointOfSale, item.DebitNoteNumber),
+                    ReceivableDocumentParts.DebitNote(item.VoucherType, item.PointOfSale, item.DebitNoteNumber),
                     item.DebitNoteDate, item.Total, item.IsVoided, item.IsHistoricalSettlement)).ToList();
             }
             case AllocatableDocumentKind.Quote:
@@ -98,6 +104,7 @@ public class ReceivableDocumentQueryService : IReceivableDocumentQueryService
                 var items = await query.Select(item => new { item.Id, item.BranchId, item.CustomerId, item.QuoteNumber, item.QuoteDate, item.Total, item.IsVoided, item.IsHistoricalSettlement }).ToListAsync();
                 return items.Select(item => new DocumentRow(item.Id, item.BranchId, item.CustomerId,
                     ReceivableDocumentFormat.Quote(item.QuoteNumber),
+                    ReceivableDocumentParts.Quote(item.QuoteNumber),
                     item.QuoteDate, item.Total, item.IsVoided, item.IsHistoricalSettlement)).ToList();
             }
             case AllocatableDocumentKind.InternalDebitNote:
@@ -108,6 +115,7 @@ public class ReceivableDocumentQueryService : IReceivableDocumentQueryService
                 var items = await query.Select(item => new { item.Id, item.BranchId, item.CustomerId, item.VoucherType, item.InternalDebitNumber, item.DebitDate, item.Total, item.IsVoided, item.IsHistoricalSettlement }).ToListAsync();
                 return items.Select(item => new DocumentRow(item.Id, item.BranchId, item.CustomerId,
                     ReceivableDocumentFormat.InternalDebitNote(item.VoucherType, item.InternalDebitNumber),
+                    ReceivableDocumentParts.InternalDebitNote(item.VoucherType, item.InternalDebitNumber),
                     item.DebitDate, item.Total, item.IsVoided, item.IsHistoricalSettlement)).ToList();
             }
             default:
@@ -144,5 +152,5 @@ public class ReceivableDocumentQueryService : IReceivableDocumentQueryService
 
     private sealed record DocumentAmount(int DocumentId, decimal Amount);
 
-    private sealed record DocumentRow(int Id, int BranchId, int CustomerId, string Description, DateTime Date, decimal Total, bool IsVoided, bool IsHistorical);
+    private sealed record DocumentRow(int Id, int BranchId, int CustomerId, string Description, ReceivableDocumentParts Parts, DateTime Date, decimal Total, bool IsVoided, bool IsHistorical);
 }

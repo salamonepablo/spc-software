@@ -153,7 +153,7 @@
                                 @foreach (var allocation in payment.Allocations)
                                 {
                                     <tr @key="allocation.Id">
-                                        <td>@allocation.DocumentDescription</td>
+                                        <td>@DocumentTypeTexts.Describe(allocation.DocumentTypeCode, allocation.DocumentLetter, allocation.PointOfSale, allocation.Number, allocation.DocumentDescription)</td>
                                         <td class="text-end text-nowrap">@allocation.Amount.ToString("C2")</td>
                                         <td>@allocation.AllocatedAt.ToString("d")</td>
                                         <td>
