@@ -124,4 +124,28 @@ public class DocumentSettlementTests
 
         errors.Should().Contain("Cada importe imputado debe ser positivo y tener como máximo 2 decimales");
     }
+
+    [Fact]
+    public void ValidateAllocationsDetailed_ReturnsCodesAndParameters_WithTheSameTextsAsValidateAllocations()
+    {
+        var candidates = new[] { new AllocationCandidate(120m, 100m), new AllocationCandidate(100m, 100m) };
+
+        var detailed = DocumentSettlement.ValidateAllocationsDetailed(100m, 0m, candidates);
+
+        detailed.Select(error => error.Code).Should().Equal(
+            SPC.Shared.Errors.BusinessErrorCodes.AllocationExceedsBalance, SPC.Shared.Errors.BusinessErrorCodes.AllocationExceedsPayment);
+        detailed[0].Parameters.Should().Equal("120.00", "100.00");
+        detailed[1].Parameters.Should().Equal("220.00", "100.00");
+        DocumentSettlement.ValidateAllocations(100m, 0m, candidates).Should().Equal(detailed.Select(error => error.Message));
+    }
+
+    [Fact]
+    public void ValidateAllocationsDetailed_NonPositiveAmount_HasItsOwnCodeAndNoParameters()
+    {
+        var detailed = DocumentSettlement.ValidateAllocationsDetailed(100m, 0m, [new AllocationCandidate(0m, 100m)]);
+
+        detailed.Should().ContainSingle().Which.Code.Should().Be(SPC.Shared.Errors.BusinessErrorCodes.AllocationAmountInvalid);
+        detailed[0].Parameters.Should().BeEmpty();
+        detailed[0].Message.Should().Be("Cada importe imputado debe ser positivo y tener como máximo 2 decimales");
+    }
 }

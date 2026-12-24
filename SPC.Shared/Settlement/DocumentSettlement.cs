@@ -1,4 +1,5 @@
 using System.Globalization;
+using SPC.Shared.Errors;
 using SPC.Shared.Models;
 
 namespace SPC.Shared.Settlement;
@@ -48,26 +49,50 @@ public static class DocumentSettlement
     public static IReadOnlyList<string> ValidateAllocations(
         decimal paymentTotal,
         decimal alreadyAllocated,
+        IReadOnlyCollection<AllocationCandidate> requested) =>
+        ValidateAllocationsDetailed(paymentTotal, alreadyAllocated, requested).Select(error => error.Message).ToList();
+
+    /// <summary>
+    /// Same rules as <see cref="ValidateAllocations"/>, with each error carrying its stable code and the amounts its
+    /// text contains (as culture independent "0.00" strings) so clients can translate it.
+    /// </summary>
+    public static IReadOnlyList<BusinessError> ValidateAllocationsDetailed(
+        decimal paymentTotal,
+        decimal alreadyAllocated,
         IReadOnlyCollection<AllocationCandidate> requested)
     {
-        var errors = new List<string>();
+        var errors = new List<BusinessError>();
 
         if (requested.Any(candidate => candidate.Amount <= 0m || decimal.Round(candidate.Amount, 2) != candidate.Amount))
         {
-            errors.Add("Cada importe imputado debe ser positivo y tener como máximo 2 decimales");
+            errors.Add(new BusinessError(
+                BusinessErrorCodes.AllocationAmountInvalid,
+                "Cada importe imputado debe ser positivo y tener como máximo 2 decimales"));
             return errors;
         }
 
         foreach (var candidate in requested.Where(candidate => candidate.Amount > candidate.DocumentOutstanding))
         {
-            errors.Add($"El importe imputado ({Format(candidate.Amount)}) supera el saldo pendiente del comprobante ({Format(candidate.DocumentOutstanding)})");
+            var amount = Format(candidate.Amount);
+            var outstanding = Format(candidate.DocumentOutstanding);
+            errors.Add(new BusinessError(
+                BusinessErrorCodes.AllocationExceedsBalance,
+                $"El importe imputado ({amount}) supera el saldo pendiente del comprobante ({outstanding})",
+                amount,
+                outstanding));
         }
 
         var available = paymentTotal - alreadyAllocated;
         var requestedTotal = requested.Sum(candidate => candidate.Amount);
         if (requestedTotal > available)
         {
-            errors.Add($"La suma imputada ({Format(requestedTotal)}) supera el saldo a cuenta del pago ({Format(available)})");
+            var total = Format(requestedTotal);
+            var balance = Format(available);
+            errors.Add(new BusinessError(
+                BusinessErrorCodes.AllocationExceedsPayment,
+                $"La suma imputada ({total}) supera el saldo a cuenta del pago ({balance})",
+                total,
+                balance));
         }
 
         return errors;
