@@ -77,6 +77,12 @@ builder.Services.AddScoped<IPaymentReceiptQueryService, PaymentReceiptQueryServi
 builder.Services.AddSingleton<IPaymentReceiptPdfService, PaymentReceiptPdfService>();
 builder.Services.AddScoped<SPC.API.Services.FiscalDocumentPdf.IInvoicePrintQueryService, SPC.API.Services.FiscalDocumentPdf.InvoicePrintQueryService>();
 builder.Services.AddSingleton<SPC.API.Services.FiscalDocumentPdf.IInvoicePdfService, InvoicePdfService>();
+builder.Services.AddScoped<SPC.API.Services.FiscalDocumentPdf.ICreditNotePrintQueryService, SPC.API.Services.FiscalDocumentPdf.CreditNotePrintQueryService>();
+builder.Services.AddSingleton<SPC.API.Services.FiscalDocumentPdf.ICreditNotePdfService, CreditNotePdfService>();
+builder.Services.AddScoped<SPC.API.Services.FiscalDocumentPdf.IDebitNotePrintQueryService, SPC.API.Services.FiscalDocumentPdf.DebitNotePrintQueryService>();
+builder.Services.AddSingleton<SPC.API.Services.FiscalDocumentPdf.IDebitNotePdfService, DebitNotePdfService>();
+builder.Services.AddScoped<SPC.API.Services.FiscalDocumentPdf.IQuotePrintQueryService, SPC.API.Services.FiscalDocumentPdf.QuotePrintQueryService>();
+builder.Services.AddSingleton<SPC.API.Services.FiscalDocumentPdf.IQuotePdfService, QuotePdfService>();
     builder.Services.AddScoped<IPaymentCommandService, PaymentCommandService>();
 builder.Services.AddScoped<IAuxiliaryTablesService, AuxiliaryTablesService>();
 builder.Services.Configure<CurrentAccountGuardrailOptions>(

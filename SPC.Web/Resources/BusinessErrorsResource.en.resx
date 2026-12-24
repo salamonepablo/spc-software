@@ -21,9 +21,11 @@
   <data name="ApiError_credit_notes_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
   <data name="ApiError_credit_notes_invoice_not_found" xml:space="preserve"><value>Invoice {0} not found</value></data>
   <data name="ApiError_credit_notes_invoice_other_customer" xml:space="preserve"><value>The invoice does not belong to the specified customer</value></data>
+  <data name="ApiError_credit_notes_print_requires_cae" xml:space="preserve"><value>The credit note cannot be printed: it has no CAE.</value></data>
   <data name="ApiError_debit_notes_not_found" xml:space="preserve"><value>Debit note not found</value></data>
   <data name="ApiError_debit_notes_not_found_or_already_voided" xml:space="preserve"><value>Debit note not found or already voided</value></data>
   <data name="ApiError_debit_notes_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
+  <data name="ApiError_debit_notes_print_requires_cae" xml:space="preserve"><value>The debit note cannot be printed: it has no CAE.</value></data>
   <data name="ApiError_quotes_not_found" xml:space="preserve"><value>Quote not found</value></data>
   <data name="ApiError_quotes_not_found_or_already_voided" xml:space="preserve"><value>Quote not found or already voided</value></data>
   <data name="ApiError_quotes_search_term_required" xml:space="preserve"><value>A search term is required</value></data>

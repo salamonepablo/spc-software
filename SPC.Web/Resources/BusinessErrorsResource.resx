@@ -21,9 +21,11 @@
   <data name="ApiError_credit_notes_search_term_required" xml:space="preserve"><value>Debe proporcionar un término de búsqueda</value></data>
   <data name="ApiError_credit_notes_invoice_not_found" xml:space="preserve"><value>Factura {0} no encontrada</value></data>
   <data name="ApiError_credit_notes_invoice_other_customer" xml:space="preserve"><value>La factura no pertenece al cliente especificado</value></data>
+  <data name="ApiError_credit_notes_print_requires_cae" xml:space="preserve"><value>No se puede imprimir la nota de crédito: no tiene CAE.</value></data>
   <data name="ApiError_debit_notes_not_found" xml:space="preserve"><value>Nota de débito no encontrada</value></data>
   <data name="ApiError_debit_notes_not_found_or_already_voided" xml:space="preserve"><value>Nota de débito no encontrada o ya anulada</value></data>
   <data name="ApiError_debit_notes_search_term_required" xml:space="preserve"><value>Debe proporcionar un término de búsqueda</value></data>
+  <data name="ApiError_debit_notes_print_requires_cae" xml:space="preserve"><value>No se puede imprimir la nota de débito: no tiene CAE.</value></data>
   <data name="ApiError_quotes_not_found" xml:space="preserve"><value>Presupuesto no encontrado</value></data>
   <data name="ApiError_quotes_not_found_or_already_voided" xml:space="preserve"><value>Presupuesto no encontrado o ya anulado</value></data>
   <data name="ApiError_quotes_search_term_required" xml:space="preserve"><value>Debe proporcionar un término de búsqueda</value></data>

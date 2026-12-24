@@ -71,6 +71,7 @@ The auth and users codes (`auth.*`) are listed in [security.md](security.md#erro
 | `credit_notes.search_term_required` | Debe proporcionar un término de búsqueda | - |
 | `credit_notes.invoice_not_found` | Factura {0} no encontrada | `{0}` invoice id |
 | `credit_notes.invoice_other_customer` | La factura no pertenece al cliente especificado | - |
+| `credit_notes.print_requires_cae` | No se puede imprimir la nota de crédito: no tiene CAE. | - |
 
 ## Debit notes
 
@@ -79,6 +80,7 @@ The auth and users codes (`auth.*`) are listed in [security.md](security.md#erro
 | `debit_notes.not_found` | Nota de débito no encontrada | - |
 | `debit_notes.not_found_or_already_voided` | Nota de débito no encontrada o ya anulada | - |
 | `debit_notes.search_term_required` | Debe proporcionar un término de búsqueda | - |
+| `debit_notes.print_requires_cae` | No se puede imprimir la nota de débito: no tiene CAE. | - |
 
 ## Quotes
 

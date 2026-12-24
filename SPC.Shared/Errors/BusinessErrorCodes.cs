@@ -38,11 +38,13 @@ public static class BusinessErrorCodes
     public const string CreditNoteSearchTermRequired = "credit_notes.search_term_required";
     public const string CreditNoteInvoiceNotFound = "credit_notes.invoice_not_found";
     public const string CreditNoteInvoiceOtherCustomer = "credit_notes.invoice_other_customer";
+    public const string CreditNotePrintRequiresCae = "credit_notes.print_requires_cae";
 
     // Debit notes.
     public const string DebitNoteNotFound = "debit_notes.not_found";
     public const string DebitNoteNotFoundOrAlreadyVoided = "debit_notes.not_found_or_already_voided";
     public const string DebitNoteSearchTermRequired = "debit_notes.search_term_required";
+    public const string DebitNotePrintRequiresCae = "debit_notes.print_requires_cae";
 
     // Quotes.
     public const string QuoteNotFound = "quotes.not_found";

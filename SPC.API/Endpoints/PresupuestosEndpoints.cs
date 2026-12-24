@@ -1,5 +1,6 @@
 ﻿using SPC.API.Contracts.Quotes;
 using SPC.API.Services;
+using SPC.API.Services.FiscalDocumentPdf;
 using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
@@ -22,6 +23,21 @@ public static class QuotesEndpoints
         MapQuoteRoutes(legacyGroup, includeMetadata: false);
 
         return app;
+    }
+
+    private static async Task<IResult> RenderQuotePdfAsync(
+        int id, bool download, IQuotePrintQueryService query, IQuotePdfService pdf, HttpContext context, CancellationToken cancellationToken)
+    {
+        var quote = await query.GetByIdAsync(id, cancellationToken);
+        if (quote is null)
+            return Results.NotFound(BusinessErrorResponses.Of("Quote not found", BusinessErrorCodes.QuoteNotFound));
+
+        var bytes = pdf.Create(quote);
+        var fileName = $"presupuesto-{quote.FormattedNumber}.pdf";
+        if (download)
+            return Results.File(bytes, "application/pdf", fileName);
+        context.Response.Headers.ContentDisposition = $"inline; filename={fileName}";
+        return Results.File(bytes, "application/pdf");
     }
 
     private static void MapQuoteRoutes(RouteGroupBuilder group, bool includeMetadata)
@@ -130,6 +146,25 @@ public static class QuotesEndpoints
         {
             builder.WithName("GetQuoteById")
                 .WithDescription("Returns a quote by ID with all details");
+        }
+
+        // GET /api/quotes/{id}/pdf and /pdf/download - Quote PDF (ORIGINAL + DUPLICADO), always printable
+        builder = group.MapGet("/{id:int}/pdf", (int id, IQuotePrintQueryService query, IQuotePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderQuotePdfAsync(id, download: false, query, pdf, context, cancellationToken));
+
+        if (includeMetadata)
+        {
+            builder.WithName("ViewQuotePdf")
+                .WithDescription("Returns the quote PDF inline");
+        }
+
+        builder = group.MapGet("/{id:int}/pdf/download", (int id, IQuotePrintQueryService query, IQuotePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderQuotePdfAsync(id, download: true, query, pdf, context, cancellationToken));
+
+        if (includeMetadata)
+        {
+            builder.WithName("DownloadQuotePdf")
+                .WithDescription("Downloads the quote PDF");
         }
 
         // GET /api/quotes/by-number/{quoteNumber} - Get quote by document number with details

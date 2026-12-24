@@ -264,3 +264,60 @@ public sealed class FiscalDocumentLayoutTests
         Build(SampleInvoice()).SelectMany(Texts).Should().NotContain("Continúa en la página siguiente");
     }
 }
+
+public sealed class FiscalDocumentLayoutOptionsTests
+{
+    private static List<string> Texts(FiscalDocumentPage page) => page.Elements.OfType<TextElement>().Select(text => text.Text).ToList();
+
+    [Fact]
+    public void ReferenceLabelDefaultsToRemitoAndCanNameTheOriginalInvoice()
+    {
+        var invoice = FiscalDocumentLayoutTests.SampleInvoice();
+        var note = invoice with { ReferenceLabel = "Factura:", DeliveryNoteReference = "A 0004-00000999" };
+
+        Texts(FiscalDocumentLayout.Build(invoice, new CompanyPrintOptions()).First()).Should().Contain("Remito:").And.NotContain("Factura:");
+        var texts = Texts(FiscalDocumentLayout.Build(note, new CompanyPrintOptions()).First());
+        texts.Should().Contain("Factura:").And.Contain("A 0004-00000999").And.NotContain("Remito:");
+    }
+
+    [Theory]
+    [InlineData("A", 3)]
+    [InlineData("B", 8)]
+    [InlineData("A", 2)]
+    [InlineData("B", 7)]
+    public void QrCarriesTheNoteVoucherType(string letter, int code)
+    {
+        var data = FiscalDocumentLayoutTests.SampleInvoice(letter, code, title: "NOTA");
+
+        var qr = FiscalDocumentLayout.Build(data, new CompanyPrintOptions()).First().Elements.OfType<QrElement>().Should().ContainSingle().Subject;
+        using var json = JsonDocument.Parse(AfipQrPayload.DecodeJson(qr.Url));
+        json.RootElement.GetProperty("tipoCmp").GetInt32().Should().Be(code);
+    }
+
+    [Fact]
+    public void NonFiscalDocumentHasNoLetterBoxCodeCaeQrVatOrConditionsBar()
+    {
+        var pages = FiscalDocumentLayout.Build(QuotePdfServiceTests.SampleQuote(), new CompanyPrintOptions());
+
+        pages.Select(page => page.CopyLabel).Should().Equal("ORIGINAL", "DUPLICADO");
+        var page = pages[0];
+        var texts = Texts(page);
+        texts.Should().Contain("PRESUPUESTO").And.Contain("N°: 00000057").And.Contain("TOTAL:").And.Contain("4.000,00");
+        texts.Should().Contain("Documento no válido como Factura").And.Contain("QUILPLAC S.A.");
+        texts.Should().NotContain("X").And.NotContain(text => text.StartsWith("Código") || text.StartsWith("C.A.E") || text.StartsWith("Fecha Vencimiento"));
+        texts.Should().NotContain(text => text.StartsWith("C.U.I.T N° ") || text.StartsWith("Ing.Brutos") || text.StartsWith("Inicio de Actividades"));
+        texts.Should().NotContain("Condiciones de Venta:").And.NotContain("I.V.A:").And.NotContain("Sub Total:");
+        page.Elements.OfType<QrElement>().Should().BeEmpty();
+        page.Elements.OfType<RectangleElement>().Should().NotContain(new RectangleElement(93, 17, 9, 8));
+    }
+
+    [Fact]
+    public void LineUnitOfMeasureIsPrintedNextToTheQuantityWhenPresent()
+    {
+        var withUnit = FiscalDocumentLayout.Build(QuotePdfServiceTests.SampleQuote(1), new CompanyPrintOptions()).First();
+        var without = FiscalDocumentLayout.Build(FiscalDocumentLayoutTests.SampleInvoice(lineCount: 1), new CompanyPrintOptions()).First();
+
+        Texts(withUnit).Should().Contain("UN");
+        Texts(without).Should().NotContain("UN");
+    }
+}

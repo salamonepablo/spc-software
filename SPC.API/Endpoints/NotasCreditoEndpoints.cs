@@ -1,5 +1,6 @@
 using SPC.API.Contracts.CreditNotes;
 using SPC.API.Services;
+using SPC.API.Services.FiscalDocumentPdf;
 using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
@@ -10,6 +11,24 @@ namespace SPC.API.Endpoints;
 /// </summary>
 public static class CreditNotesEndpoints
 {
+    private static async Task<IResult> RenderCreditNotePdfAsync(
+        int id, bool download, ICreditNotePrintQueryService query, ICreditNotePdfService pdf, HttpContext context, CancellationToken cancellationToken)
+    {
+        var note = await query.GetByIdAsync(id, cancellationToken);
+        if (note is null)
+            return Results.NotFound(BusinessErrorResponses.Of("Nota de credito no encontrada", BusinessErrorCodes.CreditNoteNotFound));
+
+        byte[] bytes;
+        try { bytes = pdf.Create(note); }
+        catch (CreditNotePrintRequiresCaeException exception) { return Results.Conflict(BusinessErrorResponses.From(exception)); }
+
+        var fileName = $"nota-credito-{note.Letter}-{note.FormattedNumber}.pdf";
+        if (download)
+            return Results.File(bytes, "application/pdf", fileName);
+        context.Response.Headers.ContentDisposition = $"inline; filename={fileName}";
+        return Results.File(bytes, "application/pdf");
+    }
+
     public static IEndpointRouteBuilder MapCreditNotesEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/notas-credito")
@@ -49,6 +68,17 @@ public static class CreditNotesEndpoints
         // ===========================================
         // QUERIES (read operations)
         // ===========================================
+
+        // GET /api/notas-credito/{id}/pdf and /pdf/download - Credit note PDF (ORIGINAL + DUPLICADO), 409 without CAE
+        group.MapGet("/{id:int}/pdf", (int id, ICreditNotePrintQueryService query, ICreditNotePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderCreditNotePdfAsync(id, download: false, query, pdf, context, cancellationToken))
+        .WithName("ViewCreditNotePdf")
+        .WithDescription("Returns the credit note PDF inline (409 when the note has no CAE)");
+
+        group.MapGet("/{id:int}/pdf/download", (int id, ICreditNotePrintQueryService query, ICreditNotePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderCreditNotePdfAsync(id, download: true, query, pdf, context, cancellationToken))
+        .WithName("DownloadCreditNotePdf")
+        .WithDescription("Downloads the credit note PDF (409 when the note has no CAE)");
 
         // GET /api/notas-credito - Get all credit notes (paginated)
         group.MapGet("/", async (int? skip, int? take, ICreditNoteQueryService queryService) =>

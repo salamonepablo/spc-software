@@ -33,8 +33,8 @@ public sealed record FiscalDocumentCustomer(
     }
 }
 
-/// <summary>One printed line: quantity, description, unit price (net of discount) and amount.</summary>
-public sealed record FiscalDocumentLine(decimal Quantity, string Description, decimal UnitPrice, decimal Amount);
+/// <summary>One printed line: quantity, description, unit price (net of discount), amount and optional unit of measure.</summary>
+public sealed record FiscalDocumentLine(decimal Quantity, string Description, decimal UnitPrice, decimal Amount, string? Unit = null);
 
 /// <summary>Totals of a fiscal document. Letter A discriminates VAT, letter B prints the contained VAT (Ley 27.743).</summary>
 public sealed record FiscalDocumentTotals(
@@ -60,7 +60,12 @@ public sealed record FiscalDocumentData
     public required DateTime Date { get; init; }
     public required FiscalDocumentCustomer Customer { get; init; }
     public string? SaleCondition { get; init; }
+    /// <summary>Related document printed in the conditions bar: the delivery note for invoices/debit notes, the credited invoice for credit notes.</summary>
     public string? DeliveryNoteReference { get; init; }
+    public string ReferenceLabel { get; init; } = "Remito:";
+
+    /// <summary>False for the quote (legacy FormPresupuesto): no letter box, fiscal data, VAT breakdown, CAE or QR.</summary>
+    public bool IsFiscal { get; init; } = true;
     public string? Clarification { get; init; }
     public IReadOnlyList<FiscalDocumentLine> Lines { get; init; } = [];
     public required FiscalDocumentTotals Totals { get; init; }
@@ -69,6 +74,7 @@ public sealed record FiscalDocumentData
 
     public bool ItemizesVat => string.Equals(Letter, "A", StringComparison.OrdinalIgnoreCase);
 
-    public string FormattedNumber =>
-        string.Create(CultureInfo.InvariantCulture, $"{PointOfSale:0000}-{Number:00000000}");
+    public string FormattedNumber => IsFiscal
+        ? string.Create(CultureInfo.InvariantCulture, $"{PointOfSale:0000}-{Number:00000000}")
+        : string.Create(CultureInfo.InvariantCulture, $"{Number:00000000}");
 }

@@ -1,5 +1,6 @@
 using SPC.API.Contracts.DebitNotes;
 using SPC.API.Services;
+using SPC.API.Services.FiscalDocumentPdf;
 using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
@@ -10,6 +11,24 @@ namespace SPC.API.Endpoints;
 /// </summary>
 public static class DebitNotesEndpoints
 {
+    private static async Task<IResult> RenderDebitNotePdfAsync(
+        int id, bool download, IDebitNotePrintQueryService query, IDebitNotePdfService pdf, HttpContext context, CancellationToken cancellationToken)
+    {
+        var note = await query.GetByIdAsync(id, cancellationToken);
+        if (note is null)
+            return Results.NotFound(BusinessErrorResponses.Of("Nota de debito no encontrada", BusinessErrorCodes.DebitNoteNotFound));
+
+        byte[] bytes;
+        try { bytes = pdf.Create(note); }
+        catch (DebitNotePrintRequiresCaeException exception) { return Results.Conflict(BusinessErrorResponses.From(exception)); }
+
+        var fileName = $"nota-debito-{note.Letter}-{note.FormattedNumber}.pdf";
+        if (download)
+            return Results.File(bytes, "application/pdf", fileName);
+        context.Response.Headers.ContentDisposition = $"inline; filename={fileName}";
+        return Results.File(bytes, "application/pdf");
+    }
+
     public static IEndpointRouteBuilder MapDebitNotesEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/notas-debito")
@@ -90,6 +109,17 @@ public static class DebitNotesEndpoints
         })
         .WithName("GetDebitNoteByNumber")
         .WithDescription("Returns a debit note by document number and optional customer filter");
+
+        // GET /api/notas-debito/{id}/pdf and /pdf/download - Debit note PDF (ORIGINAL + DUPLICADO), 409 without CAE
+        group.MapGet("/{id:int}/pdf", (int id, IDebitNotePrintQueryService query, IDebitNotePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderDebitNotePdfAsync(id, download: false, query, pdf, context, cancellationToken))
+        .WithName("ViewDebitNotePdf")
+        .WithDescription("Returns the debit note PDF inline (409 when the note has no CAE)");
+
+        group.MapGet("/{id:int}/pdf/download", (int id, IDebitNotePrintQueryService query, IDebitNotePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderDebitNotePdfAsync(id, download: true, query, pdf, context, cancellationToken))
+        .WithName("DownloadDebitNotePdf")
+        .WithDescription("Downloads the debit note PDF (409 when the note has no CAE)");
 
         // GET /api/notas-debito/{id} - Get debit note by ID with details
         group.MapGet("/{id:int}", async (int id, IDebitNoteQueryService queryService) =>
