@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.AspNetCore.Identity;
 using SPC.API.Contracts.Auth;
 using SPC.API.Data.Identity;
@@ -92,14 +91,14 @@ public class AuthService : IAuthService
         IRefreshTokenStore refreshTokens,
         IRememberedDeviceStore devices,
         ITwoFactorChallengeStore challenges,
-        ILogger<AuthService>? logger = null)
+        ILogger<AuthService> logger)
     {
         _userManager = userManager;
         _tokens = tokens;
         _refreshTokens = refreshTokens;
         _devices = devices;
         _challenges = challenges;
-        _logger = logger ?? NullLogger<AuthService>.Instance;
+        _logger = logger;
     }
 
     public async Task<AuthResult> LoginAsync(LoginRequest request, string? clientIp, CancellationToken cancellationToken = default)

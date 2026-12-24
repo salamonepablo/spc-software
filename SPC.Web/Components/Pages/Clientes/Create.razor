@@ -45,6 +45,7 @@
                         <div class="mb-3">
                             <label for="TradeName" class="form-label">@T["Field_TradeName"]</label>
                             <InputText id="TradeName" class="form-control" @bind-Value="cliente.TradeName" />
+                            <CustomerFieldMessage For="() => cliente.TradeName" />
                         </div>
 
                         <div class="mb-3">
@@ -77,32 +78,38 @@
                         <div class="mb-3">
                             <label for="Address" class="form-label">@T["Field_Address"]</label>
                             <InputText id="Address" class="form-control" @bind-Value="cliente.Address" />
+                            <CustomerFieldMessage For="() => cliente.Address" />
                         </div>
 
                         <div class="row">
                             <div class="col-md-8 mb-3">
                                 <label for="City" class="form-label">@T["Field_City"]</label>
                                 <InputText id="City" class="form-control" @bind-Value="cliente.City" />
+                                <CustomerFieldMessage For="() => cliente.City" />
                             </div>
                             <div class="col-md-4 mb-3">
                                 <label for="PostalCode" class="form-label">@T["Field_PostalCode"]</label>
                                 <InputText id="PostalCode" class="form-control" @bind-Value="cliente.PostalCode" />
+                                <CustomerFieldMessage For="() => cliente.PostalCode" />
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="provincia" class="form-label">@T["Field_Province"]</label>
                             <InputText id="provincia" class="form-control" @bind-Value="cliente.Province" />
+                            <CustomerFieldMessage For="() => cliente.Province" />
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="Phone" class="form-label">@T["Field_Phone"]</label>
                                 <InputText id="Phone" class="form-control" @bind-Value="cliente.Phone" />
+                                <CustomerFieldMessage For="() => cliente.Phone" />
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label for="Mobile" class="form-label">@T["Field_Mobile"]</label>
                                 <InputText id="Mobile" class="form-control" @bind-Value="cliente.Mobile" />
+                                <CustomerFieldMessage For="() => cliente.Mobile" />
                             </div>
                         </div>
                     </div>
@@ -145,6 +152,7 @@
                             <div class="col-md-6 mb-3">
                                 <label for="CreditLimit" class="form-label">@T["Field_CreditLimit"]</label>
                                 <InputNumber id="CreditLimit" class="form-control" @bind-Value="cliente.CreditLimit" />
+                                <CustomerFieldMessage For="() => cliente.CreditLimit" />
                             </div>
                         </div>
                     </div>

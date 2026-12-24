@@ -45,6 +45,7 @@
                             <div class="col-md-8 mb-3">
                                 <label for="SupplierCode" class="form-label">@T["Field_SupplierCode"]</label>
                                 <InputText id="SupplierCode" class="form-control" @bind-Value="producto.SupplierCode" />
+                                <ProductFieldMessage For="() => producto.SupplierCode" />
                             </div>
                         </div>
 

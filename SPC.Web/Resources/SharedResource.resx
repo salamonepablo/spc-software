@@ -114,9 +114,9 @@
   <data name="TwoFactor_TurnedOn" xml:space="preserve"><value>Verificación en dos pasos activada.</value></data>
   <data name="TwoFactor_CodesGenerated" xml:space="preserve"><value>Se generaron nuevos códigos de recuperación.</value></data>
   <data name="TwoFactor_TurnedOff" xml:space="preserve"><value>Verificación en dos pasos desactivada.</value></data>
-  <data name="Home_PageTitle" xml:space="preserve"><value>SPC - Sistema de Gestion</value></data>
+  <data name="Home_PageTitle" xml:space="preserve"><value>SPC - Sistema de Gestión</value></data>
   <data name="Home_Welcome" xml:space="preserve"><value>Bienvenido a SPC - Software</value></data>
-  <data name="Home_Subtitle" xml:space="preserve"><value>Sistema de Gestion Integral - ERP</value></data>
+  <data name="Home_Subtitle" xml:space="preserve"><value>Sistema de Gestión Integral - ERP</value></data>
   <data name="Home_Customers_Description" xml:space="preserve"><value>Gestión de clientes y condiciones comerciales.</value></data>
   <data name="Home_Customers_Active" xml:space="preserve"><value>clientes activos</value></data>
   <data name="Home_Customers_Go" xml:space="preserve"><value>Ir a Clientes</value></data>

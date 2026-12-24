@@ -197,6 +197,18 @@ public sealed partial class WebBaseScreensLocalizationTests : IDisposable
     }
 
     [Theory]
+    [InlineData("es-AR", "<title>SPC - Sistema de Gestión</title>", "Sistema de Gestión Integral - ERP")]
+    [InlineData("en-US", "<title>SPC - Management System</title>", "Integrated Management System - ERP")]
+    public async Task Home_TitleAndSubtitle_AreSpelledInTheUsersLanguage(string language, string title, string subtitle)
+    {
+        using var browser = await SignedInBrowserAsync(language);
+
+        var html = await GetHtmlAsync(browser, "/", language);
+
+        html.Should().Contain(title).And.Contain(subtitle).And.NotContain("Gestion");
+    }
+
+    [Theory]
     [InlineData("es-AR", "No encontrado", "Lo sentimos, el contenido que busca no existe.")]
     [InlineData("en-US", "Not Found", "Sorry, the content you are looking for does not exist.")]
     public async Task NotFoundPage_IsTranslated(string language, string title, string message)
