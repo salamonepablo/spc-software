@@ -5,6 +5,13 @@
 **Version:** 1.0.0
 **Latest feature:** Security baseline T8 verified on SPC TEST (browser + restricted SQL login) with four security fixes; T7/T9 native review still blocked by provider preparation failure. See `odd/tasks/security-baseline.md` and `context/session_2026-12.md`.
 
+## Document printing — 2026-12-24 (done, merged to main)
+
+- Tracker `odd/tasks/document-printing.md`: invoice A/B, credit and debit notes (A4, ORIGINAL + DUPLICADO, CAE, AFIP QR via QRCoder 1.8.1, no printing without CAE) and quote (legacy template); print buttons and `/print/*` proxy routes. Invoice A prints `IncludedVAT` when `VATAmount` is 0 (migrated data); Ley 27.618 legend for Monotributo customers. Suite 1523 passed / 6 skipped / 0 failed; native reviews approved.
+- SPC TEST backfill: customer VAT condition and invoice sale condition recovered from the legacy CSVs (backup `dbo.Backup_20261224_TaxSalesCondition`, script `scripts/sql/data-fixes/2026-12-24-backfill-tax-and-sales-condition.sql`).
+- SPC 2.0 has no ARCA connection; nothing was ever sent to ARCA. Point of sale printed: the branch's (2/5), unlike the legacy's 4 — confirm with the accountant before ARCA (see docs/backlog.md).
+- Next in the agreed order (`docs/gap-analysis-vb6.md`): stock movements and consignments.
+
 ## Post-i18n polish and gap analysis — 2026-12-24 (done, merged to main)
 
 - Tracker `odd/tasks/polish.md`: document type names translated by code (English mode no longer shows "Factura", "Presupuesto", "PG Pago"), customer/product field messages, Home accents, AuthService logger required, LocalDB migration test stabilized, single source for document descriptions. Suite 1373 passed / 6 skipped / 0 failed; native reviews approved.

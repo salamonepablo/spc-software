@@ -65,3 +65,12 @@
 - **Tests:** suite 1312 passed / 6 skipped / 0 failed.
 - **Validation:** native reviews per commit (the full range exceeded the review context budget, so commits were split); browser verification of every screen in es-AR and en-US.
 - **Follow-ups:** see `docs/backlog.md` (D2 document type descriptions, AuthService logger, customer field messages, Home accent, flaky LocalDB test).
+
+### 2026-12-24 — Polish, gap analysis and document printing
+
+- **Scope:** post-i18n polish (document type names by code, field messages, accents, logger, LocalDB test), legacy VB6 gap analysis (`docs/gap-analysis-vb6.md`), printing of invoices A/B, credit and debit notes and quotes, recovery of customer VAT condition and invoice sale condition in SPC TEST.
+- **Dependencies:** QRCoder 1.8.1 (MIT) added to SPC.API in its own reviewed commit; no vulnerable packages reported.
+- **Data:** SPC TEST backfill with backup table `dbo.Backup_20261224_TaxSalesCondition` (NULLs only, transactional).
+- **Tests:** suite 1523 passed / 6 skipped / 0 failed.
+- **Validation:** native reviews approved; browser/runtime checks with sample PDFs compared with the legacy.
+- **Follow-ups:** see `docs/backlog.md` (accountant questions before ARCA, SPC.Migration build, printing edge cases); next feature: stock movements and consignments.
