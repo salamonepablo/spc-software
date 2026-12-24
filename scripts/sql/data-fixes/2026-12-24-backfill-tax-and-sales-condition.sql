@@ -33,14 +33,24 @@
  *   Compare a few rows with clientes.csv / facturas_c.csv. Customers with a blank CondicionIva and
  *   customers/invoices created after the export stay NULL.
  *
- * UNDO (restores the NULLs saved in the backup)
- *   UPDATE c SET c.TaxConditionId = b.TaxConditionId
+ * UNDO (puts back the NULLs this script filled)
+ *   Run it only to revert the backfill itself. It clears only rows that were NULL before the backfill
+ *   (backup value IS NULL), so values that existed before are never touched. It cannot tell a value
+ *   written by this script from one a user set later on a row that used to be NULL: if users may have
+ *   edited customers' VAT condition or invoices' sale condition since 2026-12-24, review those rows
+ *   first instead of running the undo blindly.
+ *   UPDATE c SET c.TaxConditionId = NULL
  *     FROM dbo.Customers c JOIN dbo.Backup_20261224_TaxSalesCondition b
- *       ON b.EntityType = 'Customer' AND b.EntityId = c.Id;
- *   UPDATE i SET i.SalesCondition = b.SalesCondition
+ *       ON b.EntityType = 'Customer' AND b.EntityId = c.Id
+ *    WHERE b.TaxConditionId IS NULL AND c.TaxConditionId IS NOT NULL;
+ *   UPDATE i SET i.SalesCondition = NULL
  *     FROM dbo.Invoices i JOIN dbo.Backup_20261224_TaxSalesCondition b
- *       ON b.EntityType = 'Invoice' AND b.EntityId = i.Id;
- *   (optional) DELETE FROM dbo.TaxConditions WHERE Code IN ('NR','RN') after the updates above.
+ *       ON b.EntityType = 'Invoice' AND b.EntityId = i.Id
+ *    WHERE b.SalesCondition IS NULL AND i.SalesCondition IS NOT NULL;
+ *   (optional, after the updates above) remove NR and RN only if nothing references them:
+ *   DELETE t FROM dbo.TaxConditions t
+ *    WHERE t.Code IN ('NR','RN')
+ *      AND NOT EXISTS (SELECT 1 FROM dbo.Customers c WHERE c.TaxConditionId = t.Id);
  */
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
