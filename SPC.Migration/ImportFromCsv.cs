@@ -224,7 +224,9 @@ public static class CsvImporter
                 new() { Id = 1, Codigo = "RI", Descripcion = "Responsable Inscripto", TipoInvoice = "A" },
                 new() { Id = 2, Codigo = "MO", Descripcion = "Monotributo", TipoInvoice = "B" },
                 new() { Id = 3, Codigo = "CF", Descripcion = "Consumidor Final", TipoInvoice = "B" },
-                new() { Id = 4, Codigo = "EX", Descripcion = "Exento", TipoInvoice = "B" }
+                new() { Id = 4, Codigo = "EX", Descripcion = "Exento", TipoInvoice = "B" },
+                new() { Id = 5, Codigo = "NR", Descripcion = "No Responsable", TipoInvoice = "B" },
+                new() { Id = 6, Codigo = "RN", Descripcion = "Responsable No Inscripto", TipoInvoice = "B" }
             };
             await BulkInsertWithIdentityAsync(db, seeds, "CondicionesIva");
             Console.WriteLine($"OK ({seeds.Count} seeded)");
@@ -545,7 +547,7 @@ public static class CsvImporter
             var idCustomer = SafeInt(row.GetValueOrDefault("IDCliente"));
             if (idCustomer == 0) continue;
 
-            var condIva = SafeStr(row.GetValueOrDefault("TaxCondition"), 10);
+            var condIva = LegacyConditionImportMapper.ReadTaxConditionCode(row);
             var vendedor = SafeStr(row.GetValueOrDefault("Vendedor"), 20);
 
             var porcentajeDesc = SafeDecimal(row.GetValueOrDefault("PorcentajeDescuento"));
@@ -569,8 +571,7 @@ public static class CsvImporter
                 Telefono = SafeStr(row.GetValueOrDefault("Tel"), 50),
                 Celular = SafeStr(row.GetValueOrDefault("Cel"), 50),
                 Email = SafeStr(row.GetValueOrDefault("email"), 200),
-                TaxConditionId = !string.IsNullOrEmpty(condIva) && condicionesIva.ContainsKey(condIva) 
-                    ? condicionesIva[condIva] : null,
+                TaxConditionId = LegacyConditionImportMapper.ResolveTaxConditionId(condIva, condicionesIva),
                 SalesRepId = !string.IsNullOrEmpty(vendedor) && vendedores.ContainsKey(vendedor) 
                     ? vendedores[vendedor] : null,
                 PorcentajeDescuento = porcentajeDesc,
@@ -822,7 +823,7 @@ public static class CsvImporter
                 Total = SafeDecimal(row.GetValueOrDefault("TotalFactura")),
                 CAE = SafeStr(row.GetValueOrDefault("Cae"), 20),
                 FechaVencimientoCAE = SafeDate(row.GetValueOrDefault("FechaVC")),
-                CondicionVenta = SafeStr(row.GetValueOrDefault("CondicionVenta"), 50),
+                SalesCondition = LegacyConditionImportMapper.ReadSalesCondition(row),
                 FormaPago = SafeInt(row.GetValueOrDefault("FormaPago")),
                 UnidadNegocio = SafeStr(row.GetValueOrDefault("UnidadNegocio"), 50),
                 Anulada = row.GetValueOrDefault("Cancelada")?.ToUpper() == "S",
