@@ -38,6 +38,32 @@ public static class DocumentTypeTexts
     public static string? MovementLabel(string? shortCode, string? fallback, CultureInfo? culture = null) =>
         string.IsNullOrWhiteSpace(shortCode) ? fallback : Get($"Movement_{shortCode.Trim().ToUpperInvariant()}", culture) ?? fallback;
 
+    /// <summary>
+    /// Title of a current account badge. A descriptive tooltip sent by the API is kept as is. When the tooltip is only
+    /// the plain name of the movement type (the API sends the English name, or the Spanish label itself), it follows the
+    /// user's language like the label; the translated label is also used when the API sends no tooltip.
+    /// </summary>
+    public static string? MovementTooltip(string? shortCode, string? tooltip, string? label, CultureInfo? culture = null)
+    {
+        var translated = MovementLabel(shortCode, label, culture);
+        if (string.IsNullOrWhiteSpace(tooltip) || IsPlainName(shortCode, tooltip, label))
+            return translated;
+        return tooltip;
+    }
+
+    private static bool IsPlainName(string? shortCode, string tooltip, string? label)
+    {
+        var text = tooltip.Trim();
+        if (string.Equals(text, label?.Trim(), StringComparison.OrdinalIgnoreCase))
+            return true;
+        if (string.IsNullOrWhiteSpace(shortCode))
+            return false;
+
+        var key = $"Movement_{shortCode.Trim().ToUpperInvariant()}";
+        return new[] { "es-AR", "en-US" }.Any(name =>
+            string.Equals(Get(key, CultureInfo.GetCultureInfo(name)), text, StringComparison.OrdinalIgnoreCase));
+    }
+
     private static string? Get(string key, CultureInfo? culture) =>
         Texts.GetString(key, culture ?? CultureInfo.CurrentUICulture);
 }

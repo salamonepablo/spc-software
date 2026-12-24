@@ -209,6 +209,18 @@ public sealed partial class WebBaseScreensLocalizationTests : IDisposable
     }
 
     [Theory]
+    [InlineData("es-AR", "Versión:")]
+    [InlineData("en-US", "Version:")]
+    public async Task Home_VersionLabel_IsSpelledInTheUsersLanguage(string language, string label)
+    {
+        using var browser = await SignedInBrowserAsync(language);
+
+        var html = await GetHtmlAsync(browser, "/", language);
+
+        html.Should().Contain(label);
+    }
+
+    [Theory]
     [InlineData("es-AR", "No encontrado", "Lo sentimos, el contenido que busca no existe.")]
     [InlineData("en-US", "Not Found", "Sorry, the content you are looking for does not exist.")]
     public async Task NotFoundPage_IsTranslated(string language, string title, string message)

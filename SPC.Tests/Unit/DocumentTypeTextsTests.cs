@@ -67,6 +67,21 @@ public class DocumentTypeTextsTests
         DocumentTypeTexts.MovementLabel(shortCode, "label of the API", CultureInfo.GetCultureInfo(culture)).Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("es-AR", "FA", "Invoice A", "Factura A", "Factura A")]
+    [InlineData("en-US", "FA", "Factura A", "Factura A", "Invoice A")]
+    [InlineData("en-US", "PG", "Payment", "Pago", "Payment")]
+    [InlineData("es-AR", "FA", "Factura A emitida en mostrador", "Factura A", "Factura A emitida en mostrador")]
+    [InlineData("en-US", "FA", "Invoice A issued at the counter", "Factura A", "Invoice A issued at the counter")]
+    [InlineData("es-AR", "FA", null, "Factura A", "Factura A")]
+    [InlineData("en-US", "FA", "  ", "Factura A", "Invoice A")]
+    [InlineData("en-US", "ZZ", null, "Etiqueta", "Etiqueta")]
+    [InlineData("en-US", "ZZ", "Detalle propio", "Etiqueta", "Detalle propio")]
+    public void MovementTooltip_KeepsTheDescriptiveApiTooltip_AndTranslatesOnlyAPlainLabel(string culture, string shortCode, string? tooltip, string label, string expected)
+    {
+        DocumentTypeTexts.MovementTooltip(shortCode, tooltip, label, CultureInfo.GetCultureInfo(culture)).Should().Be(expected);
+    }
+
     [Fact]
     public void MovementLabel_UnknownShortCode_FallsBackToTheApiLabel()
     {

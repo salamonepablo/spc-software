@@ -13,7 +13,7 @@ public class ReceivableDocumentResponse
     public string Description { get; set; } = "";
 
     /// <summary>Stable document type code (invoice, debit_note, quote, internal_debit_note) for clients that name it themselves.</summary>
-    public string DocumentTypeCode { get; set; } = "";
+    public string? DocumentTypeCode { get; set; }
 
     /// <summary>Voucher letter (A/B) when the document has one.</summary>
     public string? DocumentLetter { get; set; }

@@ -30,8 +30,8 @@ public class PaymentAllocationResponse
     public int DocumentId { get; set; }
     public string DocumentDescription { get; set; } = "";
 
-    /// <summary>Stable document type code (invoice, debit_note, quote, internal_debit_note); empty when the document is unknown.</summary>
-    public string DocumentTypeCode { get; set; } = "";
+    /// <summary>Stable document type code (invoice, debit_note, quote, internal_debit_note); null when the document is unknown.</summary>
+    public string? DocumentTypeCode { get; set; }
 
     /// <summary>Voucher letter (A/B) when the document has one.</summary>
     public string? DocumentLetter { get; set; }

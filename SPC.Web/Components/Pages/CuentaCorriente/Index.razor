@@ -201,7 +201,7 @@
                                         <td class="py-1">
                                             <div class="d-inline-flex align-items-center gap-1">
                                                 <span class="badge badge-sm @GetDocumentTypeBadgeClass(mov.DocumentTypeShortCode)"
-                                                      title="@(DocumentTypeTexts.MovementLabel(mov.DocumentTypeShortCode, mov.DocumentTypeTooltip ?? mov.DocumentTypeLabel))">
+                                                      title="@(DocumentTypeTexts.MovementTooltip(mov.DocumentTypeShortCode, mov.DocumentTypeTooltip, mov.DocumentTypeLabel))">
                                                     @mov.DocumentTypeShortCode
                                                 </span>
                                                 @if (DocumentTypeTexts.MovementLabel(mov.DocumentTypeShortCode, mov.DocumentTypeLabel) is { Length: > 0 } movementLabel)

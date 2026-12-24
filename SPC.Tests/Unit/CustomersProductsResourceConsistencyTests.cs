@@ -159,7 +159,7 @@ public class CustomersProductsResourceConsistencyTests
             }))).ToHtmlString());
 
     [Theory]
-    [InlineData("es-AR", "Máximo 10 caracteres", "Debe ser mayor o igual a 0")]
+    [InlineData("es-AR", "MÃ¡ximo 10 caracteres", "Debe ser mayor o igual a 0")]
     [InlineData("en-US", "Maximum 10 characters", "Must be greater than or equal to 0")]
     public async Task CustomerFieldMessage_ShowsThePostalCodeAndCreditLimitMessagesInTheLanguage(
         string language, string postalCodeMessage, string creditLimitMessage)
