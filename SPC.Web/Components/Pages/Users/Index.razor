@@ -4,14 +4,15 @@
 @attribute [Authorize(Policy = Policies.AdminOnly)]
 @inject IUserAdminApi UsersApi
 @inject IApiService Api
+@inject IStringLocalizer<UsersResource> T
 @rendermode InteractiveServer
 
-<PageTitle>Usuarios - SPC</PageTitle>
+<PageTitle>@T["Title"] - SPC</PageTitle>
 
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="mb-0">Usuarios</h3>
-        <button class="btn btn-primary" @onclick="ShowCreate" disabled="@busy">Nuevo usuario</button>
+        <h3 class="mb-0">@T["Title"]</h3>
+        <button class="btn btn-primary" @onclick="ShowCreate" disabled="@busy">@T["New"]</button>
     </div>
 
     @if (message is not null)
@@ -22,18 +23,18 @@
     @if (createForm is not null)
     {
         <div class="card mb-4">
-            <div class="card-header"><strong>Nuevo usuario</strong></div>
+            <div class="card-header"><strong>@T["New"]</strong></div>
             <div class="card-body row g-3">
                 <div class="col-md-3">
-                    <label class="form-label" for="new-user-name">Usuario</label>
+                    <label class="form-label" for="new-user-name">@T["User"]</label>
                     <input id="new-user-name" class="form-control" @bind="createForm.UserName" autocomplete="off" />
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label" for="new-user-display">Nombre</label>
+                    <label class="form-label" for="new-user-display">@T["Name"]</label>
                     <input id="new-user-display" class="form-control" @bind="createForm.DisplayName" autocomplete="off" />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="new-user-role">Rol</label>
+                    <label class="form-label" for="new-user-role">@T["Role"]</label>
                     <select id="new-user-role" class="form-select" @bind="createForm.Role">
                         @foreach (var role in Roles.All)
                         {
@@ -42,7 +43,7 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="new-user-password">Contraseña inicial</label>
+                    <label class="form-label" for="new-user-password">@T["InitialPassword"]</label>
                     <div class="input-group">
                         <input id="new-user-password" type="password" class="form-control" @bind="createForm.InitialPassword" autocomplete="new-password" />
                         <PasswordToggle TargetId="new-user-password" />
@@ -50,9 +51,9 @@
                     <PasswordStrength InputId="new-user-password" />
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label" for="new-user-salesrep">Vendedor (opcional)</label>
+                    <label class="form-label" for="new-user-salesrep">@T["SalesRepOptional"]</label>
                     <select id="new-user-salesrep" class="form-select" @bind="createSalesRep">
-                        <option value="">Sin vendedor</option>
+                        <option value="">@T["NoSalesRep"]</option>
                         @foreach (var rep in salesReps)
                         {
                             <option value="@rep.Id">@rep.Name</option>
@@ -60,9 +61,9 @@
                     </select>
                 </div>
                 <div class="col-12">
-                    <p class="small text-muted mb-2">Mínimo 12 caracteres, con mayúscula, minúscula y número. El usuario deberá cambiarla al ingresar.</p>
-                    <button class="btn btn-primary" @onclick="CreateAsync" disabled="@busy">Crear usuario</button>
-                    <button class="btn btn-outline-secondary" @onclick="() => createForm = null" disabled="@busy">Cancelar</button>
+                    <p class="small text-muted mb-2">@T["PasswordHelp"]</p>
+                    <button class="btn btn-primary" @onclick="CreateAsync" disabled="@busy">@T["Create"]</button>
+                    <button class="btn btn-outline-secondary" @onclick="() => createForm = null" disabled="@busy">@L["Common_Cancel"]</button>
                 </div>
             </div>
         </div>
@@ -81,14 +82,14 @@
             <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
-                        <th>Usuario</th>
-                        <th>Nombre</th>
-                        <th>Rol</th>
-                        <th>Estado</th>
+                        <th>@T["User"]</th>
+                        <th>@T["Name"]</th>
+                        <th>@T["Role"]</th>
+                        <th>@T["Status"]</th>
                         <th>2FA</th>
-                        <th>Bloqueado</th>
-                        <th>Vendedor</th>
-                        <th class="text-end">Acciones</th>
+                        <th>@T["Locked"]</th>
+                        <th>@T["SalesRep"]</th>
+                        <th class="text-end">@T["Actions"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -101,38 +102,38 @@
                             <td>
                                 @if (user.IsActive)
                                 {
-                                    <span class="badge bg-success">Activo</span>
+                                    <span class="badge bg-success">@T["Active"]</span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-secondary">Inactivo</span>
+                                    <span class="badge bg-secondary">@T["Inactive"]</span>
                                 }
                                 @if (user.MustChangePassword)
                                 {
-                                    <span class="badge bg-warning text-dark ms-1">Debe cambiar contraseña</span>
+                                    <span class="badge bg-warning text-dark ms-1">@T["MustChangePassword"]</span>
                                 }
                             </td>
-                            <td>@(user.TwoFactorEnabled ? "Sí" : "No")</td>
-                            <td>@(user.LockedOutUntilUtc is { } until ? $"Hasta {until.ToLocalTime():dd/MM/yyyy HH:mm}" : "No")</td>
+                            <td>@(user.TwoFactorEnabled ? T["Yes"] : T["No"])</td>
+                            <td>@(user.LockedOutUntilUtc is { } until ? T["LockedUntil", until.ToLocalTime().ToString("g")] : T["No"])</td>
                             <td>@SalesRepName(user.SalesRepId)</td>
                             <td class="text-end text-nowrap">
-                                <button class="btn btn-sm btn-outline-primary" @onclick="() => ShowEdit(user)" disabled="@busy">Editar</button>
+                                <button class="btn btn-sm btn-outline-primary" @onclick="() => ShowEdit(user)" disabled="@busy">@T["Edit"]</button>
                                 @if (user.IsActive)
                                 {
-                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Confirm(user, UserAction.Disable)" disabled="@busy">Desactivar</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Confirm(user, UserAction.Disable)" disabled="@busy">@T["Disable"]</button>
                                 }
                                 else
                                 {
-                                    <button class="btn btn-sm btn-outline-success" @onclick="() => Confirm(user, UserAction.Enable)" disabled="@busy">Activar</button>
+                                    <button class="btn btn-sm btn-outline-success" @onclick="() => Confirm(user, UserAction.Enable)" disabled="@busy">@T["Enable"]</button>
                                 }
-                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => ShowResetPassword(user)" disabled="@busy">Restablecer contraseña</button>
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => ShowResetPassword(user)" disabled="@busy">@T["ResetPassword"]</button>
                                 @if (user.TwoFactorEnabled)
                                 {
-                                    <button class="btn btn-sm btn-outline-warning" @onclick="() => Confirm(user, UserAction.ResetTwoFactor)" disabled="@busy">Restablecer 2FA</button>
+                                    <button class="btn btn-sm btn-outline-warning" @onclick="() => Confirm(user, UserAction.ResetTwoFactor)" disabled="@busy">@T["ResetTwoFactor"]</button>
                                 }
                                 @if (user.IsLockedOut)
                                 {
-                                    <button class="btn btn-sm btn-outline-info" @onclick="() => Confirm(user, UserAction.Unlock)" disabled="@busy">Desbloquear</button>
+                                    <button class="btn btn-sm btn-outline-info" @onclick="() => Confirm(user, UserAction.Unlock)" disabled="@busy">@T["Unlock"]</button>
                                 }
                             </td>
                         </tr>
@@ -149,28 +150,28 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Editar @editing.UserName</h5>
-                    <button type="button" class="btn-close" @onclick="CloseEdit" aria-label="Cerrar"></button>
+                    <h5 class="modal-title">@T["EditTitle", editing.UserName]</h5>
+                    <button type="button" class="btn-close" @onclick="CloseEdit" aria-label="@L["Common_Close"]"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label" for="edit-user-display">Nombre</label>
+                        <label class="form-label" for="edit-user-display">@T["Name"]</label>
                         <input id="edit-user-display" class="form-control" @bind="editForm.DisplayName" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="edit-user-role">Rol</label>
+                        <label class="form-label" for="edit-user-role">@T["Role"]</label>
                         <select id="edit-user-role" class="form-select" @bind="editForm.Role">
                             @foreach (var role in Roles.All)
                             {
                                 <option value="@role">@role</option>
                             }
                         </select>
-                        <div class="form-text">Cambiar el rol cierra las sesiones abiertas del usuario.</div>
+                        <div class="form-text">@T["RoleChangeNote"]</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="edit-user-salesrep">Vendedor</label>
+                        <label class="form-label" for="edit-user-salesrep">@T["SalesRep"]</label>
                         <select id="edit-user-salesrep" class="form-select" @bind="editSalesRep">
-                            <option value="">Sin vendedor</option>
+                            <option value="">@T["NoSalesRep"]</option>
                             @foreach (var rep in salesReps)
                             {
                                 <option value="@rep.Id">@rep.Name</option>
@@ -179,8 +180,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @onclick="CloseEdit" disabled="@busy">Cancelar</button>
-                    <button type="button" class="btn btn-primary" @onclick="SaveEditAsync" disabled="@busy">Guardar</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CloseEdit" disabled="@busy">@L["Common_Cancel"]</button>
+                    <button type="button" class="btn btn-primary" @onclick="SaveEditAsync" disabled="@busy">@T["Save"]</button>
                 </div>
             </div>
         </div>
@@ -193,21 +194,21 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Restablecer contraseña de @resettingPassword.UserName</h5>
-                    <button type="button" class="btn-close" @onclick="() => resettingPassword = null" aria-label="Cerrar"></button>
+                    <h5 class="modal-title">@T["ResetTitle", resettingPassword.UserName]</h5>
+                    <button type="button" class="btn-close" @onclick="() => resettingPassword = null" aria-label="@L["Common_Close"]"></button>
                 </div>
                 <div class="modal-body">
-                    <label class="form-label" for="reset-password">Nueva contraseña</label>
+                    <label class="form-label" for="reset-password">@T["NewPassword"]</label>
                     <div class="input-group">
                         <input id="reset-password" type="password" class="form-control" @bind="resetPasswordValue" autocomplete="new-password" />
                         <PasswordToggle TargetId="reset-password" />
                     </div>
                     <PasswordStrength InputId="reset-password" />
-                    <div class="form-text">El usuario deberá cambiarla al ingresar. Se cierran sus sesiones abiertas.</div>
+                    <div class="form-text">@T["ResetNote"]</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" @onclick="() => resettingPassword = null" disabled="@busy">Cancelar</button>
-                    <button type="button" class="btn btn-danger" @onclick="ResetPasswordAsync" disabled="@busy">Restablecer</button>
+                    <button type="button" class="btn btn-secondary" @onclick="() => resettingPassword = null" disabled="@busy">@L["Common_Cancel"]</button>
+                    <button type="button" class="btn btn-danger" @onclick="ResetPasswordAsync" disabled="@busy">@T["Reset"]</button>
                 </div>
             </div>
         </div>
@@ -217,7 +218,7 @@
 <ConfirmDialog IsVisible="pendingAction is not null"
                Title="@ConfirmTitle"
                Message="@ConfirmMessage"
-               ConfirmText="Confirmar"
+               ConfirmText="@L["Common_Confirm"]"
                ConfirmButtonClass="@(pendingAction?.Action == UserAction.Enable ? "success" : "danger")"
                OnClose="RunConfirmedAsync" />
 
@@ -244,19 +245,19 @@
 
     private string ConfirmTitle => pendingAction?.Action switch
     {
-        UserAction.Disable => "Desactivar usuario",
-        UserAction.Enable => "Activar usuario",
-        UserAction.ResetTwoFactor => "Restablecer verificación en dos pasos",
-        UserAction.Unlock => "Desbloquear usuario",
-        _ => "Confirmar"
+        UserAction.Disable => T["Confirm_DisableTitle"],
+        UserAction.Enable => T["Confirm_EnableTitle"],
+        UserAction.ResetTwoFactor => T["Confirm_ResetTwoFactorTitle"],
+        UserAction.Unlock => T["Confirm_UnlockTitle"],
+        _ => L["Common_Confirm"]
     };
 
     private string ConfirmMessage => pendingAction is null ? string.Empty : pendingAction.Action switch
     {
-        UserAction.Disable => $"¿Desactivar a {pendingAction.User.UserName}? No podrá ingresar y se cierran sus sesiones.",
-        UserAction.Enable => $"¿Activar a {pendingAction.User.UserName}?",
-        UserAction.ResetTwoFactor => $"¿Quitar la verificación en dos pasos de {pendingAction.User.UserName}? Se olvidan sus equipos recordados y deberá activarla de nuevo.",
-        UserAction.Unlock => $"¿Desbloquear a {pendingAction.User.UserName}?",
+        UserAction.Disable => T["Confirm_DisableMessage", pendingAction.User.UserName],
+        UserAction.Enable => T["Confirm_EnableMessage", pendingAction.User.UserName],
+        UserAction.ResetTwoFactor => T["Confirm_ResetTwoFactorMessage", pendingAction.User.UserName],
+        UserAction.Unlock => T["Confirm_UnlockMessage", pendingAction.User.UserName],
         _ => string.Empty
     };
 
@@ -300,7 +301,7 @@
             return;
         }
 
-        ShowSuccess($"Usuario {result.Value!.UserName} creado. Deberá cambiar la contraseña al ingresar.");
+        ShowSuccess(T["Created", result.Value!.UserName]);
         createForm = null;
         await LoadAsync();
     }
@@ -330,7 +331,7 @@
             return;
         }
 
-        ShowSuccess($"Usuario {result.Value!.UserName} actualizado.");
+        ShowSuccess(T["Updated", result.Value!.UserName]);
         CloseEdit();
         await LoadAsync();
     }
@@ -353,7 +354,7 @@
             return;
         }
 
-        ShowSuccess($"Contraseña de {result.Value!.UserName} restablecida.");
+        ShowSuccess(T["PasswordWasReset", result.Value!.UserName]);
         resettingPassword = null;
         await LoadAsync();
     }
@@ -384,7 +385,7 @@
             return;
         }
 
-        ShowSuccess($"Usuario {result.Value!.UserName} actualizado.");
+        ShowSuccess(T["Updated", result.Value!.UserName]);
         await LoadAsync();
     }
 

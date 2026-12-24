@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Usuarios</value></data>
+  <data name="New" xml:space="preserve"><value>Nuevo usuario</value></data>
+  <data name="User" xml:space="preserve"><value>Usuario</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Role" xml:space="preserve"><value>Rol</value></data>
+  <data name="InitialPassword" xml:space="preserve"><value>Contraseña inicial</value></data>
+  <data name="SalesRepOptional" xml:space="preserve"><value>Vendedor (opcional)</value></data>
+  <data name="SalesRep" xml:space="preserve"><value>Vendedor</value></data>
+  <data name="NoSalesRep" xml:space="preserve"><value>Sin vendedor</value></data>
+  <data name="PasswordHelp" xml:space="preserve"><value>Mínimo 12 caracteres, con mayúscula, minúscula y número. El usuario deberá cambiarla al ingresar.</value></data>
+  <data name="Create" xml:space="preserve"><value>Crear usuario</value></data>
+  <data name="Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Locked" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="Actions" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Inactive" xml:space="preserve"><value>Inactivo</value></data>
+  <data name="MustChangePassword" xml:space="preserve"><value>Debe cambiar contraseña</value></data>
+  <data name="Yes" xml:space="preserve"><value>Sí</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="LockedUntil" xml:space="preserve"><value>Hasta {0}</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Disable" xml:space="preserve"><value>Desactivar</value></data>
+  <data name="Enable" xml:space="preserve"><value>Activar</value></data>
+  <data name="ResetPassword" xml:space="preserve"><value>Restablecer contraseña</value></data>
+  <data name="ResetTwoFactor" xml:space="preserve"><value>Restablecer 2FA</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="EditTitle" xml:space="preserve"><value>Editar {0}</value></data>
+  <data name="RoleChangeNote" xml:space="preserve"><value>Cambiar el rol cierra las sesiones abiertas del usuario.</value></data>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="ResetTitle" xml:space="preserve"><value>Restablecer contraseña de {0}</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="ResetNote" xml:space="preserve"><value>El usuario deberá cambiarla al ingresar. Se cierran sus sesiones abiertas.</value></data>
+  <data name="Reset" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="Confirm_DisableTitle" xml:space="preserve"><value>Desactivar usuario</value></data>
+  <data name="Confirm_EnableTitle" xml:space="preserve"><value>Activar usuario</value></data>
+  <data name="Confirm_ResetTwoFactorTitle" xml:space="preserve"><value>Restablecer verificación en dos pasos</value></data>
+  <data name="Confirm_UnlockTitle" xml:space="preserve"><value>Desbloquear usuario</value></data>
+  <data name="Confirm_DisableMessage" xml:space="preserve"><value>¿Desactivar a {0}? No podrá ingresar y se cierran sus sesiones.</value></data>
+  <data name="Confirm_EnableMessage" xml:space="preserve"><value>¿Activar a {0}?</value></data>
+  <data name="Confirm_ResetTwoFactorMessage" xml:space="preserve"><value>¿Quitar la verificación en dos pasos de {0}? Se olvidan sus equipos recordados y deberá activarla de nuevo.</value></data>
+  <data name="Confirm_UnlockMessage" xml:space="preserve"><value>¿Desbloquear a {0}?</value></data>
+  <data name="Created" xml:space="preserve"><value>Usuario {0} creado. Deberá cambiar la contraseña al ingresar.</value></data>
+  <data name="Updated" xml:space="preserve"><value>Usuario {0} actualizado.</value></data>
+  <data name="PasswordWasReset" xml:space="preserve"><value>Contraseña de {0} restablecida.</value></data>
+</root>
