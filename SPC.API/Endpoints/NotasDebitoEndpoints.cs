@@ -1,5 +1,6 @@
 using SPC.API.Contracts.DebitNotes;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -28,7 +29,7 @@ public static class DebitNotesEndpoints
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         })
         .WithName("CreateDebitNote")
@@ -42,11 +43,11 @@ public static class DebitNotesEndpoints
                 var result = await commandService.VoidAsync(id, request.Reason);
                 return result
                     ? Results.Ok(new { message = "Nota de debito IsVoided correctamente" })
-                    : Results.NotFound(new { error = "Nota de debito no encontrada o ya IsVoided" });
+                    : Results.NotFound(BusinessErrorResponses.Of("Nota de debito no encontrada o ya IsVoided", BusinessErrorCodes.DebitNoteNotFoundOrAlreadyVoided));
             }
             catch (DocumentHasActiveAllocationsException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         })
         .WithName("AnularDebitNote")
@@ -85,7 +86,7 @@ public static class DebitNotesEndpoints
             var note = await queryService.GetByNumberAsync(debitNoteNumber, customerId, voucherType, pointOfSale);
             return note != null
                 ? Results.Ok(note)
-                : Results.NotFound(new { error = "Nota de debito no encontrada" });
+                : Results.NotFound(BusinessErrorResponses.Of("Nota de debito no encontrada", BusinessErrorCodes.DebitNoteNotFound));
         })
         .WithName("GetDebitNoteByNumber")
         .WithDescription("Returns a debit note by document number and optional customer filter");
@@ -96,7 +97,7 @@ public static class DebitNotesEndpoints
             var note = await queryService.GetByIdAsync(id);
             return note != null
                 ? Results.Ok(note)
-                : Results.NotFound(new { error = "Nota de debito no encontrada" });
+                : Results.NotFound(BusinessErrorResponses.Of("Nota de debito no encontrada", BusinessErrorCodes.DebitNoteNotFound));
         })
         .WithName("GetDebitNoteById")
         .WithDescription("Returns a debit note by ID with all details");
@@ -126,7 +127,7 @@ public static class DebitNotesEndpoints
         group.MapGet("/buscar", async (string? termino, IDebitNoteQueryService queryService) =>
         {
             if (string.IsNullOrWhiteSpace(termino))
-                return Results.BadRequest(new { error = "Debe proporcionar un termino de busqueda" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Debe proporcionar un termino de busqueda", BusinessErrorCodes.DebitNoteSearchTermRequired));
 
             var notes = await queryService.SearchAsync(termino);
             return Results.Ok(notes);

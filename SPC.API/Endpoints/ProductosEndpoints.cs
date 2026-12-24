@@ -1,5 +1,6 @@
 ﻿using SPC.API.Contracts.Products;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -28,7 +29,7 @@ public static class ProductsEndpoints
             var producto = await service.GetByIdAsync(id);
             return producto != null
                 ? Results.Ok(producto)
-                : Results.NotFound(new { error = "Product no encontrado" });
+                : Results.NotFound(BusinessErrorResponses.Of("Product no encontrado", BusinessErrorCodes.ProductNotFound));
         })
         .WithName("GetProductById")
         .WithDescription("Returns a product by ID");
@@ -37,7 +38,7 @@ public static class ProductsEndpoints
         group.MapGet("/buscar", async (string? Description, IProductsService service) =>
         {
             if (string.IsNullOrWhiteSpace(Description))
-                return Results.BadRequest(new { error = "Debe proporcionar una descripción" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Debe proporcionar una descripción", BusinessErrorCodes.ProductSearchTermRequired));
 
             var productos = await service.SearchAsync(Description);
             return Results.Ok(productos);
@@ -60,7 +61,7 @@ public static class ProductsEndpoints
             var producto = await service.UpdateAsync(id, request);
             return producto != null
                 ? Results.Ok(producto)
-                : Results.NotFound(new { error = "Product no encontrado" });
+                : Results.NotFound(BusinessErrorResponses.Of("Product no encontrado", BusinessErrorCodes.ProductNotFound));
         })
         .WithName("UpdateProduct")
         .WithDescription("Updates an existing product");
@@ -71,7 +72,7 @@ public static class ProductsEndpoints
             var deleted = await service.DeleteAsync(id);
             return deleted
                 ? Results.NoContent()
-                : Results.NotFound(new { error = "Product no encontrado" });
+                : Results.NotFound(BusinessErrorResponses.Of("Product no encontrado", BusinessErrorCodes.ProductNotFound));
         })
         .WithName("DeleteProduct")
         .WithDescription("Soft deletes a product (sets IsActive = false)");

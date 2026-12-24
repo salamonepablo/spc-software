@@ -1,5 +1,6 @@
 ﻿using SPC.API.Contracts.Quotes;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -41,7 +42,7 @@ public static class QuotesEndpoints
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         });
 
@@ -59,11 +60,11 @@ public static class QuotesEndpoints
                 var result = await commandService.VoidAsync(id, request.Reason);
                 return result
                     ? Results.Ok(new { message = "Quote voided successfully" })
-                    : Results.NotFound(new { error = "Quote not found or already voided" });
+                    : Results.NotFound(BusinessErrorResponses.Of("Quote not found or already voided", BusinessErrorCodes.QuoteNotFoundOrAlreadyVoided));
             }
             catch (DocumentHasActiveAllocationsException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         });
 
@@ -122,7 +123,7 @@ public static class QuotesEndpoints
             var quote = await queryService.GetByIdAsync(id);
             return quote != null
                 ? Results.Ok(quote)
-                : Results.NotFound(new { error = "Quote not found" });
+                : Results.NotFound(BusinessErrorResponses.Of("Quote not found", BusinessErrorCodes.QuoteNotFound));
         });
 
         if (includeMetadata)
@@ -137,7 +138,7 @@ public static class QuotesEndpoints
             var quote = await queryService.GetByNumberAsync(quoteNumber);
             return quote != null
                 ? Results.Ok(quote)
-                : Results.NotFound(new { error = "Quote not found" });
+                : Results.NotFound(BusinessErrorResponses.Of("Quote not found", BusinessErrorCodes.QuoteNotFound));
         });
 
         if (includeMetadata)
@@ -179,7 +180,7 @@ public static class QuotesEndpoints
         builder = group.MapGet("/buscar", async (string? termino, IQuoteQueryService queryService) =>
         {
             if (string.IsNullOrWhiteSpace(termino))
-                return Results.BadRequest(new { error = "Search term is required" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Search term is required", BusinessErrorCodes.QuoteSearchTermRequired));
 
             var quotes = await queryService.SearchAsync(termino);
             return Results.Ok(quotes);

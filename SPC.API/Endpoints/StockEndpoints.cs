@@ -1,4 +1,5 @@
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -61,7 +62,7 @@ public static class StockEndpoints
         group.MapGet("/buscar", async (string? termino, IStockService service) =>
         {
             if (string.IsNullOrWhiteSpace(termino))
-                return Results.BadRequest(new { error = "Debe proporcionar un termino de busqueda" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Debe proporcionar un termino de busqueda", BusinessErrorCodes.StockSearchTermRequired));
 
             var stock = await service.SearchAsync(termino);
             return Results.Ok(stock);

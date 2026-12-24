@@ -3,6 +3,7 @@ using SPC.API.Contracts.CreditNotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
 using SPC.Shared.Security;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -44,20 +45,20 @@ public class CreditNoteCommandService : ICreditNoteCommandService
         var customer = await _db.Customers
             .Include(c => c.TaxCondition)
             .FirstOrDefaultAsync(c => c.Id == request.CustomerId)
-            ?? throw new InvalidOperationException($"Customer {request.CustomerId} no encontrado");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.CustomerNotFoundById, $"Customer {request.CustomerId} no encontrado", request.CustomerId);
 
         // 2. Validate and load branch
         var branch = await _db.Branches.FindAsync(request.BranchId)
-            ?? throw new InvalidOperationException($"Sucursal {request.BranchId} no encontrada");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.BranchNotFoundById, $"Sucursal {request.BranchId} no encontrada", request.BranchId);
 
         // 3. Validate invoice if provided
         if (request.InvoiceId.HasValue)
         {
             var invoice = await _db.Invoices.FindAsync(request.InvoiceId.Value);
             if (invoice == null)
-                throw new InvalidOperationException($"Invoice {request.InvoiceId} no encontrada");
+                throw new BusinessRuleException(BusinessErrorCodes.CreditNoteInvoiceNotFound, $"Invoice {request.InvoiceId} no encontrada", request.InvoiceId);
             if (invoice.CustomerId != request.CustomerId)
-                throw new InvalidOperationException("La factura no pertenece al cliente especificado");
+                throw new BusinessRuleException(BusinessErrorCodes.CreditNoteInvoiceOtherCustomer, "La factura no pertenece al cliente especificado");
         }
 
         // 4. Load all products
@@ -69,7 +70,7 @@ public class CreditNoteCommandService : ICreditNoteCommandService
         foreach (var detail in request.Details)
         {
             if (!products.ContainsKey(detail.ProductId))
-                throw new InvalidOperationException($"Product {detail.ProductId} no encontrado");
+                throw new BusinessRuleException(BusinessErrorCodes.ProductNotFoundById, $"Product {detail.ProductId} no encontrado", detail.ProductId);
         }
 
         // 5. Get VAT rate from configuration

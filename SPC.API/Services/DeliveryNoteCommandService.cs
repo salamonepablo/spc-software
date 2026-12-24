@@ -8,6 +8,7 @@ using SPC.API.Contracts.DeliveryNotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
 using SPC.Shared.Security;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -23,7 +24,7 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
             ? await db.Database.BeginTransactionAsync(IsolationLevel.Serializable) : null;
         if (request.BranchId <= 0 && request.InvoiceId.HasValue)
             request.BranchId = await db.Invoices.Where(i => i.Id == request.InvoiceId.Value).Select(i => i.BranchId).SingleOrDefaultAsync();
-        if (request.BranchId <= 0) throw new InvalidOperationException("La sucursal es obligatoria");
+        if (request.BranchId <= 0) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteBranchRequired, "La sucursal es obligatoria");
         var fingerprint = Fingerprint(request);
 
         var existing = await db.DeliveryNotes.Where(n => n.BranchId == request.BranchId && n.IdempotencyKey == idempotencyKey)
@@ -37,29 +38,29 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
         }
 
         var branch = await db.Branches.SingleOrDefaultAsync(b => b.Id == request.BranchId && b.IsActive)
-            ?? throw new InvalidOperationException("La sucursal no existe o está inactiva");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteBranchNotFound, "La sucursal no existe o está inactiva");
         Invoice? invoice = null;
         if (request.InvoiceId.HasValue)
         {
             invoice = await db.Invoices.Include(i => i.Details).SingleOrDefaultAsync(i => i.Id == request.InvoiceId.Value)
-                ?? throw new InvalidOperationException("La factura de origen no existe");
-            if (invoice.IsVoided) throw new InvalidOperationException("No se puede crear un remito desde una factura anulada");
+                ?? throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteSourceInvoiceNotFound, "La factura de origen no existe");
+            if (invoice.IsVoided) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteSourceInvoiceVoided, "No se puede crear un remito desde una factura anulada");
             request.CustomerId = invoice.CustomerId;
-            if (request.Details.Count != 0) throw new InvalidOperationException("Las líneas se copian íntegramente desde la factura");
-            if (invoice.Details.Count == 0) throw new InvalidOperationException("La factura no tiene líneas para copiar");
+            if (request.Details.Count != 0) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteLinesCopiedFromInvoice, "Las líneas se copian íntegramente desde la factura");
+            if (invoice.Details.Count == 0) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteSourceInvoiceWithoutLines, "La factura no tiene líneas para copiar");
         }
         if (!await db.Customers.AnyAsync(c => c.Id == request.CustomerId && c.IsActive))
-            throw new InvalidOperationException("El cliente no existe o está inactivo");
+            throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteCustomerNotFound, "El cliente no existe o está inactivo");
         if (request.SalesRepId.HasValue && !await db.SalesReps.AnyAsync(s => s.Id == request.SalesRepId && s.IsActive))
-            throw new InvalidOperationException("El vendedor no existe o está inactivo");
+            throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteSalesRepNotFound, "El vendedor no existe o está inactivo");
 
         var details = invoice != null
             ? invoice.Details.Select(d => new DeliveryNoteDetail { ItemNumber = d.ItemNumber, ProductId = d.ProductId, Quantity = d.Quantity }).ToList()
             : request.Details.Select((d, i) => new DeliveryNoteDetail { ItemNumber = i + 1, ProductId = d.ProductId, Quantity = d.Quantity }).ToList();
         var productIds = details.Select(d => d.ProductId).Distinct().ToList();
         if (details.Any(d => d.Quantity <= 0) || await db.Products.CountAsync(p => productIds.Contains(p.Id) && p.IsActive) != productIds.Count)
-            throw new InvalidOperationException("Hay productos inválidos o cantidades no positivas");
-        if (details.Count == 0) throw new InvalidOperationException("El remito debe incluir al menos una línea");
+            throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteInvalidProductsOrQuantities, "Hay productos inválidos o cantidades no positivas");
+        if (details.Count == 0) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteLinesRequired, "El remito debe incluir al menos una línea");
 
         var note = new DeliveryNote {
             BranchId = request.BranchId, PointOfSale = request.PointOfSale ?? branch.PointOfSale,
@@ -72,13 +73,13 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
         };
         if (invoice == null && request.AdjustStock)
         {
-            if (!note.SalesRepId.HasValue) throw new InvalidOperationException("Se requiere vendedor para ajustar stock");
+            if (!note.SalesRepId.HasValue) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteSalesRepRequiredForStock, "Se requiere vendedor para ajustar stock");
             var warehouseId = await db.Warehouses.Where(w => w.AssociatedSalesRepId == note.SalesRepId && w.IsActive)
-                .Select(w => (int?)w.Id).SingleOrDefaultAsync() ?? throw new InvalidOperationException("El vendedor no tiene depósito activo asociado");
+                .Select(w => (int?)w.Id).SingleOrDefaultAsync() ?? throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteSalesRepWithoutWarehouse, "El vendedor no tiene depósito activo asociado");
             foreach (var line in details.GroupBy(d => d.ProductId).Select(g => new { ProductId = g.Key, Quantity = g.Sum(x => x.Quantity) }))
             {
                 var stock = await db.Stocks.SingleOrDefaultAsync(s => s.ProductId == line.ProductId && s.WarehouseId == warehouseId)
-                    ?? throw new InvalidOperationException($"No existe stock para producto {line.ProductId} en depósito {warehouseId}");
+                    ?? throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteStockMissing, $"No existe stock para producto {line.ProductId} en depósito {warehouseId}", line.ProductId, warehouseId);
                 stock.Quantity -= line.Quantity;
             }
         }
@@ -92,7 +93,7 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
 
     public async Task<DeliveryNoteNextNumberResponse> GetNextNumberAsync(int branchId)
     {
-        if (!await db.Branches.AnyAsync(b => b.Id == branchId && b.IsActive)) throw new InvalidOperationException("La sucursal no existe o está inactiva");
+        if (!await db.Branches.AnyAsync(b => b.Id == branchId && b.IsActive)) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteBranchNotFound, "La sucursal no existe o está inactiva");
         var current = await db.BranchDeliveryNoteSequences.Where(s => s.BranchId == branchId).Select(s => (long?)s.NextDeliveryNoteNumber).SingleOrDefaultAsync();
         var max = await db.DeliveryNotes.Where(n => n.BranchId == branchId).Select(n => (long?)n.DeliveryNoteNumber).MaxAsync() ?? 0;
         return new() { BranchId = branchId, NextNumber = Math.Max(current ?? 1, max + 1) };
@@ -104,7 +105,7 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
             .Select(n => (long?)n.DeliveryNoteNumber).MaxAsync() ?? 0L;
         var floor = maximum + 1;
         if (requestedNumber.HasValue && requestedNumber.Value <= 0)
-            throw new InvalidOperationException("El número de remito debe ser positivo");
+            throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteNumberNotPositive, "El número de remito debe ser positivo");
         if (requestedNumber.HasValue && await db.DeliveryNotes.AnyAsync(n => n.BranchId == branchId && n.DeliveryNoteNumber == requestedNumber.Value))
             throw new DeliveryNoteNumberConflictException();
 
@@ -161,9 +162,9 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
     }
     private static void Validate(CreateDeliveryNoteRequest r, string key)
     {
-        if (string.IsNullOrWhiteSpace(key) || key.Length > 128) throw new InvalidOperationException("Idempotency-Key es requerido y admite hasta 128 caracteres");
-        if ((!r.InvoiceId.HasValue && r.BranchId <= 0) || (!r.InvoiceId.HasValue && r.CustomerId <= 0) || r.DeliveryNoteDate == default) throw new InvalidOperationException("Sucursal, cliente y fecha son obligatorios");
-        if (r.Details.Any(d => d.Quantity <= 0)) throw new InvalidOperationException("Las cantidades deben ser positivas");
+        if (string.IsNullOrWhiteSpace(key) || key.Length > 128) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteIdempotencyKeyInvalid, "Idempotency-Key es requerido y admite hasta 128 caracteres");
+        if ((!r.InvoiceId.HasValue && r.BranchId <= 0) || (!r.InvoiceId.HasValue && r.CustomerId <= 0) || r.DeliveryNoteDate == default) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteHeaderRequired, "Sucursal, cliente y fecha son obligatorios");
+        if (r.Details.Any(d => d.Quantity <= 0)) throw new BusinessRuleException(BusinessErrorCodes.DeliveryNoteQuantitiesNotPositive, "Las cantidades deben ser positivas");
     }
     private static string Fingerprint(CreateDeliveryNoteRequest r)
     {
@@ -175,5 +176,7 @@ public sealed class DeliveryNoteCommandService(SPCDbContext db, ICurrentUser? cu
     private static string? Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }
 
-public sealed class DeliveryNoteIdempotencyConflictException() : InvalidOperationException("Idempotency-Key ya fue usado con una solicitud diferente");
-public sealed class DeliveryNoteNumberConflictException() : InvalidOperationException("El número de remito ya existe para la sucursal seleccionada");
+public sealed class DeliveryNoteIdempotencyConflictException()
+    : BusinessRuleException(BusinessErrorCodes.DeliveryNoteIdempotencyConflict, "Idempotency-Key ya fue usado con una solicitud diferente");
+public sealed class DeliveryNoteNumberConflictException()
+    : BusinessRuleException(BusinessErrorCodes.DeliveryNoteNumberConflict, "El número de remito ya existe para la sucursal seleccionada");

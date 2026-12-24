@@ -3,6 +3,7 @@ using SPC.API.Contracts.Quotes;
 using SPC.API.Data;
 using SPC.Shared.Models;
 using SPC.Shared.Security;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -37,11 +38,11 @@ public class QuoteCommandService : IQuoteCommandService
     {
         // 1. Validate and load customer
         var customer = await _db.Customers.FindAsync(request.CustomerId)
-            ?? throw new InvalidOperationException($"Customer {request.CustomerId} no encontrado");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.CustomerNotFoundById, $"Customer {request.CustomerId} no encontrado", request.CustomerId);
 
         // 2. Validate and load branch
         var branch = await _db.Branches.FindAsync(request.BranchId)
-            ?? throw new InvalidOperationException($"Sucursal {request.BranchId} no encontrada");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.BranchNotFoundById, $"Sucursal {request.BranchId} no encontrada", request.BranchId);
 
         // 3. Load all products
         var productIds = request.Details.Select(d => d.ProductId).Distinct().ToList();
@@ -52,7 +53,7 @@ public class QuoteCommandService : IQuoteCommandService
         foreach (var detail in request.Details)
         {
             if (!products.ContainsKey(detail.ProductId))
-                throw new InvalidOperationException($"Product {detail.ProductId} no encontrado");
+                throw new BusinessRuleException(BusinessErrorCodes.ProductNotFoundById, $"Product {detail.ProductId} no encontrado", detail.ProductId);
         }
 
         // 4. Resolve document discount
@@ -85,7 +86,7 @@ public class QuoteCommandService : IQuoteCommandService
 
         if (docCalc.Total <= 0)
         {
-            throw new InvalidOperationException("Quote total must be greater than zero");
+            throw new BusinessRuleException(BusinessErrorCodes.QuoteTotalNotPositive, "Quote total must be greater than zero");
         }
 
         // 7. Get next quote number

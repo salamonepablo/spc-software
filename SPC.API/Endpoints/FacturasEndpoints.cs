@@ -1,5 +1,6 @@
 ﻿using SPC.API.Contracts.Invoices;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -41,7 +42,7 @@ public static class InvoicesEndpoints
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         });
 
@@ -59,11 +60,11 @@ public static class InvoicesEndpoints
                 var result = await commandService.VoidAsync(id, request.Motivo);
                 return result
                     ? Results.Ok(new { message = "Invoice voided successfully" })
-                    : Results.NotFound(new { error = "Invoice not found or already voided" });
+                    : Results.NotFound(BusinessErrorResponses.Of("Invoice not found or already voided", BusinessErrorCodes.InvoiceNotFoundOrAlreadyVoided));
             }
             catch (DocumentHasActiveAllocationsException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         });
 
@@ -122,7 +123,7 @@ public static class InvoicesEndpoints
             var invoice = await queryService.GetByIdAsync(id);
             return invoice != null
                 ? Results.Ok(invoice)
-                : Results.NotFound(new { error = "Invoice not found" });
+                : Results.NotFound(BusinessErrorResponses.Of("Invoice not found", BusinessErrorCodes.InvoiceNotFound));
         });
 
         if (includeMetadata)
@@ -142,7 +143,7 @@ public static class InvoicesEndpoints
             var invoice = await queryService.GetByDocumentAsync(invoiceType, invoiceNumber, pointOfSale, customerId);
             return invoice != null
                 ? Results.Ok(invoice)
-                : Results.NotFound(new { error = "Invoice not found" });
+                : Results.NotFound(BusinessErrorResponses.Of("Invoice not found", BusinessErrorCodes.InvoiceNotFound));
         });
 
         if (includeMetadata)
@@ -184,7 +185,7 @@ public static class InvoicesEndpoints
         builder = group.MapGet("/buscar", async (string? termino, IInvoiceQueryService queryService) =>
         {
             if (string.IsNullOrWhiteSpace(termino))
-                return Results.BadRequest(new { error = "Search term is required" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Search term is required", BusinessErrorCodes.InvoiceSearchTermRequired));
 
             var invoices = await queryService.SearchAsync(termino);
             return Results.Ok(invoices);

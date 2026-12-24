@@ -1,5 +1,6 @@
 using SPC.API.Contracts.CreditNotes;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -28,7 +29,7 @@ public static class CreditNotesEndpoints
             }
             catch (InvalidOperationException ex)
             {
-                return Results.BadRequest(new { error = ex.Message });
+                return Results.BadRequest(BusinessErrorResponses.From(ex));
             }
         })
         .WithName("CreateCreditNote")
@@ -40,7 +41,7 @@ public static class CreditNotesEndpoints
             var result = await commandService.VoidAsync(id, request.Reason);
             return result
                 ? Results.Ok(new { message = "Nota de credito IsVoided correctamente" })
-                : Results.NotFound(new { error = "Nota de credito no encontrada o ya IsVoided" });
+                : Results.NotFound(BusinessErrorResponses.Of("Nota de credito no encontrada o ya IsVoided", BusinessErrorCodes.CreditNoteNotFoundOrAlreadyVoided));
         })
         .WithName("AnularCreditNote")
         .WithDescription("Voids a credit note (soft delete)");
@@ -78,7 +79,7 @@ public static class CreditNotesEndpoints
             var note = await queryService.GetByNumberAsync(creditNoteNumber, customerId, voucherType, pointOfSale);
             return note != null
                 ? Results.Ok(note)
-                : Results.NotFound(new { error = "Nota de credito no encontrada" });
+                : Results.NotFound(BusinessErrorResponses.Of("Nota de credito no encontrada", BusinessErrorCodes.CreditNoteNotFound));
         })
         .WithName("GetCreditNoteByNumber")
         .WithDescription("Returns a credit note by document number and optional customer filter");
@@ -89,7 +90,7 @@ public static class CreditNotesEndpoints
             var note = await queryService.GetByIdAsync(id);
             return note != null
                 ? Results.Ok(note)
-                : Results.NotFound(new { error = "Nota de credito no encontrada" });
+                : Results.NotFound(BusinessErrorResponses.Of("Nota de credito no encontrada", BusinessErrorCodes.CreditNoteNotFound));
         })
         .WithName("GetCreditNoteById")
         .WithDescription("Returns a credit note by ID with all details");
@@ -128,7 +129,7 @@ public static class CreditNotesEndpoints
         group.MapGet("/buscar", async (string? termino, ICreditNoteQueryService queryService) =>
         {
             if (string.IsNullOrWhiteSpace(termino))
-                return Results.BadRequest(new { error = "Debe proporcionar un termino de busqueda" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Debe proporcionar un termino de busqueda", BusinessErrorCodes.CreditNoteSearchTermRequired));
 
             var notes = await queryService.SearchAsync(termino);
             return Results.Ok(notes);

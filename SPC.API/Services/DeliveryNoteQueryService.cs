@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.DeliveryNotes;
 using SPC.API.Data;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -11,7 +12,7 @@ public sealed class DeliveryNoteQueryService(SPCDbContext db) : IDeliveryNoteQue
         if (request.Page < 1 || request.PageSize is < 1 or > 100)
             throw new ArgumentOutOfRangeException(nameof(request), "La página debe ser positiva y el tamaño debe estar entre 1 y 100");
         if (request.FromDate.HasValue && request.ToDate.HasValue && request.FromDate.Value.Date > request.ToDate.Value.Date)
-            throw new ArgumentException("La fecha desde no puede ser posterior a la fecha hasta", nameof(request));
+            throw new BusinessArgumentException(BusinessErrorCodes.DeliveryNoteSearchRangeInvalid, "La fecha desde no puede ser posterior a la fecha hasta");
 
         var query = db.DeliveryNotes.AsNoTracking().AsQueryable();
         if (request.BranchId.HasValue) query = query.Where(note => note.BranchId == request.BranchId.Value);

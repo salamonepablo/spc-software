@@ -3,6 +3,7 @@ using SPC.API.Contracts.Invoices;
 using SPC.API.Data;
 using SPC.Shared.Models;
 using SPC.Shared.Security;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Services;
 
@@ -47,11 +48,11 @@ public class InvoiceCommandService : IInvoiceCommandService
         var customer = await _db.Customers
             .Include(c => c.TaxCondition)
             .FirstOrDefaultAsync(c => c.Id == request.CustomerId)
-            ?? throw new InvalidOperationException($"Customer {request.CustomerId} no encontrado");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.CustomerNotFoundById, $"Customer {request.CustomerId} no encontrado", request.CustomerId);
 
         // 2. Validate and load branch
         var branch = await _db.Branches.FindAsync(request.BranchId)
-            ?? throw new InvalidOperationException($"Sucursal {request.BranchId} no encontrada");
+            ?? throw new BusinessRuleException(BusinessErrorCodes.BranchNotFoundById, $"Sucursal {request.BranchId} no encontrada", request.BranchId);
 
         // 3. Load all products for validation
         var productIds = request.Details.Select(d => d.ProductId).Distinct().ToList();
@@ -62,7 +63,7 @@ public class InvoiceCommandService : IInvoiceCommandService
         foreach (var detail in request.Details)
         {
             if (!products.ContainsKey(detail.ProductId))
-                throw new InvalidOperationException($"Product {detail.ProductId} no encontrado");
+                throw new BusinessRuleException(BusinessErrorCodes.ProductNotFoundById, $"Product {detail.ProductId} no encontrado", detail.ProductId);
         }
 
         // 4. Get VAT rate from configuration (not hardcoded!)

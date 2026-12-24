@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SPC.API.Contracts.DeliveryNotes;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -13,7 +14,7 @@ public static class DeliveryNotesEndpoints
         group.MapGet("/", async ([AsParameters] DeliveryNoteSearchRequest request, IDeliveryNoteQueryService service, CancellationToken cancellationToken) =>
         {
             try { return Results.Ok(await service.SearchAsync(request, cancellationToken)); }
-            catch (ArgumentException exception) { return Results.BadRequest(new { error = exception.Message }); }
+            catch (ArgumentException exception) { return Results.BadRequest(BusinessErrorResponses.From(exception)); }
         }).WithName("SearchDeliveryNotes");
         group.MapGet("/{id:int}", async (int id, IDeliveryNoteQueryService service, CancellationToken cancellationToken) =>
         {
@@ -35,7 +36,7 @@ public static class DeliveryNotesEndpoints
         group.MapGet("/next-number", async (int branchId, IDeliveryNoteCommandService service) =>
         {
             try { return Results.Ok(await service.GetNextNumberAsync(branchId)); }
-            catch (InvalidOperationException ex) { return Results.BadRequest(new { error = ex.Message }); }
+            catch (InvalidOperationException ex) { return Results.BadRequest(BusinessErrorResponses.From(ex)); }
         }).WithName("GetNextDeliveryNoteNumber");
         group.MapPost("/", async (CreateDeliveryNoteRequest request, HttpRequest http, IDeliveryNoteCommandService service) =>
         {
@@ -45,13 +46,13 @@ public static class DeliveryNotesEndpoints
                 var (note, replay) = await service.CreateAsync(request, key ?? "");
                 return replay ? Results.Ok(note) : Results.Created($"/api/delivery-notes/{note.Id}", note);
             }
-            catch (DeliveryNoteIdempotencyConflictException ex) { return Results.Conflict(new { error = ex.Message }); }
-            catch (DeliveryNoteNumberConflictException ex) { return Results.Conflict(new { error = ex.Message }); }
+            catch (DeliveryNoteIdempotencyConflictException ex) { return Results.Conflict(BusinessErrorResponses.From(ex)); }
+            catch (DeliveryNoteNumberConflictException ex) { return Results.Conflict(BusinessErrorResponses.From(ex)); }
             catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
             {
-                return Results.Conflict(new { error = "El número de remito o la clave de idempotencia ya fue utilizado" });
+                return Results.Conflict(BusinessErrorResponses.Of("El número de remito o la clave de idempotencia ya fue utilizado", BusinessErrorCodes.DeliveryNoteNumberOrKeyInUse));
             }
-            catch (InvalidOperationException ex) { return Results.BadRequest(new { error = ex.Message }); }
+            catch (InvalidOperationException ex) { return Results.BadRequest(BusinessErrorResponses.From(ex)); }
         }).WithName("CreateDeliveryNote");
         return app;
     }

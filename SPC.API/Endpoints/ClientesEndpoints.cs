@@ -1,5 +1,6 @@
 ﻿using SPC.API.Contracts.Customers;
 using SPC.API.Services;
+using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
 
@@ -47,7 +48,7 @@ public static class CustomersEndpoints
             var cliente = await service.GetByIdAsync(id);
             return cliente != null
                 ? Results.Ok(cliente)
-                : Results.NotFound(new { error = "Customer no encontrado" });
+                : Results.NotFound(BusinessErrorResponses.Of("Customer no encontrado", BusinessErrorCodes.CustomerNotFound));
         })
         .WithName("GetCustomerById")
         .WithDescription("Returns a customer by ID");
@@ -56,7 +57,7 @@ public static class CustomersEndpoints
         group.MapGet("/buscar", async (string? Name, ICustomersService service) =>
         {
             if (string.IsNullOrWhiteSpace(Name))
-                return Results.BadRequest(new { error = "Debe proporcionar un Name para buscar" });
+                return Results.BadRequest(BusinessErrorResponses.Of("Debe proporcionar un Name para buscar", BusinessErrorCodes.CustomerSearchTermRequired));
 
             var clientes = await service.SearchAsync(Name);
             return Results.Ok(clientes);
@@ -79,7 +80,7 @@ public static class CustomersEndpoints
             var cliente = await service.UpdateAsync(id, request);
             return cliente != null
                 ? Results.Ok(cliente)
-                : Results.NotFound(new { error = "Customer no encontrado" });
+                : Results.NotFound(BusinessErrorResponses.Of("Customer no encontrado", BusinessErrorCodes.CustomerNotFound));
         })
         .WithName("UpdateCustomer")
         .WithDescription("Updates an existing customer");
@@ -90,7 +91,7 @@ public static class CustomersEndpoints
             var deleted = await service.DeleteAsync(id);
             return deleted
                 ? Results.NoContent()
-                : Results.NotFound(new { error = "Customer no encontrado" });
+                : Results.NotFound(BusinessErrorResponses.Of("Customer no encontrado", BusinessErrorCodes.CustomerNotFound));
         })
         .WithName("DeleteCustomer")
         .WithDescription("Soft deletes a customer (sets IsActive = false)");
