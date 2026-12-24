@@ -29,6 +29,7 @@ public sealed class QuotePrintQueryService : IQuotePrintQueryService
             AfipCode = 0,
             PointOfSale = 0,
             Number = quote.QuoteNumber,
+            CustomerCode = quote.CustomerId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             Date = quote.QuoteDate,
             Customer = FiscalDocumentCustomer.FromStored(
                 customer?.CompanyName ?? "", customer?.CUIT, customer?.Address, customer?.City, customer?.Phone,

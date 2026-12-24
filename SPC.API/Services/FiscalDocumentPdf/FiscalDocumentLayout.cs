@@ -18,15 +18,24 @@ public static class FiscalDocumentLayout
 
     private const double FirstRowY = 99;
     private const double RowPitch = 6;
-    private const string NotValidAsInvoiceLegend = "Documento no válido como Factura";
     private const string ContinuationNote = "Continúa en la página siguiente";
     private const string ConsumerFinalLegend = "«Orientación al Consumidor Provincia de Buenos Aires 148»";
     private const string TransparencyTitle = "Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)";
+
+    /// <summary>Legacy "Leyenda para Monotributo" (FormImpriir, FormImprimirNC, FormImprimirND): letter A, customer condition "MO".</summary>
+    private static readonly string[] MonotributoLegendLines =
+    [
+        "El crédito fiscal discriminado en el presente comprobante, solo podrá ser",
+        "computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal",
+        "para Pequeños Contribuyentes de la Ley Nº 27.618"
+    ];
 
     private static readonly CultureInfo Culture = PrintCulture.Culture;
 
     public static IReadOnlyList<FiscalDocumentPage> Build(FiscalDocumentData data, CompanyPrintOptions company, IReadOnlyList<string>? copies = null)
     {
+        if (!data.IsFiscal)
+            return QuoteLayout.Build(data, copies ?? DefaultCopies);
         var rows = BuildRows(data.Lines);
         var chunks = rows.Count == 0 ? [new List<Row>()] : rows.Chunk(RowsPerPage).Select(chunk => chunk.ToList()).ToList();
         var pages = new List<FiscalDocumentPage>();
@@ -59,26 +68,16 @@ public static class FiscalDocumentLayout
         elements.Add(new LogoElement(10, 9, 40, 10));
         elements.Add(new TextElement(data.Title, 88, 9, 12, Bold: true));
 
-        if (data.IsFiscal)
-        {
-            elements.Add(new RectangleElement(93, 17, 9, 8));
-            elements.Add(new TextElement(data.Letter, 95, 16, 20));
-            elements.Add(new TextElement(string.Create(Culture, $"Código {data.AfipCode:00}"), 94, 23, 5, Bold: true));
-        }
-        else
-        {
-            elements.Add(new TextElement(NotValidAsInvoiceLegend, 78, 18, 8, Bold: true));
-        }
+        elements.Add(new RectangleElement(93, 17, 9, 8));
+        elements.Add(new TextElement(data.Letter, 95, 16, 20));
+        elements.Add(new TextElement(string.Create(Culture, $"Código {data.AfipCode:00}"), 94, 23, 5, Bold: true));
 
         elements.Add(new TextElement($"N°: {data.FormattedNumber}", 150, 9, 12));
         elements.Add(new TextElement(string.Create(Culture, $"Fecha: {data.Date:dd/MM/yyyy}"), 150, 16, 12));
-        if (data.IsFiscal)
-        {
-            elements.Add(new TextElement($"C.U.I.T N° {company.Cuit}", 150, 23, 9));
-            elements.Add(new TextElement($"Ing.Brutos N° {company.GrossIncomeNumber}", 150, 27, 9));
-            elements.Add(new TextElement($"Inicio de Actividades: {company.ActivityStartDate}", 150, 31, 9));
-            elements.Add(new TextElement(company.VatCondition, 150, 35, 9));
-        }
+        elements.Add(new TextElement($"C.U.I.T N° {company.Cuit}", 150, 23, 9));
+        elements.Add(new TextElement($"Ing.Brutos N° {company.GrossIncomeNumber}", 150, 27, 9));
+        elements.Add(new TextElement($"Inicio de Actividades: {company.ActivityStartDate}", 150, 31, 9));
+        elements.Add(new TextElement(company.VatCondition, 150, 35, 9));
 
         elements.Add(new TextElement(company.Name, 12, 20, 10, Bold: true));
         elements.Add(new TextElement(company.AddressLine, 12, 24.5, 10, Bold: true));
@@ -98,17 +97,12 @@ public static class FiscalDocumentLayout
             elements.Add(new TextElement(customer.TaxIdLabel, 130, 48, 10, Bold: true));
             elements.Add(new TextElement(customer.TaxId, 150, 48, 10));
         }
-        if (!customer.IsConsumerFinal)
-        {
-            elements.Add(new TextElement("Domicilio:", 15, 55, 10, Bold: true));
-            elements.Add(new TextElement(customer.Address ?? "", 35, 55, 10));
-            elements.Add(new TextElement("Localidad:", 15, 62, 10, Bold: true));
-            elements.Add(new TextElement(customer.City ?? "", 35, 62, 10));
-        }
+        elements.Add(new TextElement("Domicilio:", 15, 55, 10, Bold: true));
+        elements.Add(new TextElement(customer.Address ?? "", 35, 55, 10));
+        elements.Add(new TextElement("Localidad:", 15, 62, 10, Bold: true));
+        elements.Add(new TextElement(customer.City ?? "", 35, 62, 10));
         elements.Add(new TextElement("Teléfono:", 130, 62, 10, Bold: true));
         elements.Add(new TextElement(customer.Phone ?? "", 150, 62, 10));
-        if (!data.IsFiscal)
-            return;
         elements.Add(new TextElement("I.V.A:", 15, 69, 10, Bold: true));
         elements.Add(new TextElement(customer.VatCondition ?? "", 35, 69, 10));
 
@@ -168,11 +162,7 @@ public static class FiscalDocumentLayout
 
         elements.Add(new LineElement(130, 240, 130, 262));
         elements.Add(new LineElement(200, 240, 200, 262));
-        if (!data.IsFiscal)
-        {
-            // Quote: no VAT breakdown.
-        }
-        else if (data.ItemizesVat)
+        if (data.ItemizesVat)
         {
             elements.Add(new TextElement("Sub Total:", 135, 245, 10));
             elements.Add(new TextElement(Money(totals.Subtotal), 198, 245, 10, Alignment: TextAlignment.Right));
@@ -186,6 +176,9 @@ public static class FiscalDocumentLayout
         }
         else
         {
+            elements.Add(new TextElement("Sub Total:", 135, 245, 10));
+            // Legacy FormImpriir (letter B) prints the document total as "Sub Total".
+            elements.Add(new TextElement(Money(totals.Total), 198, 245, 10, Alignment: TextAlignment.Right));
             elements.Add(new TextElement(TransparencyTitle, 40, 241, 8, Bold: true));
             elements.Add(new LineElement(40, 245, 125, 245, Thin: true));
             elements.Add(new TextElement($"IVA Contenido: $ {Money(totals.IncludedVat)}", 40, 246, 8));
@@ -195,8 +188,12 @@ public static class FiscalDocumentLayout
         elements.Add(new TextElement("TOTAL:", 135, 264, 12, White: true));
         elements.Add(new TextElement(Money(totals.Total), 198, 264, 12, Alignment: TextAlignment.Right, White: true));
 
-        if (!data.IsFiscal)
-            return;
+        if (data.ItemizesVat && data.Customer.IsMonotributo)
+        {
+            elements.Add(new TextElement(MonotributoLegendLines[0], 40, 242, 7));
+            elements.Add(new TextElement(MonotributoLegendLines[1], 40, 245, 7));
+            elements.Add(new TextElement(MonotributoLegendLines[2], 40, 248, 7));
+        }
 
         elements.Add(new TextElement($"C.A.E: {data.Cae}", 45, 255, 10, Bold: true));
         if (data.CaeExpirationDate is { } expiration)
@@ -209,12 +206,12 @@ public static class FiscalDocumentLayout
             elements.Add(new TextElement(ConsumerFinalLegend, 15, 274, 8));
     }
 
-    private static List<Row> BuildRows(IReadOnlyList<FiscalDocumentLine> lines)
+    internal static List<Row> BuildRows(IReadOnlyList<FiscalDocumentLine> lines, int descriptionWidth = DescriptionWidth)
     {
         var rows = new List<Row>();
         foreach (var line in lines)
         {
-            var parts = Wrap(line.Description ?? "", DescriptionWidth);
+            var parts = Wrap(line.Description ?? "", descriptionWidth);
             if (parts.Count == 0)
                 parts.Add("");
             rows.Add(new Row(parts[0], line));
@@ -224,7 +221,7 @@ public static class FiscalDocumentLayout
     }
 
     /// <summary>Splits text on spaces into lines of at most <paramref name="maxLength"/> characters (long words are cut).</summary>
-    private static List<string> Wrap(string text, int maxLength)
+    internal static List<string> Wrap(string text, int maxLength)
     {
         var lines = new List<string>();
         var current = "";
@@ -253,5 +250,5 @@ public static class FiscalDocumentLayout
         return lines;
     }
 
-    private sealed record Row(string Description, FiscalDocumentLine? Line);
+    internal sealed record Row(string Description, FiscalDocumentLine? Line);
 }

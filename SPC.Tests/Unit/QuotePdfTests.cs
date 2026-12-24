@@ -17,6 +17,7 @@ public sealed class QuotePdfServiceTests
         AfipCode = 0,
         PointOfSale = 0,
         Number = 57,
+        CustomerCode = "77",
         Date = new DateTime(2026, 3, 5),
         Customer = FiscalDocumentCustomer.FromStored("Baterías Sur SRL", "30712345678", "Mitre 100", "Quilmes", "4200-0000", "Responsable Inscripto", "RI"),
         Clarification = "Validez 10 días",
@@ -32,11 +33,11 @@ public sealed class QuotePdfServiceTests
 
         PdfTextExtractor.PageCount(bytes).Should().Be(2);
         var text = PdfTextExtractor.Extract(bytes);
-        text.Should().Contain("PRESUPUESTO").And.Contain("ORIGINAL").And.Contain("DUPLICADO").And.Contain("N°: 00000057");
-        text.Should().Contain("Fecha: 05/03/2026").And.Contain("Baterías Sur SRL").And.Contain("Producto 1").And.Contain("UN");
-        text.Should().Contain("TOTAL:").And.Contain("4.000,00").And.Contain("2.000,00").And.Contain("Documento no válido como Factura");
+        text.Should().Contain("PRESUPUESTO Nº").And.Contain("ORIGINAL").And.Contain("DUPLICADO").And.Contain("Documento no válido como Factura");
+        text.Should().Contain("05/03/2026").And.Contain("Baterías Sur SRL").And.Contain("Producto 1");
+        text.Should().Contain("PRECIO Unit.").And.Contain("TOTAL $").And.Contain("4.000,00").And.Contain("2.000,00");
         text.Should().NotContain("Código").And.NotContain("C.A.E").And.NotContain("I.V.A. 21%").And.NotContain("Sub Total:")
-            .And.NotContain("Régimen de Transparencia").And.NotContain("C.U.I.T N° 30-70843254-3").And.NotContain("Condiciones de Venta:");
+            .And.NotContain("QUILPLAC S.A.").And.NotContain("30-71234567-8").And.NotContain("Condiciones de Venta:");
     }
 
     [Theory]
@@ -46,7 +47,7 @@ public sealed class QuotePdfServiceTests
     {
         var text = DeliveryNotePdfTests.WithCulture(hostCulture, () => PdfTextExtractor.Extract(CreateService().Create(SampleQuote())));
 
-        text.Should().Contain("Fecha: 05/03/2026").And.Contain("4.000,00");
+        text.Should().Contain("05/03/2026").And.Contain("4.000,00");
         text.Should().NotContain("3/5/2026").And.NotContain("4,000.00");
     }
 

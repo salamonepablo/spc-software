@@ -46,8 +46,8 @@ public sealed class InvoicePrintQueryService : IInvoicePrintQueryService
                 detail.Product?.Description ?? "",
                 detail.UnitPrice - detail.UnitPrice * detail.DiscountPercent / 100m,
                 detail.Subtotal)).ToList(),
-            Totals = new FiscalDocumentTotals(
-                invoice.Subtotal, invoice.VATPercent, invoice.VATAmount, invoice.IncludedVAT,
+            Totals = FiscalDocumentTotals.ForInvoice(
+                invoice.InvoiceType, invoice.Subtotal, invoice.VATPercent, invoice.VATAmount, invoice.IncludedVAT,
                 invoice.IIBBPercent, invoice.IIBBPerceptionAmount, invoice.Total),
             Cae = invoice.CAE,
             CaeExpirationDate = invoice.CAEExpirationDate

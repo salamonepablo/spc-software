@@ -86,7 +86,7 @@ public sealed class FiscalDocumentLayoutTests
     }
 
     [Fact]
-    public void ShortStoredDocumentPrintsAsDniAndConsumerFinalHidesTheAddress()
+    public void ShortStoredDocumentPrintsAsDniAndConsumerFinalStillPrintsTheAddressLabels()
     {
         var dni = FiscalDocumentCustomer.FromStored("Juan Pérez", "30.123.456", "Calle 1", "Lanús", null, "Consumidor Final", "CF");
         dni.TaxIdLabel.Should().Be("D.N.I N°:");
@@ -95,10 +95,59 @@ public sealed class FiscalDocumentLayoutTests
         var data = SampleInvoice("B", 6) with { Customer = dni };
         var texts = Texts(Build(data).First());
         texts.Should().Contain("D.N.I N°:").And.Contain("30123456").And.NotContain("C.U.I.T N°:");
-        texts.Should().NotContain("Domicilio:").And.NotContain("Localidad:").And.NotContain("Calle 1");
+        texts.Should().Contain("Domicilio:").And.Contain("Localidad:");
 
         var anonymous = SampleInvoice("B", 6, consumerFinal: true);
         Texts(Build(anonymous).First()).Should().NotContain("C.U.I.T N°:").And.NotContain("D.N.I N°:");
+    }
+
+    [Fact]
+    public void AddressLabelsArePrintedEvenWhenTheCustomerHasNoAddress()
+    {
+        var customer = FiscalDocumentCustomer.FromStored("CONSUMIDOR FINAL", null, null, null, null, "Consumidor Final", "CF");
+        var page = Build(SampleInvoice("B", 6) with { Customer = customer }).First();
+
+        var labels = page.Elements.OfType<TextElement>().Where(text => text.Text is "Domicilio:" or "Localidad:").ToList();
+        labels.Select(label => (label.Text, label.X, label.Y)).Should().BeEquivalentTo([("Domicilio:", 15d, 55d), ("Localidad:", 15d, 62d)]);
+    }
+
+    private const string MonotributoLegend1 = "El crédito fiscal discriminado en el presente comprobante, solo podrá ser";
+    private const string MonotributoLegend2 = "computado a efectos del Régimen de Sostenimiento e Inclusión Fiscal";
+    private const string MonotributoLegend3 = "para Pequeños Contribuyentes de la Ley Nº 27.618";
+
+    private static FiscalDocumentData WithVatCondition(FiscalDocumentData data, string description, string code) => data with
+    {
+        Customer = FiscalDocumentCustomer.FromStored("Kiosco Uno", "20123456786", "Mitre 1", "Quilmes", null, description, code)
+    };
+
+    [Theory]
+    [InlineData("A", 1)]
+    [InlineData("A", 3)]
+    [InlineData("A", 2)]
+    public void MonotributoCustomerGetsTheLey27618LegendOnLetterADocumentsAtTheLegacyPosition(string letter, int code)
+    {
+        var page = Build(WithVatCondition(SampleInvoice(letter, code), "Monotributo", "MO")).First();
+
+        var legend = page.Elements.OfType<TextElement>().Where(text => text.Text.StartsWith("El crédito fiscal") || text.Text.StartsWith("computado a") || text.Text.StartsWith("para Pequeños")).ToList();
+        legend.Select(text => (text.Text, text.X, text.Y, text.FontSize)).Should().Equal(
+            (MonotributoLegend1, 40d, 242d, 7d), (MonotributoLegend2, 40d, 245d, 7d), (MonotributoLegend3, 40d, 248d, 7d));
+    }
+
+    [Theory]
+    [InlineData("A", "Responsable Inscripto", "RI")]
+    [InlineData("B", "Monotributo", "MO")]
+    public void LegendIsNotPrintedForOtherConditionsOrLetterB(string letter, string description, string code)
+    {
+        var data = WithVatCondition(SampleInvoice(letter, letter == "A" ? 1 : 6), description, code);
+
+        Build(data).SelectMany(Texts).Should().NotContain(MonotributoLegend1).And.NotContain(MonotributoLegend3);
+    }
+
+    [Fact]
+    public void MonotributoIsRecognisedByDescriptionWhenTheCodeIsMissing()
+    {
+        FiscalDocumentCustomer.FromStored("X", null, null, null, null, "Monotributo", null).IsMonotributo.Should().BeTrue();
+        FiscalDocumentCustomer.FromStored("X", null, null, null, null, "Responsable Inscripto", "RI").IsMonotributo.Should().BeFalse();
     }
 
     [Fact]
@@ -140,7 +189,18 @@ public sealed class FiscalDocumentLayoutTests
 
         texts.Should().Contain("Régimen de Transparencia Fiscal al Consumidor (Ley 27.743)").And.Contain("IVA Contenido: $ 214,26");
         texts.Should().Contain("TOTAL:").And.Contain("1.234,56");
-        texts.Should().NotContain("Sub Total:").And.NotContain("I.V.A. 21%:");
+        texts.Should().NotContain("I.V.A. 21%:");
+    }
+
+    [Fact]
+    public void InvoiceBPrintsSubTotalLikeTheLegacyWithTheDocumentAmountAtTheLegacyPosition()
+    {
+        var page = Build(SampleInvoice("B", 6)).First();
+
+        var label = page.Elements.OfType<TextElement>().Single(text => text.Text == "Sub Total:");
+        (label.X, label.Y).Should().Be((135d, 245d));
+        var amount = page.Elements.OfType<TextElement>().Single(text => text.Y == 245 && text.X == 198);
+        amount.Text.Should().Be("1.234,56");
     }
 
     [Theory]
@@ -295,29 +355,59 @@ public sealed class FiscalDocumentLayoutOptionsTests
     }
 
     [Fact]
-    public void NonFiscalDocumentHasNoLetterBoxCodeCaeQrVatOrConditionsBar()
+    public void QuoteUsesTheLegacyTemplateWithoutCompanyBlockLogoOrCustomerCuit()
     {
         var pages = FiscalDocumentLayout.Build(QuotePdfServiceTests.SampleQuote(), new CompanyPrintOptions());
 
         pages.Select(page => page.CopyLabel).Should().Equal("ORIGINAL", "DUPLICADO");
         var page = pages[0];
         var texts = Texts(page);
-        texts.Should().Contain("PRESUPUESTO").And.Contain("N°: 00000057").And.Contain("TOTAL:").And.Contain("4.000,00");
-        texts.Should().Contain("Documento no válido como Factura").And.Contain("QUILPLAC S.A.");
-        texts.Should().NotContain("X").And.NotContain(text => text.StartsWith("Código") || text.StartsWith("C.A.E") || text.StartsWith("Fecha Vencimiento"));
-        texts.Should().NotContain(text => text.StartsWith("C.U.I.T N° ") || text.StartsWith("Ing.Brutos") || text.StartsWith("Inicio de Actividades"));
-        texts.Should().NotContain("Condiciones de Venta:").And.NotContain("I.V.A:").And.NotContain("Sub Total:");
+        texts.Should().Contain("X").And.Contain("PRESUPUESTO Nº").And.Contain("Documento no válido como Factura");
+        texts.Should().Contain("CANTIDAD").And.Contain("DETALLE").And.Contain("PRECIO Unit.").And.Contain("IMPORTE").And.Contain("TOTAL $");
+        texts.Should().Contain("00000057").And.Contain("77").And.Contain("05/03/2026").And.Contain("Baterías Sur SRL").And.Contain("Mitre 100").And.Contain("Quilmes");
+        texts.Should().Contain(text => text.StartsWith("Señor/es: ....")).And.Contain(text => text.StartsWith("Domicilio: ....")).And.Contain(text => text.StartsWith("Fecha: ...."));
+        texts.Should().NotContain("QUILPLAC S.A.").And.NotContain("TOTAL:").And.NotContain("PRESUPUESTO").And.NotContain("N°: 00000057");
+        texts.Should().NotContain(text => text.StartsWith("C.U.I.T") || text.StartsWith("Ing.Brutos") || text.StartsWith("Código") || text.StartsWith("C.A.E"));
+        texts.Should().NotContain("30-71234567-8").And.NotContain("I.V.A:").And.NotContain("Condiciones de Venta:").And.NotContain("Teléfono:");
+        page.Elements.OfType<LogoElement>().Should().BeEmpty();
         page.Elements.OfType<QrElement>().Should().BeEmpty();
-        page.Elements.OfType<RectangleElement>().Should().NotContain(new RectangleElement(93, 17, 9, 8));
+        page.Elements.OfType<RectangleElement>().Should().Contain(new RectangleElement(112, 25, 7, 7)).And.Contain(new RectangleElement(25, 10, 175, 265));
     }
 
     [Fact]
-    public void LineUnitOfMeasureIsPrintedNextToTheQuantityWhenPresent()
+    public void QuoteDrawsTheDottedRowGridAndLegacyColoursAndPositions()
     {
-        var withUnit = FiscalDocumentLayout.Build(QuotePdfServiceTests.SampleQuote(1), new CompanyPrintOptions()).First();
-        var without = FiscalDocumentLayout.Build(FiscalDocumentLayoutTests.SampleInvoice(lineCount: 1), new CompanyPrintOptions()).First();
+        var page = FiscalDocumentLayout.Build(QuotePdfServiceTests.SampleQuote(), new CompanyPrintOptions())[0];
 
-        Texts(withUnit).Should().Contain("UN");
-        Texts(without).Should().NotContain("UN");
+        page.Elements.OfType<LineElement>().Count(line => line.Dotted && line.Y1 == line.Y2 && line.X1 == 25 && line.X2 == 200).Should().Be(22);
+        var copy = page.Elements.OfType<TextElement>().Single(text => text.Text == "ORIGINAL");
+        (copy.X, copy.Y, copy.Color).Should().Be((30d, 15d, TextColor.Red));
+        var customerCode = page.Elements.OfType<TextElement>().Single(text => text.Text == "77");
+        (customerCode.X, customerCode.Y, customerCode.Color).Should().Be((30d, 25d, TextColor.Red));
+        var number = page.Elements.OfType<TextElement>().Single(text => text.Text == "00000057");
+        (number.X, number.Y, number.Color).Should().Be((165d, 26d, TextColor.Blue));
+    }
+
+    [Fact]
+    public void QuoteRowsAreEightMillimetresApartWithTheDiscountedUnitPriceAndTheTotalInTheBottomRow()
+    {
+        var data = QuotePdfServiceTests.SampleQuote(2) with
+        {
+            Lines = [new FiscalDocumentLine(2m, "Producto 1", 900m, 1800m), new FiscalDocumentLine(1m, "Producto 2", 500m, 500m)],
+            Totals = new FiscalDocumentTotals(2300m, 0m, 0m, 0m, 0m, 0m, 2300m)
+        };
+        var page = FiscalDocumentLayout.Build(data, new CompanyPrintOptions())[0];
+
+        var rows = page.Elements.OfType<TextElement>().Where(text => text.Text.StartsWith("Producto ")).ToList();
+        rows.Select(row => (row.X, row.Y)).Should().Equal((57d, 82d), (57d, 90d));
+        var texts = Texts(page);
+        texts.Should().Contain("900,00").And.Contain("1.800,00").And.Contain("500,00").And.Contain("2.300,00");
+        page.Elements.OfType<TextElement>().Single(text => text.Text == "TOTAL $").Should().Match<TextElement>(text => text.X == 125 && text.Y == 264);
+    }
+
+    [Fact]
+    public void QuoteDoesNotPrintTheUnitOfMeasureBecauseTheLegacyDoesNot()
+    {
+        Texts(FiscalDocumentLayout.Build(QuotePdfServiceTests.SampleQuote(1), new CompanyPrintOptions()).First()).Should().NotContain("UN");
     }
 }

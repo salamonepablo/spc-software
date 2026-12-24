@@ -13,6 +13,7 @@ public sealed class FiscalDocumentPdfRenderer
     private static readonly XPdfFontOptions FontOptions = new(PdfFontEncoding.WinAnsi);
     private static readonly XPen BoxPen = new(XColors.Black, 1.2);
     private static readonly XPen ThinPen = new(XColors.Black, 0.6);
+    private static readonly XPen DottedPen = new(XColors.Black, 0.6) { DashStyle = XDashStyle.Dot };
     private static readonly object FontResolverLock = new();
 
     private readonly byte[]? _logo;
@@ -78,7 +79,7 @@ public sealed class FiscalDocumentPdfRenderer
                 DrawText(graphics, text);
                 break;
             case LineElement line:
-                graphics.DrawLine(line.Thin ? ThinPen : BoxPen, Mm(line.X1), Mm(line.Y1), Mm(line.X2), Mm(line.Y2));
+                graphics.DrawLine(line.Dotted ? DottedPen : line.Thin ? ThinPen : BoxPen, Mm(line.X1), Mm(line.Y1), Mm(line.X2), Mm(line.Y2));
                 break;
             case RectangleElement rectangle when rectangle.Filled:
                 graphics.DrawRectangle(XBrushes.Black, Mm(rectangle.X), Mm(rectangle.Y), Mm(rectangle.Width), Mm(rectangle.Height));
@@ -100,7 +101,12 @@ public sealed class FiscalDocumentPdfRenderer
     private static void DrawText(XGraphics graphics, TextElement text)
     {
         var font = new XFont("Carlito", text.FontSize, text.Bold ? XFontStyleEx.Bold : XFontStyleEx.Regular, FontOptions);
-        var brush = text.White ? XBrushes.White : XBrushes.Black;
+        var brush = text.White ? XBrushes.White : text.Color switch
+        {
+            TextColor.Red => XBrushes.Red,
+            TextColor.Blue => XBrushes.Blue,
+            _ => XBrushes.Black
+        };
         var x = Mm(text.X);
         if (text.Alignment == TextAlignment.Right)
             x -= graphics.MeasureString(text.Text, font).Width;

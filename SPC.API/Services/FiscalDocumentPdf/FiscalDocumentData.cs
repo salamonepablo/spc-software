@@ -12,7 +12,8 @@ public sealed record FiscalDocumentCustomer(
     string? City,
     string? Phone,
     string? VatCondition,
-    bool IsConsumerFinal)
+    bool IsConsumerFinal,
+    bool IsMonotributo = false)
 {
     public const string CuitLabel = "C.U.I.T N°:";
     public const string DniLabel = "D.N.I N°:";
@@ -29,7 +30,9 @@ public sealed record FiscalDocumentCustomer(
         var taxId = isDni ? digits : TaxIdFormat.Format(storedTaxId);
         var consumerFinal = string.Equals(vatConditionCode?.Trim(), "CF", StringComparison.OrdinalIgnoreCase)
             || string.Equals(name?.Trim(), "CONSUMIDOR FINAL", StringComparison.OrdinalIgnoreCase);
-        return new FiscalDocumentCustomer(name ?? "", taxId, isDni ? DniLabel : CuitLabel, address, city, phone, vatCondition, consumerFinal);
+        var monotributo = string.Equals(vatConditionCode?.Trim(), "MO", StringComparison.OrdinalIgnoreCase)
+            || (vatCondition ?? "").Trim().StartsWith("Monotribut", StringComparison.OrdinalIgnoreCase);
+        return new FiscalDocumentCustomer(name ?? "", taxId, isDni ? DniLabel : CuitLabel, address, city, phone, vatCondition, consumerFinal, monotributo);
     }
 }
 
@@ -44,7 +47,21 @@ public sealed record FiscalDocumentTotals(
     decimal IncludedVat,
     decimal IibbPercent,
     decimal IibbAmount,
-    decimal Total);
+    decimal Total)
+{
+    /// <summary>
+    /// Totals of an invoice. Migrated invoices A keep the VAT in <c>IncludedVAT</c> with <c>VATAmount = 0</c> (legacy "totalIva"),
+    /// so letter A prints <paramref name="vatAmount"/> when positive and the included VAT otherwise; letter B is unchanged.
+    /// </summary>
+    public static FiscalDocumentTotals ForInvoice(
+        string letter, decimal subtotal, decimal vatPercent, decimal vatAmount, decimal includedVat,
+        decimal iibbPercent, decimal iibbAmount, decimal total)
+    {
+        var isLetterA = string.Equals(letter?.Trim(), "A", StringComparison.OrdinalIgnoreCase);
+        var printedVat = isLetterA && vatAmount <= 0m ? includedVat : vatAmount;
+        return new FiscalDocumentTotals(subtotal, vatPercent, printedVat, includedVat, iibbPercent, iibbAmount, total);
+    }
+}
 
 /// <summary>
 /// Everything a fiscal document (invoice today; credit and debit notes next) needs to be laid out.
@@ -57,6 +74,8 @@ public sealed record FiscalDocumentData
     public required int AfipCode { get; init; }
     public required int PointOfSale { get; init; }
     public required long Number { get; init; }
+    /// <summary>Customer code printed by the quote template (legacy "CodigoCliente").</summary>
+    public string? CustomerCode { get; init; }
     public required DateTime Date { get; init; }
     public required FiscalDocumentCustomer Customer { get; init; }
     public string? SaleCondition { get; init; }
