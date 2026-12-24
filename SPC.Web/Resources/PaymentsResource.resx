@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Customer" xml:space="preserve"><value>Cliente</value></data>
+  <data name="Branch" xml:space="preserve"><value>Sucursal</value></data>
+  <data name="Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Amount" xml:space="preserve"><value>Importe</value></data>
+  <data name="Line" xml:space="preserve"><value>Línea</value></data>
+  <data name="Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="Clear" xml:space="preserve"><value>Limpiar</value></data>
+  <data name="Retry" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Back" xml:space="preserve"><value>Volver</value></data>
+  <data name="Previous" xml:space="preserve"><value>Anterior</value></data>
+  <data name="Next" xml:space="preserve"><value>Siguiente</value></data>
+  <data name="Page" xml:space="preserve"><value>Página {0}</value></data>
+  <data name="Line_Billing" xml:space="preserve"><value>L1 / Facturación</value></data>
+  <data name="Line_Budget" xml:space="preserve"><value>L2 / Presupuestos</value></data>
+  <data name="State_Active" xml:space="preserve"><value>Vigente</value></data>
+  <data name="State_Voided" xml:space="preserve"><value>Anulado</value></data>
+  <data name="Balance_Outstanding" xml:space="preserve"><value>Saldo pendiente:</value></data>
+  <data name="Balance_Outstanding_Column" xml:space="preserve"><value>Saldo pendiente</value></data>
+  <data name="Status_Pending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="Status_Partial" xml:space="preserve"><value>Parcial</value></data>
+  <data name="Status_Paid" xml:space="preserve"><value>Pagado</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Sin determinar</value></data>
+  <data name="Alloc_Title" xml:space="preserve"><value>Imputar a comprobantes</value></data>
+  <data name="Alloc_IncludeHistorical" xml:space="preserve"><value>Incluir comprobantes históricos (sin determinar)</value></data>
+  <data name="Alloc_Loading" xml:space="preserve"><value>Cargando comprobantes pendientes...</value></data>
+  <data name="Alloc_LoadFailed" xml:space="preserve"><value>No se pudieron cargar los comprobantes pendientes.</value></data>
+  <data name="Alloc_Empty" xml:space="preserve"><value>El cliente no tiene comprobantes pendientes para esta línea.</value></data>
+  <data name="Alloc_Document" xml:space="preserve"><value>Comprobante</value></data>
+  <data name="Alloc_AmountToAllocate" xml:space="preserve"><value>Importe a imputar</value></data>
+  <data name="Alloc_Select" xml:space="preserve"><value>Seleccionar {0}</value></data>
+  <data name="Alloc_PreselectMissing" xml:space="preserve"><value>El comprobante indicado no figura entre los pendientes del cliente para esta línea.</value></data>
+  <data name="Alloc_TotalAllocated" xml:space="preserve"><value>Total imputado:</value></data>
+  <data name="Alloc_OnAccount" xml:space="preserve"><value>Saldo a cuenta:</value></data>
+  <data name="Alloc_Error_AmountPositive" xml:space="preserve"><value>El importe imputado a {0} debe ser mayor a cero.</value></data>
+  <data name="Alloc_Error_Decimals" xml:space="preserve"><value>El importe imputado a {0} debe tener como máximo 2 decimales.</value></data>
+  <data name="Alloc_Error_ExceedsOutstanding" xml:space="preserve"><value>El importe imputado a {0} supera su saldo pendiente.</value></data>
+  <data name="Alloc_Error_ExceedsAvailable" xml:space="preserve"><value>El total imputado supera el importe disponible.</value></data>
+  <data name="List_Title" xml:space="preserve"><value>Pagos</value></data>
+  <data name="List_Heading" xml:space="preserve"><value>Pagos registrados</value></data>
+  <data name="List_New" xml:space="preserve"><value>Nuevo pago</value></data>
+  <data name="Filter_From" xml:space="preserve"><value>Desde</value></data>
+  <data name="Filter_To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="Filter_AllMasculine" xml:space="preserve"><value>Todos</value></data>
+  <data name="Filter_AllFeminine" xml:space="preserve"><value>Todas</value></data>
+  <data name="Filter_Active" xml:space="preserve"><value>Vigentes</value></data>
+  <data name="Filter_Voided" xml:space="preserve"><value>Anulados</value></data>
+  <data name="Filter_ReceiptNumber" xml:space="preserve"><value>N.º de recibo</value></data>
+  <data name="List_Receipt" xml:space="preserve"><value>Recibo</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Cargando pagos...</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No se encontraron pagos.</value></data>
+  <data name="List_ViewPrint" xml:space="preserve"><value>Ver / imprimir</value></data>
+  <data name="List_Count" xml:space="preserve"><value>{0} pagos</value></data>
+  <data name="List_CatalogsPartial" xml:space="preserve"><value>No se pudieron cargar uno o más catálogos. Reintentá para actualizar los selectores.</value></data>
+  <data name="List_CatalogsFailed" xml:space="preserve"><value>No se pudieron cargar los catálogos. Reintentá para actualizar los selectores.</value></data>
+  <data name="List_LoadFailed" xml:space="preserve"><value>No se pudieron cargar los pagos.</value></data>
+  <data name="New_Title" xml:space="preserve"><value>Nuevo pago</value></data>
+  <data name="New_Heading" xml:space="preserve"><value>Nuevo pago de cliente</value></data>
+  <data name="New_SearchPlaceholder" xml:space="preserve"><value>Buscar por código o nombre...</value></data>
+  <data name="New_Select" xml:space="preserve"><value>Seleccione</value></data>
+  <data name="New_SelectedLine" xml:space="preserve"><value>Línea seleccionada</value></data>
+  <data name="New_RefreshBalances" xml:space="preserve"><value>Actualizar saldos</value></data>
+  <data name="New_CurrentBalances" xml:space="preserve"><value>Saldos actuales:</value></data>
+  <data name="New_BalancesLine" xml:space="preserve"><value>L1 {0} · L2 {1} · Total {2}</value></data>
+  <data name="New_TotalToPay" xml:space="preserve"><value>Total a pagar:</value></data>
+  <data name="New_ResultingBalance" xml:space="preserve"><value>Saldo resultante ({0}):</value></data>
+  <data name="New_Methods" xml:space="preserve"><value>Formas de pago</value></data>
+  <data name="New_Method" xml:space="preserve"><value>Forma de pago</value></data>
+  <data name="New_SelectMethod" xml:space="preserve"><value>Seleccione método</value></data>
+  <data name="New_Reference" xml:space="preserve"><value>Referencia</value></data>
+  <data name="New_Remove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="New_AddMethod" xml:space="preserve"><value>Agregar método</value></data>
+  <data name="New_Notes" xml:space="preserve"><value>Observaciones</value></data>
+  <data name="New_Save" xml:space="preserve"><value>Guardar pago</value></data>
+  <data name="New_ErrorRequired" xml:space="preserve"><value>Seleccioná cliente, sucursal y métodos activos con importes positivos.</value></data>
+  <data name="New_SaveFailed" xml:space="preserve"><value>No se pudo registrar el pago. Revisá los datos.</value></data>
+  <data name="Detail_Title" xml:space="preserve"><value>Detalle de pago</value></data>
+  <data name="Detail_Heading" xml:space="preserve"><value>Pago {0}</value></data>
+  <data name="Detail_ReceiptFormat" xml:space="preserve"><value>Formato del recibo</value></data>
+  <data name="Detail_FormatOfficial" xml:space="preserve"><value>Oficial</value></data>
+  <data name="Detail_FormatX" xml:space="preserve"><value>X</value></data>
+  <data name="Detail_PrintReceipt" xml:space="preserve"><value>Imprimir recibo</value></data>
+  <data name="Detail_DownloadPdf" xml:space="preserve"><value>Descargar PDF</value></data>
+  <data name="Detail_Void" xml:space="preserve"><value>Anular pago</value></data>
+  <data name="Detail_Loading" xml:space="preserve"><value>Cargando detalle de pago...</value></data>
+  <data name="Detail_NotFound" xml:space="preserve"><value>No se encontró el pago solicitado.</value></data>
+  <data name="Detail_AmountInWords" xml:space="preserve"><value>Importe en letras:</value></data>
+  <data name="Detail_Notes" xml:space="preserve"><value>Detalle:</value></data>
+  <data name="Detail_Methods" xml:space="preserve"><value>Formas de pago</value></data>
+  <data name="Detail_Code" xml:space="preserve"><value>Código</value></data>
+  <data name="Detail_Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Detail_NotesColumn" xml:space="preserve"><value>Notas</value></data>
+  <data name="Detail_Allocations" xml:space="preserve"><value>Imputaciones</value></data>
+  <data name="Detail_AllocateRemainder" xml:space="preserve"><value>Imputar saldo a cuenta</value></data>
+  <data name="Detail_NoAllocations" xml:space="preserve"><value>El pago no tiene imputaciones.</value></data>
+  <data name="Detail_Reversed" xml:space="preserve"><value>Revertida</value></data>
+  <data name="Detail_AllocationActive" xml:space="preserve"><value>Activa</value></data>
+  <data name="Detail_Reverse" xml:space="preserve"><value>Revertir</value></data>
+  <data name="Detail_ReverseReason" xml:space="preserve"><value>Motivo de la reversión</value></data>
+  <data name="Detail_Reversing" xml:space="preserve"><value>Revirtiendo...</value></data>
+  <data name="Detail_ConfirmReversal" xml:space="preserve"><value>Confirmar reversión</value></data>
+  <data name="Detail_Allocated" xml:space="preserve"><value>Imputado:</value></data>
+  <data name="Detail_Allocating" xml:space="preserve"><value>Imputando...</value></data>
+  <data name="Detail_ConfirmAllocation" xml:space="preserve"><value>Confirmar imputación</value></data>
+  <data name="Detail_ConfirmVoidTitle" xml:space="preserve"><value>Confirmar anulación</value></data>
+  <data name="Detail_VoidWarning" xml:space="preserve"><value>Esta acción revertirá el movimiento de cuenta corriente del pago.</value></data>
+  <data name="Detail_VoidReason" xml:space="preserve"><value>Motivo (opcional)</value></data>
+  <data name="Detail_Voiding" xml:space="preserve"><value>Anulando...</value></data>
+  <data name="Detail_VoidFailed" xml:space="preserve"><value>No se pudo anular el pago.</value></data>
+  <data name="Detail_VoidOk" xml:space="preserve"><value>El pago fue anulado correctamente.</value></data>
+  <data name="Detail_AllocateFailed" xml:space="preserve"><value>No se pudo imputar el pago.</value></data>
+  <data name="Detail_AllocateOk" xml:space="preserve"><value>La imputación se registró correctamente.</value></data>
+  <data name="Detail_ReasonRequired" xml:space="preserve"><value>El motivo es requerido</value></data>
+  <data name="Detail_ReverseFailed" xml:space="preserve"><value>No se pudo revertir la imputación.</value></data>
+  <data name="Detail_ReverseOk" xml:space="preserve"><value>La imputación fue revertida; el importe volvió a saldo a cuenta.</value></data>
+</root>

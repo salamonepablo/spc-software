@@ -1,3 +1,5 @@
+using System.Resources;
+using Microsoft.Extensions.Localization;
 using SPC.Web.Services.Models;
 
 namespace SPC.Web.Components.Payments;
@@ -19,6 +21,18 @@ public sealed class AllocationPickerRow
 public sealed class AllocationPickerState
 {
     private readonly List<AllocationPickerRow> rows = new();
+    private readonly IStringLocalizer? localizer;
+
+    /// <summary>A state whose validation messages use the default (Spanish) texts.</summary>
+    public AllocationPickerState()
+    {
+    }
+
+    /// <summary>A state whose validation messages follow the culture of the localizer.</summary>
+    public AllocationPickerState(IStringLocalizer<PaymentsResource> localizer)
+    {
+        this.localizer = localizer;
+    }
 
     public IReadOnlyList<AllocationPickerRow> Rows => rows;
     public decimal AvailableAmount { get; private set; }
@@ -95,15 +109,15 @@ public sealed class AllocationPickerState
         {
             var description = row.Document.Description;
             if (row.Amount <= 0)
-                errors.Add($"El importe imputado a {description} debe ser mayor a cero.");
+                errors.Add(PaymentTexts.Get(localizer, "Alloc_Error_AmountPositive", description));
             else if (decimal.Round(row.Amount, 2) != row.Amount)
-                errors.Add($"El importe imputado a {description} debe tener como máximo 2 decimales.");
+                errors.Add(PaymentTexts.Get(localizer, "Alloc_Error_Decimals", description));
             else if (row.Amount > row.Document.Outstanding)
-                errors.Add($"El importe imputado a {description} supera su saldo pendiente.");
+                errors.Add(PaymentTexts.Get(localizer, "Alloc_Error_ExceedsOutstanding", description));
         }
 
         if (TotalAllocated > AvailableAmount)
-            errors.Add("El total imputado supera el importe disponible.");
+            errors.Add(PaymentTexts.Get(localizer, "Alloc_Error_ExceedsAvailable"));
         return errors;
     }
 
@@ -111,16 +125,36 @@ public sealed class AllocationPickerState
 }
 
 /// <summary>
-/// Spanish labels of the document settlement status returned by the API.
+/// Texts of the payment components: from the localizer of the screen, or the default (Spanish) resource when none is given.
+/// </summary>
+internal static class PaymentTexts
+{
+    private static readonly ResourceManager DefaultTexts = new("SPC.Web.Resources.PaymentsResource", typeof(PaymentsResource).Assembly);
+
+    public static string Get(IStringLocalizer? localizer, string key, params object[] arguments)
+    {
+        if (localizer is not null)
+        {
+            return localizer[key, arguments].Value;
+        }
+
+        var format = DefaultTexts.GetString(key, System.Globalization.CultureInfo.InvariantCulture) ?? key;
+        return string.Format(System.Globalization.CultureInfo.InvariantCulture, format, arguments);
+    }
+}
+
+/// <summary>
+/// Labels of the document settlement status returned by the API: in the language of the localizer, or the default
+/// (Spanish) when none is given.
 /// </summary>
 public static class SettlementStatusLabel
 {
-    public static string For(string? status) => status switch
+    public static string For(string? status, IStringLocalizer<PaymentsResource>? localizer = null) => status switch
     {
-        "Pending" => "Pendiente",
-        "Partial" => "Parcial",
-        "Paid" => "Pagado",
-        "Unknown" => "Sin determinar",
+        "Pending" => PaymentTexts.Get(localizer, "Status_Pending"),
+        "Partial" => PaymentTexts.Get(localizer, "Status_Partial"),
+        "Paid" => PaymentTexts.Get(localizer, "Status_Paid"),
+        "Unknown" => PaymentTexts.Get(localizer, "Status_Unknown"),
         _ => status ?? ""
     };
 

@@ -1,14 +1,15 @@
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @inject IApiService Api
+@inject IStringLocalizer<PaymentsResource> T
 
 @* Outstanding balance and settlement status of a receivable document; hidden when it cannot be loaded. *@
 @if (document != null)
 {
     <div class="alert alert-light d-flex align-items-center gap-2 mb-3">
-        <strong>Saldo pendiente:</strong>
+        <strong>@T["Balance_Outstanding"]</strong>
         <span class="text-nowrap">@document.Outstanding.ToString("C2")</span>
-        <span class="badge @SettlementStatusLabel.BadgeClass(document.Status)">@SettlementStatusLabel.For(document.Status)</span>
+        <span class="badge @SettlementStatusLabel.BadgeClass(document.Status)">@SettlementStatusLabel.For(document.Status, T)</span>
     </div>
 }
 

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Branch" xml:space="preserve"><value>Branch</value></data>
+  <data name="Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Amount" xml:space="preserve"><value>Amount</value></data>
+  <data name="Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Page" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Line_Billing" xml:space="preserve"><value>L1 / Billing</value></data>
+  <data name="Line_Budget" xml:space="preserve"><value>L2 / Quotes</value></data>
+  <data name="State_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="State_Voided" xml:space="preserve"><value>Voided</value></data>
+  <data name="Balance_Outstanding" xml:space="preserve"><value>Outstanding balance:</value></data>
+  <data name="Balance_Outstanding_Column" xml:space="preserve"><value>Outstanding balance</value></data>
+  <data name="Status_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Status_Partial" xml:space="preserve"><value>Partial</value></data>
+  <data name="Status_Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Status_Unknown" xml:space="preserve"><value>Undetermined</value></data>
+  <data name="Alloc_Title" xml:space="preserve"><value>Allocate to documents</value></data>
+  <data name="Alloc_IncludeHistorical" xml:space="preserve"><value>Include historical documents (undetermined)</value></data>
+  <data name="Alloc_Loading" xml:space="preserve"><value>Loading pending documents...</value></data>
+  <data name="Alloc_LoadFailed" xml:space="preserve"><value>The pending documents could not be loaded.</value></data>
+  <data name="Alloc_Empty" xml:space="preserve"><value>The customer has no pending documents for this line.</value></data>
+  <data name="Alloc_Document" xml:space="preserve"><value>Document</value></data>
+  <data name="Alloc_AmountToAllocate" xml:space="preserve"><value>Amount to allocate</value></data>
+  <data name="Alloc_Select" xml:space="preserve"><value>Select {0}</value></data>
+  <data name="Alloc_PreselectMissing" xml:space="preserve"><value>The given document is not among the pending documents of the customer for this line.</value></data>
+  <data name="Alloc_TotalAllocated" xml:space="preserve"><value>Total allocated:</value></data>
+  <data name="Alloc_OnAccount" xml:space="preserve"><value>Balance on account:</value></data>
+  <data name="Alloc_Error_AmountPositive" xml:space="preserve"><value>The amount allocated to {0} must be greater than zero.</value></data>
+  <data name="Alloc_Error_Decimals" xml:space="preserve"><value>The amount allocated to {0} must have at most 2 decimals.</value></data>
+  <data name="Alloc_Error_ExceedsOutstanding" xml:space="preserve"><value>The amount allocated to {0} exceeds its outstanding balance.</value></data>
+  <data name="Alloc_Error_ExceedsAvailable" xml:space="preserve"><value>The total allocated exceeds the available amount.</value></data>
+  <data name="List_Title" xml:space="preserve"><value>Payments</value></data>
+  <data name="List_Heading" xml:space="preserve"><value>Registered payments</value></data>
+  <data name="List_New" xml:space="preserve"><value>New payment</value></data>
+  <data name="Filter_From" xml:space="preserve"><value>From</value></data>
+  <data name="Filter_To" xml:space="preserve"><value>To</value></data>
+  <data name="Filter_AllMasculine" xml:space="preserve"><value>All</value></data>
+  <data name="Filter_AllFeminine" xml:space="preserve"><value>All</value></data>
+  <data name="Filter_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="Filter_Voided" xml:space="preserve"><value>Voided</value></data>
+  <data name="Filter_ReceiptNumber" xml:space="preserve"><value>Receipt no.</value></data>
+  <data name="List_Receipt" xml:space="preserve"><value>Receipt</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Loading payments...</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>No payments found.</value></data>
+  <data name="List_ViewPrint" xml:space="preserve"><value>View / print</value></data>
+  <data name="List_Count" xml:space="preserve"><value>{0} payments</value></data>
+  <data name="List_CatalogsPartial" xml:space="preserve"><value>One or more catalogs could not be loaded. Retry to refresh the selectors.</value></data>
+  <data name="List_CatalogsFailed" xml:space="preserve"><value>The catalogs could not be loaded. Retry to refresh the selectors.</value></data>
+  <data name="List_LoadFailed" xml:space="preserve"><value>The payments could not be loaded.</value></data>
+  <data name="New_Title" xml:space="preserve"><value>New payment</value></data>
+  <data name="New_Heading" xml:space="preserve"><value>New customer payment</value></data>
+  <data name="New_SearchPlaceholder" xml:space="preserve"><value>Search by code or name...</value></data>
+  <data name="New_Select" xml:space="preserve"><value>Select</value></data>
+  <data name="New_SelectedLine" xml:space="preserve"><value>Selected line</value></data>
+  <data name="New_RefreshBalances" xml:space="preserve"><value>Refresh balances</value></data>
+  <data name="New_CurrentBalances" xml:space="preserve"><value>Current balances:</value></data>
+  <data name="New_BalancesLine" xml:space="preserve"><value>L1 {0} · L2 {1} · Total {2}</value></data>
+  <data name="New_TotalToPay" xml:space="preserve"><value>Total to pay:</value></data>
+  <data name="New_ResultingBalance" xml:space="preserve"><value>Resulting balance ({0}):</value></data>
+  <data name="New_Methods" xml:space="preserve"><value>Payment methods</value></data>
+  <data name="New_Method" xml:space="preserve"><value>Payment method</value></data>
+  <data name="New_SelectMethod" xml:space="preserve"><value>Select method</value></data>
+  <data name="New_Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="New_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="New_AddMethod" xml:space="preserve"><value>Add method</value></data>
+  <data name="New_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="New_Save" xml:space="preserve"><value>Save payment</value></data>
+  <data name="New_ErrorRequired" xml:space="preserve"><value>Select a customer, a branch and active methods with positive amounts.</value></data>
+  <data name="New_SaveFailed" xml:space="preserve"><value>The payment could not be recorded. Check the data.</value></data>
+  <data name="Detail_Title" xml:space="preserve"><value>Payment detail</value></data>
+  <data name="Detail_Heading" xml:space="preserve"><value>Payment {0}</value></data>
+  <data name="Detail_ReceiptFormat" xml:space="preserve"><value>Receipt format</value></data>
+  <data name="Detail_FormatOfficial" xml:space="preserve"><value>Official</value></data>
+  <data name="Detail_FormatX" xml:space="preserve"><value>X</value></data>
+  <data name="Detail_PrintReceipt" xml:space="preserve"><value>Print receipt</value></data>
+  <data name="Detail_DownloadPdf" xml:space="preserve"><value>Download PDF</value></data>
+  <data name="Detail_Void" xml:space="preserve"><value>Void payment</value></data>
+  <data name="Detail_Loading" xml:space="preserve"><value>Loading payment detail...</value></data>
+  <data name="Detail_NotFound" xml:space="preserve"><value>The requested payment was not found.</value></data>
+  <data name="Detail_AmountInWords" xml:space="preserve"><value>Amount in words:</value></data>
+  <data name="Detail_Notes" xml:space="preserve"><value>Details:</value></data>
+  <data name="Detail_Methods" xml:space="preserve"><value>Payment methods</value></data>
+  <data name="Detail_Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Detail_Description" xml:space="preserve"><value>Description</value></data>
+  <data name="Detail_NotesColumn" xml:space="preserve"><value>Notes</value></data>
+  <data name="Detail_Allocations" xml:space="preserve"><value>Allocations</value></data>
+  <data name="Detail_AllocateRemainder" xml:space="preserve"><value>Allocate balance on account</value></data>
+  <data name="Detail_NoAllocations" xml:space="preserve"><value>The payment has no allocations.</value></data>
+  <data name="Detail_Reversed" xml:space="preserve"><value>Reversed</value></data>
+  <data name="Detail_AllocationActive" xml:space="preserve"><value>Active</value></data>
+  <data name="Detail_Reverse" xml:space="preserve"><value>Reverse</value></data>
+  <data name="Detail_ReverseReason" xml:space="preserve"><value>Reason for the reversal</value></data>
+  <data name="Detail_Reversing" xml:space="preserve"><value>Reversing...</value></data>
+  <data name="Detail_ConfirmReversal" xml:space="preserve"><value>Confirm reversal</value></data>
+  <data name="Detail_Allocated" xml:space="preserve"><value>Allocated:</value></data>
+  <data name="Detail_Allocating" xml:space="preserve"><value>Allocating...</value></data>
+  <data name="Detail_ConfirmAllocation" xml:space="preserve"><value>Confirm allocation</value></data>
+  <data name="Detail_ConfirmVoidTitle" xml:space="preserve"><value>Confirm voiding</value></data>
+  <data name="Detail_VoidWarning" xml:space="preserve"><value>This reverses the current account movement of the payment.</value></data>
+  <data name="Detail_VoidReason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Detail_Voiding" xml:space="preserve"><value>Voiding...</value></data>
+  <data name="Detail_VoidFailed" xml:space="preserve"><value>The payment could not be voided.</value></data>
+  <data name="Detail_VoidOk" xml:space="preserve"><value>The payment was voided.</value></data>
+  <data name="Detail_AllocateFailed" xml:space="preserve"><value>The payment could not be allocated.</value></data>
+  <data name="Detail_AllocateOk" xml:space="preserve"><value>The allocation was recorded.</value></data>
+  <data name="Detail_ReasonRequired" xml:space="preserve"><value>The reason is required</value></data>
+  <data name="Detail_ReverseFailed" xml:space="preserve"><value>The allocation could not be reversed.</value></data>
+  <data name="Detail_ReverseOk" xml:space="preserve"><value>The allocation was reversed; the amount went back to balance on account.</value></data>
+</root>

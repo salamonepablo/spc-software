@@ -2,19 +2,20 @@
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @inject IApiService Api
+@inject IStringLocalizer<PaymentsResource> T
 
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <strong>Imputar a comprobantes</strong>
+        <strong>@T["Alloc_Title"]</strong>
         <div class="form-check mb-0">
             <input id="include-historical" class="form-check-input" type="checkbox" checked="@includeHistorical" disabled="@(Disabled || loading)" @onchange="OnIncludeHistoricalChanged" />
-            <label class="form-check-label" for="include-historical">Incluir comprobantes históricos (sin determinar)</label>
+            <label class="form-check-label" for="include-historical">@T["Alloc_IncludeHistorical"]</label>
         </div>
     </div>
     <div class="card-body p-0">
         @if (loading)
         {
-            <div class="p-3 text-muted">Cargando comprobantes pendientes...</div>
+            <div class="p-3 text-muted">@T["Alloc_Loading"]</div>
         }
         else if (!string.IsNullOrWhiteSpace(loadError))
         {
@@ -22,7 +23,7 @@
         }
         else if (State.Rows.Count == 0)
         {
-            <div class="p-3 text-muted">El cliente no tiene comprobantes pendientes para esta línea.</div>
+            <div class="p-3 text-muted">@T["Alloc_Empty"]</div>
         }
         else
         {
@@ -31,12 +32,12 @@
                     <thead class="table-light">
                         <tr>
                             <th></th>
-                            <th>Comprobante</th>
-                            <th>Fecha</th>
-                            <th class="text-end">Total</th>
-                            <th class="text-end">Saldo pendiente</th>
-                            <th>Estado</th>
-                            <th class="text-end">Importe a imputar</th>
+                            <th>@T["Alloc_Document"]</th>
+                            <th>@T["Date"]</th>
+                            <th class="text-end">@T["Total"]</th>
+                            <th class="text-end">@T["Balance_Outstanding_Column"]</th>
+                            <th>@T["Status"]</th>
+                            <th class="text-end">@T["Alloc_AmountToAllocate"]</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -44,14 +45,14 @@
                         {
                             var inputId = $"allocation-{row.Document.DocumentKind}-{row.Document.DocumentId}";
                             <tr @key="inputId">
-                                <td><input class="form-check-input" type="checkbox" aria-label="Seleccionar @row.Document.Description" checked="@row.IsSelected" disabled="@Disabled" @onchange="e => OnSelectedChanged(row, e)" /></td>
+                                <td><input class="form-check-input" type="checkbox" aria-label="@T["Alloc_Select", row.Document.Description]" checked="@row.IsSelected" disabled="@Disabled" @onchange="e => OnSelectedChanged(row, e)" /></td>
                                 <td>@row.Document.Description</td>
-                                <td>@row.Document.Date.ToString("dd/MM/yyyy")</td>
+                                <td>@row.Document.Date.ToString("d")</td>
                                 <td class="text-end text-nowrap">@row.Document.Total.ToString("C2")</td>
                                 <td class="text-end text-nowrap">@row.Document.Outstanding.ToString("C2")</td>
-                                <td><span class="badge @SettlementStatusLabel.BadgeClass(row.Document.Status)">@SettlementStatusLabel.For(row.Document.Status)</span></td>
+                                <td><span class="badge @SettlementStatusLabel.BadgeClass(row.Document.Status)">@SettlementStatusLabel.For(row.Document.Status, T)</span></td>
                                 <td class="text-end">
-                                    <label class="visually-hidden" for="@inputId">Importe a imputar</label>
+                                    <label class="visually-hidden" for="@inputId">@T["Alloc_AmountToAllocate"]</label>
                                     <input id="@inputId" type="number" step="0.01" min="0" class="form-control form-control-sm text-end" disabled="@(Disabled || !row.IsSelected)"
                                            value="@row.Amount.ToString(CultureInfo.InvariantCulture)" @onchange="e => OnAmountChanged(row, e)" />
                                 </td>
@@ -67,8 +68,8 @@
         }
     </div>
     <div class="card-footer">
-        <strong>Total imputado:</strong> <span class="text-nowrap">@State.TotalAllocated.ToString("C2")</span> ·
-        <strong>Saldo a cuenta:</strong> <span class="text-nowrap">@State.UnallocatedAmount.ToString("C2")</span>
+        <strong>@T["Alloc_TotalAllocated"]</strong> <span class="text-nowrap">@State.TotalAllocated.ToString("C2")</span> ·
+        <strong>@T["Alloc_OnAccount"]</strong> <span class="text-nowrap">@State.UnallocatedAmount.ToString("C2")</span>
         @foreach (var validationError in State.Errors)
         {
             <div class="text-danger small">@validationError</div>
@@ -140,7 +141,7 @@
         loading = false;
         if (!result.IsSuccess)
         {
-            loadError = result.Error ?? "No se pudieron cargar los comprobantes pendientes.";
+            loadError = result.Error ?? T["Alloc_LoadFailed"].Value;
             State.Clear();
         }
         else
@@ -176,7 +177,7 @@
         preselectPending = false;
         preselectMessage = State.TryPreselect(PreselectDocumentKind, PreselectDocumentId.Value)
             ? null
-            : "El comprobante indicado no figura entre los pendientes del cliente para esta línea.";
+            : T["Alloc_PreselectMissing"].Value;
     }
 
     private async Task OnIncludeHistoricalChanged(ChangeEventArgs e)
