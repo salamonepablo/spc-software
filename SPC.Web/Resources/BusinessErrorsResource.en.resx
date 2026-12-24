@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ApiError_business_unexpected" xml:space="preserve"><value>The operation could not be completed. Try again.</value></data>
+  <data name="ApiError_customers_not_found" xml:space="preserve"><value>Customer not found</value></data>
+  <data name="ApiError_customers_search_term_required" xml:space="preserve"><value>Enter a name to search for</value></data>
+  <data name="ApiError_customers_not_found_by_id" xml:space="preserve"><value>Customer {0} not found</value></data>
+  <data name="ApiError_products_not_found" xml:space="preserve"><value>Product not found</value></data>
+  <data name="ApiError_products_search_term_required" xml:space="preserve"><value>Enter a description to search for</value></data>
+  <data name="ApiError_products_not_found_by_id" xml:space="preserve"><value>Product {0} not found</value></data>
+  <data name="ApiError_branches_not_found_by_id" xml:space="preserve"><value>Branch {0} not found</value></data>
+  <data name="ApiError_invoices_not_found" xml:space="preserve"><value>Invoice not found</value></data>
+  <data name="ApiError_invoices_not_found_or_already_voided" xml:space="preserve"><value>Invoice not found or already voided</value></data>
+  <data name="ApiError_invoices_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
+  <data name="ApiError_credit_notes_not_found" xml:space="preserve"><value>Credit note not found</value></data>
+  <data name="ApiError_credit_notes_not_found_or_already_voided" xml:space="preserve"><value>Credit note not found or already voided</value></data>
+  <data name="ApiError_credit_notes_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
+  <data name="ApiError_credit_notes_invoice_not_found" xml:space="preserve"><value>Invoice {0} not found</value></data>
+  <data name="ApiError_credit_notes_invoice_other_customer" xml:space="preserve"><value>The invoice does not belong to the specified customer</value></data>
+  <data name="ApiError_debit_notes_not_found" xml:space="preserve"><value>Debit note not found</value></data>
+  <data name="ApiError_debit_notes_not_found_or_already_voided" xml:space="preserve"><value>Debit note not found or already voided</value></data>
+  <data name="ApiError_debit_notes_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
+  <data name="ApiError_quotes_not_found" xml:space="preserve"><value>Quote not found</value></data>
+  <data name="ApiError_quotes_not_found_or_already_voided" xml:space="preserve"><value>Quote not found or already voided</value></data>
+  <data name="ApiError_quotes_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
+  <data name="ApiError_quotes_total_not_positive" xml:space="preserve"><value>The quote total must be greater than zero</value></data>
+  <data name="ApiError_delivery_notes_search_range_invalid" xml:space="preserve"><value>The from date cannot be later than the to date</value></data>
+  <data name="ApiError_delivery_notes_branch_required" xml:space="preserve"><value>The branch is required</value></data>
+  <data name="ApiError_delivery_notes_branch_not_found" xml:space="preserve"><value>The branch does not exist or is inactive</value></data>
+  <data name="ApiError_delivery_notes_source_invoice_not_found" xml:space="preserve"><value>The source invoice does not exist</value></data>
+  <data name="ApiError_delivery_notes_source_invoice_voided" xml:space="preserve"><value>A delivery note cannot be created from a voided invoice</value></data>
+  <data name="ApiError_delivery_notes_lines_copied_from_invoice" xml:space="preserve"><value>The lines are copied in full from the invoice</value></data>
+  <data name="ApiError_delivery_notes_source_invoice_without_lines" xml:space="preserve"><value>The invoice has no lines to copy</value></data>
+  <data name="ApiError_delivery_notes_customer_not_found" xml:space="preserve"><value>The customer does not exist or is inactive</value></data>
+  <data name="ApiError_delivery_notes_sales_rep_not_found" xml:space="preserve"><value>The sales rep does not exist or is inactive</value></data>
+  <data name="ApiError_delivery_notes_invalid_products_or_quantities" xml:space="preserve"><value>There are invalid products or non-positive quantities</value></data>
+  <data name="ApiError_delivery_notes_lines_required" xml:space="preserve"><value>The delivery note must include at least one line</value></data>
+  <data name="ApiError_delivery_notes_sales_rep_required_for_stock" xml:space="preserve"><value>A sales rep is required to adjust stock</value></data>
+  <data name="ApiError_delivery_notes_sales_rep_without_warehouse" xml:space="preserve"><value>The sales rep has no active warehouse assigned</value></data>
+  <data name="ApiError_delivery_notes_stock_missing" xml:space="preserve"><value>There is no stock for product {0} in warehouse {1}</value></data>
+  <data name="ApiError_delivery_notes_number_not_positive" xml:space="preserve"><value>The delivery note number must be positive</value></data>
+  <data name="ApiError_delivery_notes_number_conflict" xml:space="preserve"><value>The delivery note number already exists for the selected branch</value></data>
+  <data name="ApiError_delivery_notes_number_or_key_in_use" xml:space="preserve"><value>The delivery note number or the idempotency key was already used</value></data>
+  <data name="ApiError_delivery_notes_idempotency_conflict" xml:space="preserve"><value>The Idempotency-Key was already used with a different request</value></data>
+  <data name="ApiError_delivery_notes_idempotency_key_invalid" xml:space="preserve"><value>The Idempotency-Key is required and can have up to 128 characters</value></data>
+  <data name="ApiError_delivery_notes_header_required" xml:space="preserve"><value>Branch, customer and date are required</value></data>
+  <data name="ApiError_delivery_notes_quantities_not_positive" xml:space="preserve"><value>Quantities must be positive</value></data>
+  <data name="ApiError_payments_not_found" xml:space="preserve"><value>Payment not found</value></data>
+  <data name="ApiError_payments_idempotency_key_required" xml:space="preserve"><value>The Idempotency-Key is required</value></data>
+  <data name="ApiError_payments_idempotency_key_invalid" xml:space="preserve"><value>The Idempotency-Key is required and cannot exceed 128 characters</value></data>
+  <data name="ApiError_payments_idempotency_conflict" xml:space="preserve"><value>The Idempotency-Key was already used with a different request</value></data>
+  <data name="ApiError_payments_customer_id_required" xml:space="preserve"><value>customerId is required</value></data>
+  <data name="ApiError_payments_customer_not_found" xml:space="preserve"><value>Customer {0} not found or inactive</value></data>
+  <data name="ApiError_payments_branch_not_found" xml:space="preserve"><value>Branch {0} not found or inactive</value></data>
+  <data name="ApiError_payments_applies_to_invalid" xml:space="preserve"><value>AppliesTo must be Billing or Budget</value></data>
+  <data name="ApiError_payments_dual_line_disabled" xml:space="preserve"><value>Line 2 requires the DualLineCurrentAccount capability to be enabled</value></data>
+  <data name="ApiError_payments_methods_invalid" xml:space="preserve"><value>One or more payment methods are invalid or inactive</value></data>
+  <data name="ApiError_payments_methods_required" xml:space="preserve"><value>The payment must include at least one payment method</value></data>
+  <data name="ApiError_payments_amounts_not_positive" xml:space="preserve"><value>All amounts must be positive</value></data>
+  <data name="ApiError_payments_total_not_positive" xml:space="preserve"><value>The payment total must be positive</value></data>
+  <data name="ApiError_payments_date_required" xml:space="preserve"><value>The payment date is required</value></data>
+  <data name="ApiError_payments_not_retrievable" xml:space="preserve"><value>The created payment could not be retrieved</value></data>
+  <data name="ApiError_payments_receipt_format_invalid" xml:space="preserve"><value>format must be Official or X</value></data>
+  <data name="ApiError_payments_search_page_invalid" xml:space="preserve"><value>The page must be at least 1</value></data>
+  <data name="ApiError_payments_search_page_size_invalid" xml:space="preserve"><value>The page size must be at least 1</value></data>
+  <data name="ApiError_payments_search_page_out_of_range" xml:space="preserve"><value>The page is outside the supported range</value></data>
+  <data name="ApiError_payments_search_date_range_invalid" xml:space="preserve"><value>The from date cannot be later than the to date</value></data>
+  <data name="ApiError_payments_search_status_invalid" xml:space="preserve"><value>The status must be All, Active or Voided</value></data>
+  <data name="ApiError_payments_search_applies_to_invalid" xml:space="preserve"><value>AppliesTo must be Billing or Budget</value></data>
+  <data name="ApiError_payments_allocation_invalid" xml:space="preserve"><value>The allocation is not valid</value></data>
+  <data name="ApiError_payments_allocation_required" xml:space="preserve"><value>Enter at least one allocation</value></data>
+  <data name="ApiError_payments_allocation_payment_voided" xml:space="preserve"><value>The payment is voided</value></data>
+  <data name="ApiError_payments_allocation_not_found" xml:space="preserve"><value>Allocation not found</value></data>
+  <data name="ApiError_payments_allocation_already_reversed" xml:space="preserve"><value>The allocation is already reversed</value></data>
+  <data name="ApiError_payments_allocation_reason_required" xml:space="preserve"><value>The reason is required</value></data>
+  <data name="ApiError_payments_allocation_reason_too_long" xml:space="preserve"><value>The reason cannot exceed {0} characters</value></data>
+  <data name="ApiError_payments_allocation_kind_invalid" xml:space="preserve"><value>Invalid document type: {0}</value></data>
+  <data name="ApiError_payments_allocation_billing_line_targets" xml:space="preserve"><value>A Line 1 payment can only be allocated to Invoices and DN</value></data>
+  <data name="ApiError_payments_allocation_budget_line_targets" xml:space="preserve"><value>A Line 2 payment can only be allocated to Quotes and IDN</value></data>
+  <data name="ApiError_payments_allocation_document_not_found" xml:space="preserve"><value>Document not found</value></data>
+  <data name="ApiError_payments_allocation_document_other_customer" xml:space="preserve"><value>The document does not belong to the payment's customer</value></data>
+  <data name="ApiError_payments_allocation_document_voided" xml:space="preserve"><value>The document is voided</value></data>
+  <data name="ApiError_payments_allocation_document_repeated" xml:space="preserve"><value>The document is repeated in the allocation</value></data>
+  <data name="ApiError_payments_allocation_amount_invalid" xml:space="preserve"><value>Each allocated amount must be positive and have at most 2 decimals</value></data>
+  <data name="ApiError_payments_allocation_exceeds_balance" xml:space="preserve"><value>The allocated amount ({0}) exceeds the document's outstanding balance ({1})</value></data>
+  <data name="ApiError_payments_allocation_exceeds_payment" xml:space="preserve"><value>The allocated total ({0}) exceeds the payment's unallocated balance ({1})</value></data>
+  <data name="ApiError_payments_document_has_active_allocations" xml:space="preserve"><value>Cannot void: the document has allocated payments. Unallocate the payments first.</value></data>
+  <data name="ApiError_receivables_kind_invalid" xml:space="preserve"><value>Invalid document type: {0}</value></data>
+  <data name="ApiError_receivables_not_found" xml:space="preserve"><value>Document not found</value></data>
+  <data name="ApiError_current_account_customer_not_found" xml:space="preserve"><value>Customer not found</value></data>
+  <data name="ApiError_current_account_line_invalid" xml:space="preserve"><value>The 'line' filter must be 1 (Billing) or 2 (Budget)</value></data>
+  <data name="ApiError_current_account_initial_balance_not_allowed" xml:space="preserve"><value>Customer {0} already has movements. The initial balance cannot be set.</value></data>
+  <data name="ApiError_INVALID_RANGE" xml:space="preserve"><value>The end date must be on or after the start date</value></data>
+  <data name="ApiError_LARGE_RESULT" xml:space="preserve"><value>The search returns {0} movements and may be slow or produce a very long history.</value></data>
+  <data name="ApiError_stock_search_term_required" xml:space="preserve"><value>A search term is required</value></data>
+</root>

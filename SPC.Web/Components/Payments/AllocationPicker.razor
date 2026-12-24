@@ -1,8 +1,10 @@
 @using System.Globalization
+@using SPC.Web.Localization
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @inject IApiService Api
 @inject IStringLocalizer<PaymentsResource> T
+@inject IStringLocalizer<BusinessErrorsResource> BusinessErrors
 
 <div class="card mt-3">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -141,7 +143,7 @@
         loading = false;
         if (!result.IsSuccess)
         {
-            loadError = result.Error ?? T["Alloc_LoadFailed"].Value;
+            loadError = BusinessErrorTexts.Message(BusinessErrors, result) ?? T["Alloc_LoadFailed"].Value;
             State.Clear();
         }
         else

@@ -1,11 +1,13 @@
 @page "/payments/{PaymentNumber:long}"
 @page "/pagos/{PaymentNumber:long}"
+@using SPC.Web.Localization
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Payments
 @using SPC.Shared.Formatting
 @inject IApiService Api
 @inject IStringLocalizer<PaymentsResource> T
+@inject IStringLocalizer<BusinessErrorsResource> BusinessErrors
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 
@@ -344,7 +346,7 @@
             if (result.Value == null)
             {
                 allocationError = true;
-                allocationMessage = result.Error ?? T["Detail_AllocateFailed"].Value;
+                allocationMessage = BusinessErrorTexts.Message(BusinessErrors, result) ?? T["Detail_AllocateFailed"].Value;
                 return;
             }
 
@@ -384,7 +386,7 @@
             if (result.Value == null)
             {
                 allocationError = true;
-                allocationMessage = result.Error ?? T["Detail_ReverseFailed"].Value;
+                allocationMessage = BusinessErrorTexts.Message(BusinessErrors, result) ?? T["Detail_ReverseFailed"].Value;
                 return;
             }
 

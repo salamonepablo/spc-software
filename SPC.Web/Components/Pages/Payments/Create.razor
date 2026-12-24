@@ -1,10 +1,12 @@
 @page "/payments/new"
+@using SPC.Web.Localization
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @using SPC.Web.Components.Payments
 @inject IApiService Api
 @inject IStringLocalizer<PaymentsResource> T
+@inject IStringLocalizer<BusinessErrorsResource> BusinessErrors
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
 @attribute [Authorize(Policy = Policies.WriteAccess)]
@@ -149,7 +151,7 @@
         var response = await Api.CreatePaymentAsync(payment, idempotencyKey);
         saving = false;
         var result = response.Value;
-        if (result == null) { error = response.Error ?? T["New_SaveFailed"].Value; return; }
+        if (result == null) { error = BusinessErrorTexts.Message(BusinessErrors, response) ?? T["New_SaveFailed"].Value; return; }
         idempotencyKey = Guid.NewGuid().ToString("N");
         Navigation.NavigateTo($"/payments/{result.PaymentNumber}?branchId={result.BranchId}&customerId={result.CustomerId}");
     }

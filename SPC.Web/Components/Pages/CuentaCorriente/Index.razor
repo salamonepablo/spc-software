@@ -1,10 +1,12 @@
 @page "/cuenta-corriente"
 @page "/current-account"
+@using SPC.Web.Localization
 @using SPC.Web.Services
 @using SPC.Web.Services.Models
 @using SPC.Web.Components.Shared
 @inject IApiService Api
 @inject IStringLocalizer<CurrentAccountResource> T
+@inject IStringLocalizer<BusinessErrorsResource> BusinessErrors
 @rendermode InteractiveServer
 
 <PageTitle>@T["Title"] - SPC</PageTitle>
@@ -141,7 +143,7 @@
         {
             <div class="alert alert-warning">
                 <strong>@T["TooBroad"]</strong>
-                @(movements.WarningMessage ?? T["TooBroadDefault"].Value)
+                @(BusinessErrorTexts.Warning(BusinessErrors, movements.WarningCode, movements.WarningMessage, movements.TotalCount) ?? T["TooBroadDefault"].Value)
             </div>
         }
         else if (movements.Movements.Count == 0)
@@ -155,7 +157,7 @@
             @if (movements.GuardrailApplied && !string.IsNullOrWhiteSpace(movements.WarningMessage))
             {
                 <div class="alert alert-warning">
-                    @movements.WarningMessage
+                    @BusinessErrorTexts.Warning(BusinessErrors, movements.WarningCode, movements.WarningMessage, movements.TotalCount)
                 </div>
             }
 

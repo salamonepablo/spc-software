@@ -977,26 +977,20 @@ public class ApiService : IApiService
         }
 
         var error = await ReadErrorAsync(response);
-        _logger.LogWarning("API request {Uri} rejected. Status: {Status}. Error: {Error}", response.RequestMessage?.RequestUri, response.StatusCode, error);
-        return ApiResult<T>.Failure(error);
+        _logger.LogWarning("API request {Uri} rejected. Status: {Status}. Error: {Code} {Error}", response.RequestMessage?.RequestUri, response.StatusCode, error?.Code, error?.Text);
+        return error is null ? ApiResult<T>.Failure(null) : ApiResult<T>.FromBusinessError(error);
     }
 
-    private static async Task<string?> ReadErrorAsync(HttpResponseMessage response)
+    private static async Task<BusinessApiError?> ReadErrorAsync(HttpResponseMessage response)
     {
         try
         {
-            var body = await response.Content.ReadFromJsonAsync<ApiErrorDto>();
-            return string.IsNullOrWhiteSpace(body?.Error) ? null : body.Error;
+            return BusinessApiError.Parse(await response.Content.ReadAsStringAsync());
         }
-        catch (Exception ex) when (ex is System.Text.Json.JsonException or NotSupportedException)
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
         {
             return null;
         }
-    }
-
-    private class ApiErrorDto
-    {
-        public string? Error { get; set; }
     }
 
         public async Task<PaymentDetailDto?> VoidPaymentAsync(int paymentId, string? reason)
