@@ -14,7 +14,7 @@ namespace SPC.API.Services;
 public sealed class PaymentReceiptPdfService : IPaymentReceiptPdfService
 {
     private const int WordsLineLength = 50;
-    private static readonly CultureInfo AmountCulture = CultureInfo.GetCultureInfo("es-AR");
+    private static readonly CultureInfo AmountCulture = PrintCulture.Culture;
     private static readonly XPdfFontOptions FontOptions = new(PdfFontEncoding.WinAnsi);
     private static readonly XPen BoxPen = new(XColors.Black, 1.2);
     private static readonly object FontResolverLock = new();
@@ -33,7 +33,7 @@ public sealed class PaymentReceiptPdfService : IPaymentReceiptPdfService
         lock (FontResolverLock)
             DeliveryNoteFontResolver.Register();
         using var document = new PdfDocument();
-        document.Info.Title = $"Recibo {receipt.FormattedNumber}";
+        document.Info.Title = string.Create(AmountCulture, $"Recibo {receipt.FormattedNumber}");
         var page = document.AddPage();
         page.Width = XUnit.FromMillimeter(210);
         page.Height = XUnit.FromMillimeter(297);
@@ -120,7 +120,7 @@ public sealed class PaymentReceiptPdfService : IPaymentReceiptPdfService
         }
 
         Text(graphics, receipt.FormattedNumber, regular12, 150, 9);
-        Text(graphics, $"Fecha: {receipt.PaymentDate:dd/MM/yyyy}", regular12, 150, 16);
+        Text(graphics, string.Create(AmountCulture, $"Fecha: {receipt.PaymentDate:dd/MM/yyyy}"), regular12, 150, 16);
 
         if (official)
         {

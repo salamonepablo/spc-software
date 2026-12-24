@@ -196,6 +196,25 @@ public sealed class PaymentReceiptPdfServiceTests
         text.Should().Contain("DOSCIENTOS SETENTA Y DOS MIL CIENTO OCHO PESOS CON").And.Contain("14/100");
     }
 
+    [Theory]
+    [InlineData("en-US", ReceiptFormat.Official)]
+    [InlineData("de-DE", ReceiptFormat.Official)]
+    [InlineData("en-US", ReceiptFormat.X)]
+    [InlineData("de-DE", ReceiptFormat.X)]
+    public void PrintsSpanishLabelsAndArgentineFormatsWhateverTheHostCulture(string hostCulture, ReceiptFormat format)
+    {
+        var receipt = SampleReceipt();
+        receipt.PaymentDate = new DateTime(2026, 3, 5);
+        receipt.TotalAmount = 1234.56m;
+        receipt.Details = [new() { PaymentMethodCode = "EF", PaymentMethodType = PaymentMethodType.Cash, Amount = 1234.56m }];
+
+        var text = DeliveryNotePdfTests.WithCulture(hostCulture, () => PdfTextExtractor.Extract(CreateService().Create(receipt, format)));
+
+        text.Should().Contain(format == ReceiptFormat.Official ? "RECIBO OFICIAL" : "RECIBO X").And.Contain("Fecha: 05/03/2026");
+        text.Should().Contain("$ 1.234,56").And.Contain("MIL DOSCIENTOS TREINTA Y CUATRO PESOS CON");
+        text.Should().NotContain("3/5/2026").And.NotContain("05.03.2026").And.NotContain("1,234.56").And.NotContain("1234,56");
+    }
+
     [Fact]
     public void XReceiptOmitsCompanyFiscalAndCustomerTaxData()
     {

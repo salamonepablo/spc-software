@@ -14,7 +14,7 @@ public sealed class DeliveryNotePdfService : IDeliveryNotePdfService
     {
         EnsureFontResolver();
         using var document = new PdfDocument();
-        document.Info.Title = $"Remito {note.DeliveryNoteNumber}";
+        document.Info.Title = string.Create(PrintCulture.Culture, $"Remito {note.DeliveryNoteNumber}");
         foreach (var label in CopyLabels)
             DrawCopy(document, note, label);
         using var output = new MemoryStream();
@@ -40,14 +40,14 @@ public sealed class DeliveryNotePdfService : IDeliveryNotePdfService
         graphics.DrawString("REMITO", title, XBrushes.Black, new XRect(left, y, page.Width - 72, 26), XStringFormats.TopLeft);
         graphics.DrawString(label, bold, XBrushes.Black, new XRect(left, y + 28, page.Width - 72, 18), XStringFormats.TopRight);
         y += 64;
-        WriteLine(graphics, bold, regular, "Nº", $"{note.PointOfSale:0000}-{note.DeliveryNoteNumber:00000000}", ref y, page);
-        WriteLine(graphics, regular, regular, "Fecha", note.DeliveryNoteDate.ToString("dd/MM/yyyy"), ref y, page);
+        WriteLine(graphics, bold, regular, "Nº", string.Create(PrintCulture.Culture, $"{note.PointOfSale:0000}-{note.DeliveryNoteNumber:00000000}"), ref y, page);
+        WriteLine(graphics, regular, regular, "Fecha", note.DeliveryNoteDate.ToString("dd/MM/yyyy", PrintCulture.Culture), ref y, page);
         WriteLine(graphics, regular, regular, "Sucursal", note.BranchName, ref y, page);
         WriteLine(graphics, regular, regular, "Cliente", note.CustomerName, ref y, page);
         if (!string.IsNullOrWhiteSpace(note.CustomerTaxId)) WriteLine(graphics, regular, regular, "CUIT", note.CustomerTaxId, ref y, page);
         if (!string.IsNullOrWhiteSpace(note.DeliveryAddress)) WriteLine(graphics, regular, regular, "Entrega", $"{note.DeliveryAddress} {note.DeliveryCity}".Trim(), ref y, page);
         if (note.InvoiceNumber.HasValue)
-            WriteLine(graphics, regular, regular, "Factura origen", $"{note.InvoiceType} {note.OriginalInvoicePointOfSale:0000}-{note.InvoiceNumber:00000000} ({note.OriginalInvoiceBranchName})", ref y, page);
+            WriteLine(graphics, regular, regular, "Factura origen", string.Create(PrintCulture.Culture, $"{note.InvoiceType} {note.OriginalInvoicePointOfSale:0000}-{note.InvoiceNumber:00000000} ({note.OriginalInvoiceBranchName})"), ref y, page);
         y += 10;
         graphics.DrawLine(XPens.Black, left, y, page.Width - left, y);
         y += 8;
@@ -62,12 +62,12 @@ public sealed class DeliveryNotePdfService : IDeliveryNotePdfService
                 page = document.AddPage();
                 graphics = XGraphics.FromPdfPage(page);
                 y = 42;
-                graphics.DrawString($"REMITO {note.DeliveryNoteNumber} — {label} (continuación)", bold, XBrushes.Black, new XPoint(left, y));
+                graphics.DrawString(string.Create(PrintCulture.Culture, $"REMITO {note.DeliveryNoteNumber} — {label} (continuación)"), bold, XBrushes.Black, new XPoint(left, y));
                 y += 24;
             }
             graphics.DrawString(line.ProductCode, regular, XBrushes.Black, new XPoint(left, y));
             graphics.DrawString(line.ProductDescription, regular, XBrushes.Black, new XRect(left + 70, y - 10, page.Width - 220, 24), XStringFormats.TopLeft);
-            graphics.DrawString(line.Quantity.ToString("0.##"), regular, XBrushes.Black, new XRect(page.Width - 120, y - 10, 84, 24), XStringFormats.TopRight);
+            graphics.DrawString(line.Quantity.ToString("0.##", PrintCulture.Culture), regular, XBrushes.Black, new XRect(page.Width - 120, y - 10, 84, 24), XStringFormats.TopRight);
             y += 20;
         }
         if (!string.IsNullOrWhiteSpace(note.BusinessUnit)) WriteLine(graphics, regular, regular, "Unidad", note.BusinessUnit, ref y, page);
