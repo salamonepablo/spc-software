@@ -14,10 +14,13 @@ Started 2026-12-24. Read until `## Log`; `L1` is the original request.
 
 ## Tasks
 
-- [ ] T1 — S1: stable document type code in the API responses that carry document descriptions (receivables, allocations, payment detail, current account movements) and Web translation by code with fallback. Route: worker. Commit: —
+- [x] T1 — S1: stable document type code in the API responses that carry document descriptions (receivables, allocations, payment detail, current account movements) and Web translation by code with fallback. Route: worker. Suite 1358/6/0. Commit: a0207df
 - [ ] T2 — S2, S3, S4, S5: customer field messages, Home accents, flaky LocalDB test, AuthService logger and call-site tests, DTO convention comment. Route: worker. Commit: —
+- [ ] T4 — S1: T1 review follow-ups (L3): single source for document parts and descriptions, remove or complete `DocumentTypeCodes.For`, consistent empty marker, doc comment listing all codes, keep the API tooltip on current account badges. Route: worker. Commit: —
 - [ ] T3 — S6: functional gap analysis against the legacy VB6 system. Route: explore (read-only). Commit: —
 
 ## Log
 
 - L1 (user, 2026-12-24): "Dejemos todo fino, y cuando terminemos vemos comparado con el programa vb con que funcionalidad seguimos que nos esté faltando."
+- L2 (T1 evidence, 2026-12-24): receivable and allocation responses add `DocumentTypeCode`, `DocumentLetter`, `PointOfSale`, `Number`; current account already had `DocumentTypeShortCode`, translated by `Movement_*`; Web `DocumentTypeTexts` with fallback. Browser check pending.
+- L3 (native review, 2026-12-24): T1 approved (lineage `review-86000c064425d04a`) with advisories R2-001..R2-006 (unused codes and `DocumentTypeCodes.For`, duplicated dispatch with `ReceivableDocumentFormat`, invoice/debit note letter asymmetry, incomplete doc comment, null vs empty code) and R3-tooltip-overridden (current account badge title replaces the API tooltip). Opened T4.
