@@ -30,6 +30,7 @@ public static class BusinessErrorCodes
     public const string InvoiceNotFound = "invoices.not_found";
     public const string InvoiceNotFoundOrAlreadyVoided = "invoices.not_found_or_already_voided";
     public const string InvoiceSearchTermRequired = "invoices.search_term_required";
+    public const string InvoicePrintRequiresCae = "invoices.print_requires_cae";
 
     // Credit notes.
     public const string CreditNoteNotFound = "credit_notes.not_found";

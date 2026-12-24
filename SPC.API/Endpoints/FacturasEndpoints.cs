@@ -1,5 +1,6 @@
 ﻿using SPC.API.Contracts.Invoices;
 using SPC.API.Services;
+using SPC.API.Services.FiscalDocumentPdf;
 using SPC.Shared.Errors;
 
 namespace SPC.API.Endpoints;
@@ -22,6 +23,24 @@ public static class InvoicesEndpoints
         MapInvoiceRoutes(legacyGroup, includeMetadata: false);
 
         return app;
+    }
+
+    private static async Task<IResult> RenderInvoicePdfAsync(
+        int id, bool download, IInvoicePrintQueryService query, IInvoicePdfService pdf, HttpContext context, CancellationToken cancellationToken)
+    {
+        var invoice = await query.GetByIdAsync(id, cancellationToken);
+        if (invoice is null)
+            return Results.NotFound(BusinessErrorResponses.Of("Invoice not found", BusinessErrorCodes.InvoiceNotFound));
+
+        byte[] bytes;
+        try { bytes = pdf.Create(invoice); }
+        catch (InvoicePrintRequiresCaeException exception) { return Results.Conflict(BusinessErrorResponses.From(exception)); }
+
+        var fileName = $"factura-{invoice.Letter}-{invoice.FormattedNumber}.pdf";
+        if (download)
+            return Results.File(bytes, "application/pdf", fileName);
+        context.Response.Headers.ContentDisposition = $"inline; filename={fileName}";
+        return Results.File(bytes, "application/pdf");
     }
 
     private static void MapInvoiceRoutes(RouteGroupBuilder group, bool includeMetadata)
@@ -130,6 +149,25 @@ public static class InvoicesEndpoints
         {
             builder.WithName("GetInvoiceById")
                 .WithDescription("Returns an invoice by ID with all details");
+        }
+
+        // GET /api/invoices/{id}/pdf and /pdf/download - Invoice PDF (ORIGINAL + DUPLICADO), 409 without CAE
+        builder = group.MapGet("/{id:int}/pdf", (int id, IInvoicePrintQueryService query, IInvoicePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderInvoicePdfAsync(id, download: false, query, pdf, context, cancellationToken));
+
+        if (includeMetadata)
+        {
+            builder.WithName("ViewInvoicePdf")
+                .WithDescription("Returns the invoice PDF inline (409 when the invoice has no CAE)");
+        }
+
+        builder = group.MapGet("/{id:int}/pdf/download", (int id, IInvoicePrintQueryService query, IInvoicePdfService pdf, HttpContext context, CancellationToken cancellationToken) =>
+            RenderInvoicePdfAsync(id, download: true, query, pdf, context, cancellationToken));
+
+        if (includeMetadata)
+        {
+            builder.WithName("DownloadInvoicePdf")
+                .WithDescription("Downloads the invoice PDF (409 when the invoice has no CAE)");
         }
 
         // GET /api/invoices/by-document/{invoiceType}/{invoiceNumber} - Get invoice by official document identity

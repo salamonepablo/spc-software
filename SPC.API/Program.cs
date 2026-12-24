@@ -75,6 +75,8 @@ builder.Services.AddSingleton<IDeliveryNotePdfService, DeliveryNotePdfService>()
 builder.Services.Configure<CompanyPrintOptions>(builder.Configuration.GetSection(CompanyPrintOptions.SectionName));
 builder.Services.AddScoped<IPaymentReceiptQueryService, PaymentReceiptQueryService>();
 builder.Services.AddSingleton<IPaymentReceiptPdfService, PaymentReceiptPdfService>();
+builder.Services.AddScoped<SPC.API.Services.FiscalDocumentPdf.IInvoicePrintQueryService, SPC.API.Services.FiscalDocumentPdf.InvoicePrintQueryService>();
+builder.Services.AddSingleton<SPC.API.Services.FiscalDocumentPdf.IInvoicePdfService, InvoicePdfService>();
     builder.Services.AddScoped<IPaymentCommandService, PaymentCommandService>();
 builder.Services.AddScoped<IAuxiliaryTablesService, AuxiliaryTablesService>();
 builder.Services.Configure<CurrentAccountGuardrailOptions>(

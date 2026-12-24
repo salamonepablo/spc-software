@@ -60,6 +60,7 @@ The auth and users codes (`auth.*`) are listed in [security.md](security.md#erro
 | `invoices.not_found` | Factura no encontrada | - |
 | `invoices.not_found_or_already_voided` | Factura no encontrada o ya anulada | - |
 | `invoices.search_term_required` | Debe proporcionar un término de búsqueda | - |
+| `invoices.print_requires_cae` | No se puede imprimir la factura: no tiene CAE. | - |
 
 ## Credit notes
 
